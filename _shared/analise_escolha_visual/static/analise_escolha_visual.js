@@ -83,6 +83,99 @@
       const pct = Math.round((c / total) * 100);
       el.innerHTML = `${c} <small class="text-muted fw-normal">(${pct}%)</small>`;
     });
+    atualizarSugestao(lista, ordem);
+  }
+
+  function anteriorNaLista(lista, index, ordem) {
+    if (ordem === 'desc') return index < lista.length - 1 ? lista[index + 1] : null;
+    return index > 0 ? lista[index - 1] : null;
+  }
+
+  function qtdFinaisIguais(nums) {
+    const porFinal = {};
+    nums.forEach((n) => {
+      const d = n % 10;
+      porFinal[d] = (porFinal[d] || 0) + 1;
+    });
+    return nums.filter((n) => porFinal[n % 10] > 1).length;
+  }
+
+  function somarContagem(mapa, chave) {
+    mapa[chave] = (mapa[chave] || 0) + 1;
+  }
+
+  function repartirDez(contagem, base) {
+    const partes = Object.keys(contagem).map((k) => {
+      const freq = contagem[k];
+      const exato = (10 * freq) / base;
+      return { k: Number(k), n: Math.floor(exato), frac: exato - Math.floor(exato) };
+    }).filter((p) => contagem[p.k] > 0);
+    let falta = 10 - partes.reduce((s, p) => s + p.n, 0);
+    partes.sort((a, b) => b.frac - a.frac || a.k - b.k);
+    for (let i = 0; i < partes.length && falta > 0; i += 1) {
+      partes[i].n += 1;
+      falta -= 1;
+    }
+    return partes.filter((p) => p.n > 0).sort((a, b) => b.n - a.n || a.k - b.k);
+  }
+
+  function textoPartes(partes, frase) {
+    return partes.map((p) => `${p.n} de 10 ${frase(p.k)}`).join('; ');
+  }
+
+  function atualizarSugestao(lista, ordem) {
+    const box = document.getElementById('evSugestao');
+    const ul = document.getElementById('evSugestaoLista');
+    const totalEl = document.getElementById('evSugestaoTotal');
+    if (!box || !ul) return;
+    if (root.dataset.modalityKey !== 'diadesorte' || !lista.length) {
+      box.hidden = true;
+      return;
+    }
+    const pick = parseInt(root.dataset.sorteadas || '7', 10) || 7;
+    const pares = {};
+    const repetidos = {};
+    const sequencias = {};
+    const finais = {};
+    let baseRep = 0;
+
+    lista.forEach((sorteio, index) => {
+      const nums = sorteio.numeros.map(Number);
+      const nPares = nums.filter((n) => n % 2 === 0).length;
+      somarContagem(pares, nPares);
+      somarContagem(sequencias, Object.keys(identificarSequencias(nums)).length);
+      somarContagem(finais, qtdFinaisIguais(nums));
+      const anterior = anteriorNaLista(lista, index, ordem);
+      if (anterior) {
+        const ant = new Set(anterior.numeros.map(Number));
+        somarContagem(repetidos, nums.filter((n) => ant.has(n)).length);
+        baseRep += 1;
+      }
+    });
+
+    const linhas = [
+      ['Pares e ímpares', textoPartes(repartirDez(pares, lista.length), (k) => {
+        const imp = Math.max(0, pick - k);
+        const txtP = k === 1 ? '1 par' : `${k} pares`;
+        const txtI = imp === 1 ? '1 ímpar' : `${imp} ímpares`;
+        return `com ${txtP} e ${txtI}`;
+      })],
+      ['Repetidos', baseRep
+        ? textoPartes(repartirDez(repetidos, baseRep), (k) => (
+          k === 0 ? 'sem repetir dezena do anterior' : `com ${k} repetida${k > 1 ? 's' : ''} do anterior`
+        ))
+        : 'ainda não há concurso anterior nesta janela'],
+      ['Sequências', textoPartes(repartirDez(sequencias, lista.length), (k) => (
+        k === 0 ? 'sem dezenas em sequência' : `com ${k} dezenas em sequência`
+      ))],
+      ['Finais iguais', textoPartes(repartirDez(finais, lista.length), (k) => (
+        k === 0 ? 'sem finais iguais' : `com ${k} dezenas de final igual`
+      ))],
+    ];
+
+    if (totalEl) totalEl.textContent = lista.length.toLocaleString('pt-BR');
+    ul.innerHTML = linhas.map(([nome, texto]) => `<li><strong>${nome}.</strong> ${texto}.</li>`).join('');
+    box.hidden = false;
   }
 
   function renderNumeros(sorteio, tipo, anterior, highlightInfo) {

@@ -44,6 +44,94 @@
         transform: rotate(15deg);
     }
 
+    .guia-uso {
+        max-width: 720px;
+        margin: -0.75rem auto 1.25rem;
+        font-size: .78rem;
+        color: #5c6570;
+    }
+
+    .guia-uso summary {
+        cursor: pointer;
+        list-style: none;
+        text-align: center;
+        color: #8b939e;
+        font-weight: 400;
+        font-style: normal;
+        letter-spacing: .02em;
+    }
+
+    .guia-uso summary::-webkit-details-marker { display: none; }
+
+    .guia-uso summary::before { content: '› '; }
+
+    .guia-uso[open] summary::before { content: '⌄ '; }
+
+    .guia-uso ol {
+        margin: .65rem 0 0;
+        padding: .75rem 1rem .75rem 1.7rem;
+        background: rgba(255, 255, 255, .96);
+        color: #3d4654;
+        border-radius: 10px;
+        text-align: left;
+        line-height: 1.45;
+    }
+
+    .guia-uso li + li { margin-top: .35rem; }
+
+    .ultimo-sorteio-dezenas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+    }
+
+    .sorteio-bloco {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sorteio-rotulo {
+        font-size: .68rem;
+        font-weight: 800;
+        color: var(--primary, #0a6b1a);
+        min-width: 18px;
+    }
+
+    .dezenas-linha,
+    .dezenas-ordem {
+        display: flex;
+        gap: 4px;
+    }
+
+    .ultimo-sorteio-dezenas .dez-ball {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--accent, #d4b31a);
+        color: #1a0a00;
+        font-weight: 800;
+        font-size: .72rem;
+    }
+
+    .ultimo-sorteio-dezenas .dez-ball-ordem {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 1.5px solid var(--accent, #d4b31a);
+        color: var(--primary, #0a6b1a);
+        font-weight: 800;
+        font-size: .64rem;
+        background: #fff;
+    }
+
     /* Sugestões de Coluna Cards */
     .sugestao-card {
         background: #fff;
@@ -653,6 +741,17 @@
     </div>
 </div>
 
+<details class="guia-uso">
+    <summary>Como usar este desdobramento</summary>
+    <ol>
+        <li>Confira o último concurso. Se número, data ou dezenas estiverem vazios, use <b>Sincronizar Caixa</b>.</li>
+        <li>Opcional: clique em <b>Selecionar Faltantes</b> do ciclo ou em uma sugestão de colunas (quentes, atrasadas ou balanceada).</li>
+        <li>No volante, marque <b>16 dezenas em 4 colunas</b>, com 4 números em cada coluna. O gerador só libera com essa conta.</li>
+        <li>Dê um nome, se quiser, e escolha a garantia: Bronze (24), Prata (72), Ouro (96) ou Diamante (288).</li>
+        <li>Gere o fechamento. Abaixo aparecem os grupos, os pares e as apostas. Baixe o TXT da Caixa ou comece outro. O histórico guarda o que já foi gerado.</li>
+    </ol>
+</details>
+
 <!-- ÚLTIMO SORTEIO WIDGET -->
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body py-3 px-4 d-flex align-items-center justify-content-between flex-wrap gap-3" style="background:#f0fdf4; border-radius:12px;">
@@ -663,13 +762,21 @@
                 <small class="text-muted" style="font-size:0.75rem;">Concurso: <strong id="concurso-numero" style="color:var(--primary);">--</strong> | Data: <strong id="concurso-data">--</strong></small>
             </div>
         </div>
-        <div class="dezenas-sorteadas d-flex gap-2" id="dezenas-sorteadas">
-            <span class="dez-ball">--</span>
-            <span class="dez-ball">--</span>
-            <span class="dez-ball">--</span>
-            <span class="dez-ball">--</span>
-            <span class="dez-ball">--</span>
-            <span class="dez-ball">--</span>
+        <div class="ultimo-sorteio-dezenas" id="dezenas-sorteadas">
+            <div class="sorteio-bloco">
+                <span class="sorteio-rotulo">1º</span>
+                <div>
+                    <div class="dezenas-linha" id="dezenas-sorteio1"></div>
+                    <div class="dezenas-ordem" id="dezenas-ordem1"></div>
+                </div>
+            </div>
+            <div class="sorteio-bloco">
+                <span class="sorteio-rotulo">2º</span>
+                <div>
+                    <div class="dezenas-linha" id="dezenas-sorteio2"></div>
+                    <div class="dezenas-ordem" id="dezenas-ordem2"></div>
+                </div>
+            </div>
         </div>
         <div>
             <button id="btn-atualizar-sorteio" class="btn btn-sm btn-outline-success fw-bold px-3" style="border-radius:8px;">
@@ -984,7 +1091,7 @@
         <h4 class="mb-0 text-success fw-bold"><i class="fas fa-history me-2"></i>Histórico de Fechamentos</h4>
         <div class="d-flex gap-2">
             <button id="btn-toggle-historico" class="btn btn-sm btn-success fw-bold px-3" style="border-radius:8px;">Ocultar</button>
-            <button id="btn-atualizar" class="btn btn-sm btn-outline-success fw-bold px-3" style="border-radius:8px;"><i class="fas fa-sync-alt"></i></button>
+            <button id="btn-atualizar" class="ico-atualizar" type="button" title="Atualizar histórico" aria-label="Atualizar histórico"><i class="fas fa-rotate-right" aria-hidden="true"></i></button>
         </div>
     </div>
     <div class="card-body" id="conteudo-historico">
@@ -1342,13 +1449,18 @@ const MAX_DEZENA = 50;
             const d = await r.json();
             if (d.status === 'success' && d.sorteios.length > 0) {
                 const s = d.sorteios[0];
-                dezenasSorteadas = s.dezenas.map(Number);
-                
+                const fmt = (n) => String(n).padStart(2, '0');
+                const bolas = (arr, cls) => (arr || []).map(n => `<span class="${cls}">${fmt(n)}</span>`).join('');
+                const s1 = s.sorteio1 || s.dezenas || [];
+                const s2 = s.sorteio2 || [];
+                dezenasSorteadas = [...s1, ...s2].map(Number);
+
                 document.getElementById('concurso-numero').textContent = s.concurso;
                 document.getElementById('concurso-data').textContent = s.data;
-                
-                const container = document.getElementById('dezenas-sorteadas');
-                container.innerHTML = s.dezenas.map(n => `<span class="dez-ball">${String(n).padStart(2, '0')}</span>`).join('');
+                document.getElementById('dezenas-sorteio1').innerHTML = bolas(s1, 'dez-ball');
+                document.getElementById('dezenas-ordem1').innerHTML = bolas(s.sorteio1_ordem || s1, 'dez-ball-ordem');
+                document.getElementById('dezenas-sorteio2').innerHTML = bolas(s2, 'dez-ball');
+                document.getElementById('dezenas-ordem2').innerHTML = bolas(s.sorteio2_ordem || s2, 'dez-ball-ordem');
                 
                 // Se algum desdobramento estiver ativo, refazer conferencia visual
                 if (desdobramentoAtual) {

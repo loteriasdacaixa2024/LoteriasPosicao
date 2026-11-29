@@ -22,7 +22,7 @@ EXCEL_MODALIDADE = {
     "lotomania": "Lotomania",
     "timemania": "Timemania",
     "duplasena": "Dupla-Sena",
-    "supersete": "Super-Sete",
+    "supersete": "Super-7",
     "maismilionaria": "Mais-Milionaria",
 }
 

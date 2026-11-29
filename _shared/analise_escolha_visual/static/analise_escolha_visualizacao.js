@@ -181,7 +181,7 @@
         `<span class="ev-viz-bola tom-${tomBola(n, antSet)}">${fmt(n, m.pad)}</span>`
       ).join('');
       const muitas = nums.length >= 12 ? ' ev-viz-muitas' : '';
-      return `<article class="ev-viz-card-v${muitas}">`
+      return `<article class="ev-viz-card-v${muitas}">
         <header class="ev-viz-card-v-head">
           <strong>#${esc(s.concurso)}</strong>
           <span class="ev-viz-data">${esc(dataCurta(s.data))}</span>

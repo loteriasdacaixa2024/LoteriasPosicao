@@ -185,6 +185,40 @@ def _posicoes_amostra(
     }
 
 
+def _padrao_inicial_de(sorteio: Dict[str, Any]) -> str:
+    nums = sorteio.get("numeros_ordenados") or sorted(int(x) for x in (sorteio.get("numeros") or []))
+    if not nums:
+        return ""
+    return "-".join(str(int(n) // 10) for n in nums)
+
+
+def _texto_situacao(rows: Sequence[Dict[str, Any]], idx: int) -> str:
+    """Mesma leitura da coluna Situação do Histórico cronológico, com a média de repetição."""
+    atual = _padrao_inicial_de(rows[idx])
+    if not atual:
+        return "—"
+    if idx == 0:
+        sit = "Início"
+    else:
+        sit = "Mudou" if atual != _padrao_inicial_de(rows[idx - 1]) else "Mantido"
+    saidas = []
+    for sorteio in rows[: idx + 1]:
+        if _padrao_inicial_de(sorteio) != atual:
+            continue
+        try:
+            saidas.append(int(sorteio["concurso"]))
+        except (TypeError, ValueError):
+            continue
+    media = None
+    if len(saidas) >= 2:
+        gaps = [saidas[i] - saidas[i - 1] for i in range(1, len(saidas)) if saidas[i] > saidas[i - 1]]
+        if gaps:
+            media = int(sum(gaps) / len(gaps) + 0.5)
+    if media:
+        return f"{sit} — o padrão demora em média {media} concursos para se repetir"
+    return f"{sit} — este padrão ainda não repetiu"
+
+
 def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[str, Any]:
     """Um concurso. A lista `itens` já sai na ordem em que a página mostra."""
     key = (modality_key or "").strip().lower()
@@ -254,7 +288,7 @@ def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[
     if colunas:
         padrao = "-".join(_fmt(n, pad) for n in numeros) or "—"
     else:
-        padrao = "-".join(str(int(n) // 10) for n in crescente) or "—"
+        padrao = " ".join(str(int(n) // 10) for n in crescente) or "—"
     geo = _texto_geometria(indicadores_de(numeros if colunas else crescente, layout_de(key)), pad)
 
     nome_mes = (alvo.get("mes_nome") or "").strip()
@@ -304,7 +338,11 @@ def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[
         "gaps_ordem": ordem_gaps.split() if ordem_gaps and ordem_gaps != "—" else [],
         "soma": str(det.get("soma") if det.get("soma") is not None else "—"),
         "padrao": padrao,
-        "digitos": " ".join(str(d) for d in digitos) or "—",
+        "situacao": "" if colunas else _texto_situacao(rows, idx),
+        "digitos": (
+            f"{' '.join(str(d) for d in digitos)} | {len(digitos)}"
+            if digitos else "—"
+        ),
         "geometria": geo,
         "regua": reg_txt,
         "posicoes": _posicoes_amostra(

@@ -655,6 +655,17 @@
         }
     }
 
+    /* Bloco centralizado na célula; o conteúdo fecha pela direita. */
+    table td.num-dir-cel,
+    table th.num-dir-cel { text-align: center !important; }
+    table td.num-dir-cel > .num-dir,
+    table th.num-dir-cel > .num-dir,
+    table .num-dir {
+        display: inline-block !important;
+        text-align: right !important;
+        font-variant-numeric: tabular-nums;
+    }
+
     table.tabela-ordenavel thead th.ordem-col {
         cursor: pointer;
         user-select: none;
@@ -836,6 +847,10 @@
         pack.push(nxt);
         i++;
       }
+      while (i + 1 < rows.length && rows[i + 1].classList.contains('comb-segue')) {
+        i++;
+        pack.push(rows[i]);
+      }
       out.push(pack);
     }
     return out;
@@ -912,6 +927,145 @@
         achar(m.target);
         m.addedNodes.forEach(achar);
       });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+})();
+</script>
+<script>
+/* Tabelas: bloco centralizado, conteúdo alinhado da direita para a esquerda. */
+(function () {
+  function texto(td) {
+    return (td && td.textContent ? td.textContent : '').replace(/\s+/g, ' ').trim();
+  }
+  function wrapper(td) {
+    if (!td) return null;
+    return td.querySelector(':scope > .num-dir, :scope > .ai-col-alinha');
+  }
+  function simples(td) {
+    if (!td || td.colSpan > 1) return false;
+    if (wrapper(td)) return td.children.length === 1;
+    if (td.querySelector('button, input, select, textarea, a, img, svg, canvas, .rs-bolas, .digitos-chip')) return false;
+    if (td.children.length > 1) return false;
+    if (td.children.length === 1 && td.children[0].children.length) return false;
+    return true;
+  }
+  function alinhavel(txt) {
+    if (!txt || txt.length > 40) return false;
+    if (txt === '—' || txt === '-' || txt === '–') return true;
+    if (/^\d{2}(-\d{2})+$/.test(txt)) return true;
+    if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(txt)) return true;
+    var limpo = txt.replace(/#/g, '').replace(/%/g, '').replace(/\s/g, '');
+    if (/^-?\d{1,3}(\.\d{3})*(,\d+)?$/.test(limpo) || /^-?\d+(,\d+)?$/.test(limpo)) return true;
+    if (/^-?\d+(\.\d+)?%?$/.test(limpo)) return true;
+    if (/^[\d\s,+\-−().]+$/.test(txt) && txt.length <= 80) return true;
+    if (txt.length <= 32 && /\d/.test(txt)) return true;
+    return txt.length <= 24 && txt.split(' ').length <= 4;
+  }
+  function compacto(txt) {
+    return !!txt && txt.length <= 80 && txt.split(' ').length <= 16;
+  }
+  function gradeColunas(rows) {
+    var grade = rows.map(function () { return []; });
+    var ocupada = rows.map(function () { return []; });
+    rows.forEach(function (row, r) {
+      var c = 0;
+      Array.prototype.forEach.call(row.cells, function (td) {
+        while (ocupada[r][c]) c += 1;
+        var cs = td.colSpan || 1;
+        var rs = td.rowSpan || 1;
+        var rr, cc;
+        for (rr = r; rr < r + rs && rr < rows.length; rr++) {
+          for (cc = c; cc < c + cs; cc++) {
+            ocupada[rr][cc] = true;
+            if (rr === r) grade[r][cc] = td;
+          }
+        }
+        c += cs;
+      });
+    });
+    return grade;
+  }
+  function alinharTabela(table) {
+    if (!table || table.tagName !== 'TABLE' || table.classList.contains('sem-num-dir')) return;
+    var corpo = table.tBodies[0];
+    if (!corpo || !corpo.rows.length) return;
+    /* Histórico completo (premiação e similares) tem milhares de linhas.
+       Medir scrollWidth em cada célula trava a aba. Essas tabelas ficam como estavam. */
+    if (corpo.rows.length > 120) return;
+    var rows = Array.prototype.filter.call(corpo.rows, function (row) {
+      var td = row.cells[0];
+      return td && !(td.colSpan > 1);
+    });
+    if (rows.length < 2) return;
+    var head = table.tHead && table.tHead.rows[0];
+    var grade = gradeColunas(rows);
+    var cols = head ? head.cells.length : rows[0].cells.length;
+    var c;
+    for (c = 0; c < cols; c++) {
+      var cells = [];
+      var bons = 0;
+      rows.forEach(function (row, ri) {
+        var td = grade[ri][c];
+        if (!td || !simples(td)) return;
+        if (cells.indexOf(td) >= 0) return;
+        var txt = texto(td);
+        if (!compacto(txt)) return;
+        if (alinhavel(txt)) bons += 1;
+        cells.push(td);
+      });
+      if (bons < 2 || bons < Math.ceil(cells.length / 2)) continue;
+      if (head && head.cells[c]) head.cells[c].classList.add('num-dir-cel');
+      var spans = [];
+      cells.forEach(function (td) {
+        td.classList.add('num-dir-cel');
+        var span = wrapper(td);
+        if (!span) {
+          span = document.createElement('span');
+          span.className = 'num-dir';
+          while (td.firstChild) span.appendChild(td.firstChild);
+          td.appendChild(span);
+        }
+        spans.push(span);
+      });
+      var px = 0;
+      spans.forEach(function (span) {
+        span.style.minWidth = '';
+        px = Math.max(px, span.scrollWidth);
+      });
+      if (px < 1) continue;
+      spans.forEach(function (span) {
+        span.style.setProperty('display', 'inline-block', 'important');
+        span.style.setProperty('min-width', px + 'px', 'important');
+        span.style.setProperty('text-align', 'right', 'important');
+      });
+    }
+  }
+  function varrer(raiz) {
+    if (!raiz || raiz.nodeType !== 1) return;
+    if (raiz.classList && (raiz.classList.contains('num-dir') || raiz.classList.contains('num-dir-cel'))) return;
+    if (raiz.tagName === 'TABLE') alinharTabela(raiz);
+    if (raiz.querySelectorAll) raiz.querySelectorAll('table').forEach(alinharTabela);
+  }
+  var timer = 0;
+  function agendar() {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { varrer(document.body); }, 60);
+  }
+  function iniciar() {
+    varrer(document.body);
+    var obs = new MutationObserver(function (muts) {
+      var mudou = false;
+      muts.forEach(function (m) {
+        Array.prototype.forEach.call(m.addedNodes, function (node) {
+          if (!node || node.nodeType !== 1) return;
+          if (node.classList && node.classList.contains('num-dir')) return;
+          mudou = true;
+        });
+      });
+      if (mudou) agendar();
     });
     obs.observe(document.body, { childList: true, subtree: true });
   }

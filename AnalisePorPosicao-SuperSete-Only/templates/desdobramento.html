@@ -1,6 +1,23 @@
 {% extends 'base.html' %}
 {% block content %}
+<style>
+  .guia-uso { display: block; width: min(720px, 100%); margin: 0 auto 1rem; font-size: .78rem; color: #5c6570; }
+  .guia-uso summary { cursor: pointer; list-style: none; text-align: center; color: #8b939e; font-weight: 400; font-style: normal; }
+  .guia-uso summary::-webkit-details-marker { display: none; }
+  .guia-uso summary::before { content: '› '; }
+  .guia-uso[open] summary::before { content: '⌄ '; }
+  .guia-uso ol { margin: .65rem 0 0; padding: .75rem 1rem .75rem 1.7rem; background: #fff; color: #3d4654; border-radius: 10px; text-align: left; line-height: 1.45; }
+  .guia-uso li + li { margin-top: .35rem; }
+</style>
 <div class="container-fluid py-3">
+  <details class="guia-uso">
+    <summary>Como usar este desdobramento</summary>
+    <ol>
+      <li>Em cada coluna, informe os dígitos desejados de 0 a 9, separados por vírgula. Até 3 dígitos por coluna.</li>
+      <li>Clique em <b>Gerar combinações</b>. O total e a lista aparecem logo abaixo.</li>
+      <li>O limite da Caixa é 2187 combinações (3 dígitos nas 7 colunas).</li>
+    </ol>
+  </details>
   <div class="card shadow-sm border-0 mb-3">
     <div class="card-body">
       <h4 class="fw-bold mb-2">Desdobramentos — Super Sete</h4>

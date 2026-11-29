@@ -125,4 +125,4 @@ if __name__ == '__main__':
     print(f"[URL] Sniper: http://localhost:{porta}/analise/")
     print(f"[URL] Conferência: http://localhost:{porta}/conferencia/")
     print(f"===========================================================")
-    app.run(host='0.0.0.0', port=porta, debug=False)
+    app.run(host='0.0.0.0', port=porta, debug=False, threaded=True)

@@ -209,6 +209,31 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
         except Exception as e:
             return jsonify({"sucesso": False, "mensagem": str(e)}), 500
 
+    @bp.route("/api/conferencia-apostas/ler", methods=["GET"])
+    def ler_apostas_pasta():
+        try:
+            concurso = request.args.get("concurso", type=int)
+            resultado = _folder().ler_apostas_texto(concurso)
+            status = 200 if resultado.get("sucesso") else 400
+            return jsonify(resultado), status
+        except Exception as e:
+            return jsonify({"sucesso": False, "mensagem": str(e)}), 500
+
+    @bp.route("/api/conferencia-apostas/salvar", methods=["POST"])
+    def salvar_apostas_pasta():
+        try:
+            dados = request.get_json(silent=True) or {}
+            resultado = _folder().salvar_apostas_texto(
+                dados.get("concurso"),
+                dados.get("texto") or "",
+                substituir=bool(dados.get("substituir")),
+                incluir=bool(dados.get("incluir")),
+            )
+            status = 200 if resultado.get("sucesso") or resultado.get("ja_existe") else 400
+            return jsonify(resultado), status
+        except Exception as e:
+            return jsonify({"sucesso": False, "mensagem": str(e)}), 500
+
     @bp.route("/api/conferencia-apostas/processar/<int:concurso>", methods=["POST"])
     def processar_concurso_pasta(concurso):
         try:

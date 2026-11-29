@@ -6,6 +6,12 @@
     const ESCOPO_PESQUISA_KEY = 'cd-escopo-pesquisa';
     let concursosDisponiveis = [];
     let concursosSelecionados = [];
+    let apostaCarregada = { numero: null, texto: '', existe: false };
+    let baseSalvaNoEditor = false;
+    let cargaSeq = 0;
+    let cargaTimer = null;
+    let listaSilenciosa = false;
+    let ultimoCheck = null;
     let resultadosProcessamento = {};
     let _inicializado = false;
     let _cacheListaCompleta = null;
@@ -367,8 +373,412 @@
         }
     }
 
+    function definirStatusSalvar(texto, ok) {
+        const status = el('cdSalvarStatus');
+        if (!status) return;
+        status.textContent = texto || '';
+        status.className = 'small ' + (ok ? 'text-success' : 'text-danger');
+    }
+
+    async function sugerirProximoConcurso() {
+        const input = el('cdNumeroNovo');
+        const hint = el('cdHintProximo');
+        if (!input) return;
+        try {
+            const r = await fetch('/central-conferencias/api/proximo-concurso');
+            const data = await r.json();
+            if (!data.sucesso || !data.proximo_concurso) {
+                if (hint) hint.textContent = data.erro || 'Não foi possível sugerir o próximo concurso.';
+                return;
+            }
+            if (!input.value) input.value = data.proximo_concurso;
+            agendarCargaApostas();
+            if (hint) {
+                hint.innerHTML =
+                    `<span class="cd-marca cd-marca-banco">Último no banco <strong>${data.ultimo_concurso_banco}</strong></span>` +
+                    `<span class="cd-marca cd-marca-proximo">Próximo sugerido <strong>${data.proximo_concurso}</strong></span>`;
+            }
+        } catch (e) {
+            if (hint) hint.textContent = 'Não foi possível consultar o próximo concurso.';
+        }
+    }
+
+    function numeroAtual() {
+        return parseInt(el('cdNumeroNovo')?.value, 10);
+    }
+
+    function linhasDe(texto) {
+        return String(texto || '').split(/\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function escAttr(valor) {
+        return String(valor == null ? '' : valor)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;');
+    }
+
+    function coletarLinhas(manterVazias) {
+        const inputs = document.querySelectorAll('#cdLinhasApostas .cd-aposta-txt');
+        if (!inputs.length) return linhasDe(el('cdTextoApostas')?.value || '');
+        return Array.from(inputs)
+            .map(input => input.value.trim())
+            .filter(linha => manterVazias || linha);
+    }
+
+    function textoDoEditor() {
+        const linhas = coletarLinhas(false);
+        if (linhas.length) return linhas.join('\n');
+        return (el('cdTextoApostas')?.value || '').trim();
+    }
+
+    function editorSujo() {
+        return textoDoEditor() !== (apostaCarregada.texto || '');
+    }
+
+    function atualizarContagem(qtd) {
+        const alvo = el('cdContagemApostas');
+        if (!alvo) return;
+        const n = Number(qtd) || 0;
+        alvo.textContent = n
+            ? `${n} aposta(s) no editor`
+            : 'Nenhuma aposta no editor.';
+    }
+
+    function atualizarRotuloSalvar() {
+        const btn = el('cdBtnSalvarApostas');
+        if (!btn) return;
+        const n = numeroAtual();
+        const existe = baseSalvaNoEditor && apostaCarregada.existe && apostaCarregada.numero === n;
+        btn.innerHTML = existe
+            ? '<i class="fas fa-save"></i> Atualizar apostas'
+            : '<i class="fas fa-save"></i> Salvar na pasta';
+    }
+
+    function atualizarHintSalvas() {
+        const hint = el('cdHintSalvas');
+        if (!hint) return;
+        const n = numeroAtual();
+        if (!n || apostaCarregada.numero !== n) {
+            hint.textContent = '';
+            return;
+        }
+        const qtdSalvas = linhasDe(apostaCarregada.texto).length;
+        let base;
+        if (apostaCarregada.existe && !baseSalvaNoEditor) {
+            base = `${qtdSalvas} aposta(s) já salvas não estão neste editor. Salvar pergunta se estas linhas devem ser acrescentadas.`;
+        } else if (apostaCarregada.existe) {
+            base = `${qtdSalvas} aposta(s) salvas neste concurso. Edite, retire ou adicione, e grave de novo.`;
+        } else {
+            base = 'Nenhuma aposta salva neste concurso.';
+        }
+        hint.textContent = editorSujo() && baseSalvaNoEditor ? `${base} Alterações ainda não gravadas.` : base;
+    }
+
+    function atualizarSelecaoApostas() {
+        const boxes = Array.from(document.querySelectorAll('#cdLinhasApostas .cd-aposta-check'));
+        const marcadas = boxes.filter(box => box.checked).length;
+        const todas = el('cdSelTodas');
+        if (todas) {
+            todas.checked = boxes.length > 0 && marcadas === boxes.length;
+            todas.indeterminate = marcadas > 0 && marcadas < boxes.length;
+            todas.disabled = boxes.length === 0;
+        }
+        const btn = el('cdBtnRetirarSel');
+        if (btn) {
+            btn.disabled = marcadas === 0;
+            btn.textContent = marcadas ? `Retirar selecionadas (${marcadas})` : 'Retirar selecionadas';
+        }
+    }
+
+    function marcarTodasApostas(flag) {
+        document.querySelectorAll('#cdLinhasApostas .cd-aposta-check').forEach(box => {
+            box.checked = flag;
+        });
+        atualizarSelecaoApostas();
+    }
+
+    function retirarSelecionadas() {
+        const marcar = new Set(
+            Array.from(document.querySelectorAll('#cdLinhasApostas .cd-aposta-check:checked'))
+                .map(box => Number(box.getAttribute('data-i')))
+        );
+        if (!marcar.size) return;
+        const atuais = coletarLinhas(true).filter((_, i) => !marcar.has(i));
+        ultimoCheck = null;
+        aplicarLinhas(atuais, false);
+    }
+
+    function renderLista(linhas) {
+        const box = el('cdLinhasApostas');
+        if (!box) return;
+        const itens = Array.isArray(linhas) ? linhas : [];
+        ultimoCheck = null;
+        if (!itens.length) {
+            box.innerHTML = '<div class="cd-aposta-vazia">Nenhuma linha. Cole no campo ou adicione uma aposta.</div>';
+            atualizarContagem(0);
+            atualizarSelecaoApostas();
+            atualizarHintSalvas();
+            return;
+        }
+        box.innerHTML = itens.map((linha, i) => `
+            <div class="cd-aposta-linha">
+                <label class="cd-aposta-marca">
+                    <input type="checkbox" class="cd-aposta-check" data-i="${i}" aria-label="Selecionar aposta ${i + 1}">
+                </label>
+                <span class="cd-aposta-n">${i + 1}</span>
+                <input class="form-control form-control-sm font-monospace cd-aposta-txt" value="${escAttr(linha)}" aria-label="Aposta ${i + 1}">
+                <button type="button" class="btn btn-outline-danger btn-sm cd-aposta-tirar" data-i="${i}">Retirar</button>
+            </div>`).join('');
+        atualizarContagem(itens.filter(linha => String(linha).trim()).length);
+        atualizarSelecaoApostas();
+        atualizarHintSalvas();
+    }
+
+    function aplicarLinhas(linhas, focarUltima) {
+        const ta = el('cdTextoApostas');
+        const gravadas = (linhas || []).map(linha => String(linha).trim()).filter(Boolean);
+        if (ta) {
+            listaSilenciosa = true;
+            ta.value = gravadas.join('\n');
+            listaSilenciosa = false;
+        }
+        renderLista(linhas || []);
+        if (focarUltima) {
+            const inputs = document.querySelectorAll('#cdLinhasApostas .cd-aposta-txt');
+            const ultimo = inputs[inputs.length - 1];
+            if (ultimo) ultimo.focus();
+        }
+    }
+
+    function aoEditarLinha() {
+        const ta = el('cdTextoApostas');
+        const linhas = coletarLinhas(true);
+        if (ta) {
+            listaSilenciosa = true;
+            ta.value = linhas.filter(Boolean).join('\n');
+            listaSilenciosa = false;
+        }
+        atualizarContagem(linhas.filter(Boolean).length);
+        atualizarHintSalvas();
+    }
+
+    function aoColarTexto() {
+        if (listaSilenciosa) return;
+        renderLista(linhasDe(el('cdTextoApostas')?.value || ''));
+    }
+
+    function adicionarAposta() {
+        const linhas = document.querySelector('#cdLinhasApostas .cd-aposta-txt')
+            ? coletarLinhas(true)
+            : linhasDe(el('cdTextoApostas')?.value || '');
+        linhas.push('');
+        aplicarLinhas(linhas, true);
+    }
+
+    function agendarCargaApostas() {
+        clearTimeout(cargaTimer);
+        cargaTimer = setTimeout(() => { aoMudarConcurso(); }, 400);
+    }
+
+    async function carregarApostasDoConcurso(numero) {
+        const seq = ++cargaSeq;
+        try {
+            const r = await fetch(`${API}/ler?concurso=${encodeURIComponent(numero)}`);
+            const data = await r.json();
+            if (seq !== cargaSeq || numeroAtual() !== numero) return;
+            if (!data.sucesso) {
+                definirStatusSalvar(data.mensagem || 'Não foi possível ler as apostas salvas.', false);
+                return;
+            }
+            const texto = (data.texto || '').trim();
+            const textoNoInicio = textoDoEditor();
+            const sujoNoInicio = textoNoInicio !== (apostaCarregada.texto || '');
+            const mudouDurante = textoDoEditor() !== textoNoInicio;
+            apostaCarregada = { numero, texto, existe: !!data.existe && !!texto };
+            if (sujoNoInicio || mudouDurante) {
+                baseSalvaNoEditor = false;
+                atualizarRotuloSalvar();
+                atualizarHintSalvas();
+                if (texto) {
+                    definirStatusSalvar('Este concurso já tem apostas salvas. Salvar pergunta se estas linhas devem ser acrescentadas.', false);
+                }
+                return;
+            }
+            baseSalvaNoEditor = true;
+            const ta = el('cdTextoApostas');
+            if (ta) {
+                listaSilenciosa = true;
+                ta.value = texto;
+                listaSilenciosa = false;
+            }
+            renderLista(linhasDe(texto));
+            atualizarRotuloSalvar();
+            definirStatusSalvar('', true);
+        } catch (e) {
+            if (seq !== cargaSeq) return;
+            definirStatusSalvar('Não foi possível ler as apostas salvas.', false);
+        }
+    }
+
+    async function aoMudarConcurso() {
+        const numero = numeroAtual();
+        if (!numero) return;
+        const mudou = apostaCarregada.numero != null && apostaCarregada.numero !== numero;
+        if (mudou && editorSujo()) {
+            const seguir = window.confirm(
+                `Há alterações não salvas do concurso ${apostaCarregada.numero}. Descartar e abrir o concurso ${numero}?`
+            );
+            if (!seguir) {
+                const input = el('cdNumeroNovo');
+                if (input) input.value = apostaCarregada.numero;
+                return;
+            }
+        }
+        if (!mudou && apostaCarregada.numero === numero) return;
+        await carregarApostasDoConcurso(numero);
+    }
+
+    async function postSalvarApostas(substituir, incluir) {
+        const numero = numeroAtual();
+        const texto = textoDoEditor();
+        const r = await fetch(`${API}/salvar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                concurso: numero,
+                texto,
+                substituir: !!substituir,
+                incluir: !!incluir
+            })
+        });
+        const bruto = await r.text();
+        try {
+            return JSON.parse(bruto);
+        } catch (e) {
+            throw new Error(`O servidor respondeu ${r.status}.`);
+        }
+    }
+
+    function aplicarRespostaSalva(data, numero) {
+        const texto = (data.texto || textoDoEditor()).trim();
+        baseSalvaNoEditor = true;
+        apostaCarregada = { numero: data.numero_concurso || numero, texto, existe: true };
+        const ta = el('cdTextoApostas');
+        if (ta) {
+            listaSilenciosa = true;
+            ta.value = texto;
+            listaSilenciosa = false;
+        }
+        renderLista(linhasDe(texto));
+        atualizarRotuloSalvar();
+    }
+
+    async function salvarApostas() {
+        const btn = el('cdBtnSalvarApostas');
+        const numero = numeroAtual();
+        const texto = textoDoEditor();
+        if (!numero) {
+            definirStatusSalvar('Informe o número do concurso.', false);
+            return;
+        }
+        if (!texto) {
+            definirStatusSalvar('Informe ao menos uma aposta.', false);
+            return;
+        }
+        if (btn) btn.disabled = true;
+        definirStatusSalvar('Gravando...', true);
+        try {
+            const editandoSalvas = baseSalvaNoEditor && apostaCarregada.existe && apostaCarregada.numero === numero;
+            let data = await postSalvarApostas(editandoSalvas, false);
+            if (data.ja_existe) {
+                const incluir = window.confirm(
+                    (data.mensagem || `O concurso ${numero} já tem apostas salvas.`)
+                    + '\n\nOK acrescenta estas linhas às apostas já salvas. Cancelar não grava.'
+                );
+                if (!incluir) {
+                    definirStatusSalvar('Nada foi alterado.', false);
+                    return;
+                }
+                data = await postSalvarApostas(false, true);
+            }
+            if (!data.sucesso) {
+                const extra = (data.erros || []).slice(1, 4).join(' ');
+                definirStatusSalvar((data.mensagem || 'Não foi possível gravar.') + (extra ? ' ' + extra : ''), false);
+                return;
+            }
+            aplicarRespostaSalva(data, numero);
+            const avisos = (data.avisos || []).slice(0, 3).join(' ');
+            definirStatusSalvar(data.mensagem + (avisos ? ' ' + avisos : ''), true);
+            const select = el('cdSelectEspecifico');
+            if (select) select.dataset.preferido = String(data.numero_concurso || numero);
+            const escopo = el('cdEscopo');
+            if (escopo) escopo.value = 'especifico';
+            atualizarUiEscopo();
+            salvarEscopo();
+            await carregarIndice();
+            await carregarConcursos();
+        } catch (e) {
+            definirStatusSalvar(e.message || 'Erro ao gravar.', false);
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    function alternarInfoApostas(forcarFechar) {
+        const btn = el('cdBtnInfoApostas');
+        const pop = el('cdInfoApostas');
+        if (!btn || !pop) return;
+        const abrir = forcarFechar ? false : pop.hidden;
+        pop.hidden = !abrir;
+        btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    }
+
     function bindEvents() {
         el('cdEscopo')?.addEventListener('change', atualizarUiEscopo);
+        el('cdBtnInfoApostas')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            alternarInfoApostas();
+        });
+        document.addEventListener('click', (ev) => {
+            const pop = el('cdInfoApostas');
+            if (!pop || pop.hidden) return;
+            if (ev.target.closest('#cdInfoApostas') || ev.target.closest('#cdBtnInfoApostas')) return;
+            alternarInfoApostas(true);
+        });
+        el('cdBtnSalvarApostas')?.addEventListener('click', salvarApostas);
+        el('cdBtnAdicionarAposta')?.addEventListener('click', adicionarAposta);
+        el('cdBtnRetirarSel')?.addEventListener('click', retirarSelecionadas);
+        el('cdSelTodas')?.addEventListener('change', (ev) => marcarTodasApostas(ev.target.checked));
+        el('cdLinhasApostas')?.addEventListener('input', (ev) => {
+            if (ev.target.classList.contains('cd-aposta-txt')) aoEditarLinha();
+        });
+        el('cdLinhasApostas')?.addEventListener('click', (ev) => {
+            const check = ev.target.closest('.cd-aposta-check');
+            if (check) {
+                const atual = Number(check.getAttribute('data-i'));
+                if (ev.shiftKey && ultimoCheck != null && !Number.isNaN(atual)) {
+                    const ini = Math.min(ultimoCheck, atual);
+                    const fim = Math.max(ultimoCheck, atual);
+                    document.querySelectorAll('#cdLinhasApostas .cd-aposta-check').forEach(box => {
+                        const i = Number(box.getAttribute('data-i'));
+                        if (i >= ini && i <= fim) box.checked = check.checked;
+                    });
+                }
+                if (!Number.isNaN(atual)) ultimoCheck = atual;
+                atualizarSelecaoApostas();
+                return;
+            }
+            const tirar = ev.target.closest('.cd-aposta-tirar');
+            if (!tirar) return;
+            const atuais = coletarLinhas(true);
+            atuais.splice(Number(tirar.getAttribute('data-i')), 1);
+            ultimoCheck = null;
+            aplicarLinhas(atuais, false);
+        });
+        el('cdTextoApostas')?.addEventListener('input', aoColarTexto);
+        el('cdNumeroNovo')?.addEventListener('input', agendarCargaApostas);
+        el('cdNumeroNovo')?.addEventListener('change', agendarCargaApostas);
         el('cdBtnPesquisarEscopo')?.addEventListener('click', () => {
             salvarEscopo();
             carregarConcursos();
@@ -388,6 +798,8 @@
         _inicializado = true;
         restaurarEscopo();
         bindEvents();
+        renderLista([]);
+        sugerirProximoConcurso();
         carregarIndice().finally(() => carregarConcursos());
     }
 

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import FrozenSet, Tuple, Type
 
 from analise_estudos.abas.classificacao_numeros import ClassificacaoNumerosAba
+from analise_estudos.abas.combinacoes import CombinacoesAba
 from analise_estudos.abas.diferencial_cruzado import DiferencialCruzadoAba
 from analise_estudos.abas.digitos_utilizados import DigitosUtilizadosAba
 from analise_estudos.abas.soma_digitos import SomaDigitosAba
@@ -20,6 +21,8 @@ _MODS_ESTUDOS = frozenset({
     "timemania",
     "lotomania",
     "supersete",
+    "maismilionaria",
+    "duplasena",
 })
 
 
@@ -66,6 +69,24 @@ ABAS: Tuple[AbaSpec, ...] = (
         icone="fas fa-plus-circle",
         ordem=5,
         service_cls=SomaDigitosAba,
+    ),
+    AbaSpec(
+        id="combinacoes",
+        titulo="Combinações",
+        descricao="Dupla até o resultado completo, no histórico",
+        icone="fas fa-th",
+        ordem=6,
+        service_cls=CombinacoesAba,
+        modalidades=frozenset({
+            "diadesorte",
+            "quina",
+            "megasena",
+            "lotofacil",
+            "timemania",
+            "lotomania",
+            "maismilionaria",
+            "duplasena",
+        }),
     ),
 )
 

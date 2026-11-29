@@ -35,6 +35,42 @@
         font-size: 1.1rem; font-weight: 700; width: 140px;
     }
     #panel-concursos.conf-panel-wide { max-width: 100%; }
+    .cd-reg-titulo { display: flex; align-items: center; gap: .4rem; position: relative; }
+    .cd-info-btn {
+        width: 1.15rem; height: 1.15rem; padding: 0; border-radius: 50%;
+        border: 1px solid #c5c9d0; background: #fff; color: #8b919a;
+        font-size: .68rem; font-weight: 700; font-style: italic; line-height: 1;
+        cursor: pointer;
+    }
+    .cd-info-btn:hover, .cd-info-btn[aria-expanded="true"] {
+        color: var(--primary-dark, #6b4e00); border-color: var(--primary, #c08b00);
+    }
+    .cd-info-pop {
+        position: absolute; z-index: 5; top: 1.6rem; left: 0;
+        width: min(22rem, 80vw); padding: .7rem .8rem;
+        background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(16, 24, 40, .12);
+        font-weight: 400; font-size: .8rem; color: #344054;
+    }
+    .cd-info-pop ol { margin: 0; padding-left: 1.1rem; }
+    .cd-info-pop li + li { margin-top: .3rem; }
+    .cd-marca { display: inline-block; margin: .15rem .35rem .15rem 0; padding: .05rem .4rem; border-radius: 6px; font-size: .75rem; }
+    .cd-marca-banco { color: #667085; background: #f2f4f7; }
+    .cd-marca-proximo { color: #146c43; background: #e8f6ee; font-weight: 700; }
+    .cd-aposta-lista {
+        max-height: 18rem; overflow: auto;
+        border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;
+    }
+    .cd-aposta-linha {
+        display: flex; gap: .4rem; align-items: center;
+        padding: .35rem .5rem; border-bottom: 1px solid #f0f1f3;
+    }
+    .cd-aposta-marca { display: flex; align-items: center; margin: 0; }
+    #cdSelTodas, .cd-aposta-check { width: 1rem; height: 1rem; margin: 0; flex: 0 0 auto; }
+    .cd-aposta-linha:last-child { border-bottom: 0; }
+    .cd-aposta-n { width: 1.8rem; flex: 0 0 auto; text-align: right; color: #667085; font-size: .75rem; }
+    .cd-aposta-linha .form-control { font-size: .85rem; }
+    .cd-aposta-vazia { padding: .6rem .7rem; color: #667085; font-size: .8rem; }
     #panel-concursos .cr-visao-toggle { flex-wrap: wrap; justify-content: center; }
     .cr-volante {
         display: grid;

@@ -110,4 +110,4 @@ if __name__ == '__main__':
     print(f"[URL] Conferência: http://localhost:{porta}/central-conferencias/")
     print(f"[URL] Construtor:    http://localhost:{porta}/geradores-elite/construtor-construcoes/")
     print("===========================================================")
-    app.run(host='0.0.0.0', port=porta, debug=False)
+    app.run(host='0.0.0.0', port=porta, debug=False, threaded=True)

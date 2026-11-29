@@ -97,16 +97,16 @@
         if (!matriz || !matriz.length) return '';
         let max = 0;
         matriz.forEach(row => row.forEach(v => { if (v > max) max = v; }));
-        const hdr = '<th></th>' + [0,1,2,3,4,5,6,7,8,9].map(d => `<th class="text-center">${d}</th>`).join('');
+        const hdr = '<th></th>' + [0,1,2,3,4,5,6,7,8,9].map(d => `<th>${d}</th>`).join('');
         const body = matriz.map((row, i) => {
             const cells = row.map(v => {
                 const pct = max ? v / max : 0;
                 const bg = v ? `rgba(46,125,50,${0.12 + pct * 0.75})` : 'transparent';
-                return `<td class="text-center heat-cell" style="background:${bg}" title="${v}">${v || ''}</td>`;
+                return `<td class="heat-cell" style="background:${bg}" title="${v}">${v || ''}</td>`;
             }).join('');
-            return `<tr><th class="text-center">${i}</th>${cells}</tr>`;
+            return `<tr><th>${i}</th>${cells}</tr>`;
         }).join('');
-        return `<div class="table-responsive"><table class="table table-sm table-bordered heatmap-cooc mb-0">
+        return `<div class="table-responsive"><table class="table table-sm table-bordered heatmap-cooc estudos-tabela tabela-ordenavel mb-0">
             <thead><tr>${hdr}</tr></thead><tbody>${body}</tbody></table></div>`;
     }
 
@@ -119,7 +119,7 @@
             if (d != null && d > 0) cls = 'delta-pos';
             else if (d != null && d < 0) cls = 'delta-neg';
             return `<tr>
-                <td class="text-start">${row.label || row.codigo || ''}</td>
+                <td>${row.label || row.codigo || ''}</td>
                 <td class="cmp-v">${row.vencedores ?? '—'}</td>
                 <td class="cmp-a">${row.acumulados ?? '—'}</td>
                 <td class="${cls}">${row.delta ?? '—'}</td>
@@ -134,7 +134,7 @@
                     Acumulados: <strong>${data.total_acumulados}</strong> concursos
                 </p>
                 <div class="table-responsive">
-                    <table class="table table-sm table-bordered cmp-table mb-0">
+                    <table class="table table-sm table-bordered cmp-table estudos-tabela tabela-ordenavel mb-0">
                         <thead><tr>
                             <th>Indicador</th>
                             <th class="cmp-v">Vencedores</th>
@@ -229,18 +229,18 @@
                 mapRank[ind.codigo] = {};
                 (ind.ranking || []).forEach(r => { mapRank[ind.codigo][r.ranking] = r; });
             });
-            const headP = panInds.map(i => `<th class="text-center" title="${i.label}"><span class="fw-bold">${i.codigo}</span></th>`).join('');
+            const headP = panInds.map(i => `<th title="${i.label}"><span class="fw-bold">${i.codigo}</span></th>`).join('');
             const rowsP = [1, 2, 3].map(rank => {
                 const cells = panInds.map(i => {
                     const r = mapRank[i.codigo] && mapRank[i.codigo][rank];
                     if (!r) return '<td class="text-muted">—</td>';
                     const cls = rank === 1 ? 'top1' : '';
-                    return `<td class="text-center"><div class="panorama-cel-val ${cls}">${r.valor_label != null ? r.valor_label : r.valor}</div><div class="small text-muted">${r.ocorrencias} · ${r.percentual}%</div></td>`;
+                    return `<td><div class="panorama-cel-val ${cls}">${r.valor_label != null ? r.valor_label : r.valor}</div><div class="small text-muted">${r.ocorrencias} · ${r.percentual}%</div></td>`;
                 }).join('');
-                return `<tr><td class="fw-bold text-center">${rank}º</td>${cells}</tr>`;
+                return `<tr><td class="fw-bold">${rank}º</td>${cells}</tr>`;
             }).join('');
             panHtml = `<div class="mb-3"><h6 class="small fw-bold">Panorama Top-3</h6>
-                <div class="table-responsive"><table class="table table-sm table-bordered panorama-matriz mb-0">
+                <div class="table-responsive"><table class="table table-sm table-bordered panorama-matriz estudos-tabela tabela-ordenavel mb-0">
                 <thead><tr><th>Rank</th>${headP}</tr></thead><tbody>${rowsP}</tbody></table></div></div>`;
         }
 
@@ -249,9 +249,9 @@
         ).join('');
 
         return `${renderLinks(data.links)}${panHtml}
-            ${inter ? `<div class="mb-3">${inter}</div>` : ''}
+            ${inter ? renderColapsavel('Interseções dos grupos', inter, false) : ''}
             <div class="table-responsive">
-                <table class="table table-sm table-bordered estudos-tabela mb-0">
+                <table class="table table-sm table-bordered estudos-tabela tabela-ordenavel mb-0">
                     <thead><tr><th>Concurso</th>${head}</tr></thead>
                     <tbody>${body || '<tr><td colspan="99" class="text-muted">Sem dados</td></tr>'}</tbody>
                 </table>
@@ -645,13 +645,13 @@ SORTEIO:     02 09 11 12 16 24 25</div>
             <div class="card-header py-2 fw-bold small">${blk.titulo || ''}${concLabel}</div>
             <div class="card-body p-2">
                 <div class="table-responsive">
-                    <table class="table table-sm estudos-tabela mb-2">
+                    <table class="table table-sm estudos-tabela tabela-ordenavel mb-2">
                         <thead><tr><th></th>${colHdr}</tr></thead>
                         <tbody>
-                            <tr><th class="text-start">Último</th>${cells(blk.ultimo)}</tr>
-                            <tr><th class="text-start">Penúltimo</th>${cells(blk.penultimo)}</tr>
-                            <tr class="table-warning"><th class="text-start">Subtração</th>${cells(blk.subtracao_abs)}</tr>
-                            <tr class="table-info"><th class="text-start">Resultado</th>${cellsSigned(blk.resultado)}</tr>
+                            <tr><th>Último</th>${cells(blk.ultimo)}</tr>
+                            <tr><th>Penúltimo</th>${cells(blk.penultimo)}</tr>
+                            <tr class="table-warning"><th>Subtração</th>${cells(blk.subtracao_abs)}</tr>
+                            <tr class="table-info"><th>Resultado</th>${cellsSigned(blk.resultado)}</tr>
                         </tbody>
                     </table>
                 </div>
@@ -691,10 +691,10 @@ SORTEIO:     02 09 11 12 16 24 25</div>
         }
 
         const hist = (data.historico || []).map(r => `<tr>
-            <td class="text-start">#${r.concurso}</td>
-            <td class="text-start">#${r.penultimo_concurso}</td>
-            <td class="text-start col-dezenas-left dif-dezenas-txt">${r.ultimo_fmt || ''}</td>
-            <td class="text-start col-dezenas-left dif-dezenas-txt fw-bold">${r.aposta_ordenada_fmt || ''}</td>
+            <td>#${r.concurso}</td>
+            <td>#${r.penultimo_concurso}</td>
+            <td class="col-dezenas-left dif-dezenas-txt">${r.ultimo_fmt || ''}</td>
+            <td class="col-dezenas-left dif-dezenas-txt fw-bold">${r.aposta_ordenada_fmt || ''}</td>
             <td>${r.teve_ajuste ? '<span class="text-warning">sim</span>' : '—'}</td>
         </tr>`).join('');
 
@@ -717,15 +717,387 @@ SORTEIO:     02 09 11 12 16 24 25</div>
         <div class="table-responsive">
             <table class="table table-sm estudos-tabela tabela-ordenavel estudos-tabela-dif-hist">
                 <thead><tr>
-                    <th class="text-start">Concurso</th>
-                    <th class="text-start">Penúltimo</th>
-                    <th class="text-start col-dezenas-left">Último (ordem)</th>
-                    <th class="text-start col-dezenas-left">Aposta</th>
+                    <th>Concurso</th>
+                    <th>Penúltimo</th>
+                    <th class="col-dezenas-left">Último (ordem)</th>
+                    <th class="col-dezenas-left">Aposta</th>
                     <th>Ajuste</th>
                 </tr></thead>
-                <tbody>${hist || '<tr><td colspan="5" class="text-muted text-start">—</td></tr>'}</tbody>
+                <tbody>${hist || '<tr><td colspan="5" class="text-muted">—</td></tr>'}</tbody>
             </table>
         </div>`;
+    }
+
+    const COMB_RANK = [
+        ['mais', 'Mais frequentes'],
+        ['menos', 'Menos frequentes'],
+        ['atraso', 'Há mais tempo sem sair'],
+        ['recente', 'Recorrência recente'],
+        ['retorno', 'Voltou após intervalo longo'],
+        ['consecutivas', 'Concursos seguidos'],
+        ['nunca', 'Nunca apareceram'],
+    ];
+
+    function na(v) { return v == null || v === '' ? '—' : v; }
+
+    function celulaNumerica(txt) {
+        const s = String(txt || '').replace(/\s+/g, ' ').trim();
+        if (!s) return false;
+        if (s === '—' || s === '-' || s === '–') return true;
+        if (/^\d{2}(-\d{2})+$/.test(s)) return true;
+        const limpo = s.replace(/#/g, '').replace(/%/g, '').replace(/\s/g, '');
+        return /^-?\d{1,3}(\.\d{3})*(,\d+)?$/.test(limpo) || /^-?\d+(,\d+)?$/.test(limpo);
+    }
+
+    function gradeColunas(rows) {
+        const grade = rows.map(() => []);
+        const ocupada = rows.map(() => []);
+        rows.forEach((row, r) => {
+            let c = 0;
+            Array.prototype.forEach.call(row.cells, td => {
+                while (ocupada[r][c]) c += 1;
+                const cs = td.colSpan || 1;
+                const rs = td.rowSpan || 1;
+                for (let rr = r; rr < r + rs && rr < rows.length; rr++) {
+                    for (let cc = c; cc < c + cs; cc++) {
+                        ocupada[rr][cc] = true;
+                        if (rr === r) grade[r][cc] = td;
+                    }
+                }
+                c += cs;
+            });
+        });
+        return grade;
+    }
+
+    function alinharNumeros(raiz) {
+        const root = raiz && raiz.querySelectorAll ? raiz : document.getElementById('estudosTabContent');
+        if (!root) return;
+        const tables = [];
+        if (root.matches && root.matches('table.estudos-tabela')) tables.push(root);
+        root.querySelectorAll('table.estudos-tabela').forEach(table => tables.push(table));
+        tables.forEach(table => {
+            const corpo = table.tBodies[0];
+            if (!corpo) return;
+            const rows = Array.prototype.filter.call(corpo.rows, row => {
+                const td = row.cells[0];
+                return td && !(td.colSpan > 1);
+            });
+            if (!rows.length) return;
+            const head = table.tHead && table.tHead.rows[0];
+            const grade = gradeColunas(rows);
+            const cols = head ? head.cells.length : rows[0].cells.length;
+            for (let c = 0; c < cols; c++) {
+                const titulo = head && head.cells[c]
+                    ? head.cells[c].textContent.replace(/⇅/g, '').replace(/\s+/g, ' ').trim()
+                    : '';
+                const texto = titulo === 'Nome' || titulo === 'Categoria';
+                const cells = [];
+                let max = 0;
+                let numericas = 0;
+                rows.forEach((row, ri) => {
+                    const td = grade[ri][c];
+                    if (!td || td.colSpan > 1) return;
+                    if (!texto && td.rowSpan > 1) return;
+                    const txt = td.textContent.replace(/\s+/g, ' ').trim();
+                    if (texto) {
+                        if (!txt) return;
+                        cells.push(td);
+                        return;
+                    }
+                    if (!celulaNumerica(txt)) return;
+                    numericas += 1;
+                    if (txt !== '—' && txt !== '-' && txt !== '–') {
+                        max = Math.max(max, txt.replace(/\s/g, '').length);
+                    }
+                    cells.push(td);
+                });
+                if (!cells.length || (!texto && (numericas < Math.ceil(rows.length / 2) || max < 1))) continue;
+                const spans = [];
+                cells.forEach(td => {
+                    let span = td.querySelector(':scope > .num-dir');
+                    if (!span) {
+                        span = document.createElement('span');
+                        span.className = 'num-dir';
+                        while (td.firstChild) span.appendChild(td.firstChild);
+                        td.appendChild(span);
+                    }
+                    span.style.minWidth = '';
+                    spans.push(span);
+                });
+                if (!spans.length) continue;
+                let px = 0;
+                spans.forEach(span => { px = Math.max(px, span.scrollWidth); });
+                const largura = px > 0 ? px + 'px' : (texto ? '' : max + 'ch');
+                if (!largura) continue;
+                spans.forEach(span => {
+                    span.style.setProperty('min-width', largura, 'important');
+                    span.style.setProperty('text-align', 'right', 'important');
+                });
+            }
+        });
+    }
+
+    function fmtNum(v, casas) {
+        if (v == null || v === '') return '—';
+        const n = Number(v);
+        if (!isFinite(n)) return String(v);
+        const opt = casas == null
+            ? { maximumFractionDigits: 2 }
+            : { minimumFractionDigits: casas, maximumFractionDigits: casas };
+        return n.toLocaleString('pt-BR', opt);
+    }
+
+    function renderCombinacoes(data) {
+        const cats = data.categorias || [];
+        const legenda = cats.map(c =>
+            `<tr><td>${c.k}</td><td class="fw-bold">${c.nome}</td><td>${fmtNum(c.possiveis, 0)}</td><td>${fmtNum(c.observadas, 0)}</td><td>${fmtNum(c.nao_observadas, 0)}</td><td>${fmtNum(c.pct_universo, 2)}%</td><td>${fmtNum(c.esperado_medio, 2)}</td></tr>`
+        ).join('');
+        const chips = cats.map((c, i) =>
+            `<button type="button" class="btn btn-sm btn-outline-secondary comb-cat${i === 0 ? ' active' : ''}" data-k="${c.k}">${c.k > 7 ? c.nome : (c.k + ' · ' + c.nome)}</button>`
+        ).join('') + '<button type="button" class="btn btn-sm btn-outline-secondary comb-cat" data-k="ranking">Ranking</button>';
+        const ranks = COMB_RANK.map((r, i) =>
+            `<button type="button" class="btn btn-sm btn-outline-secondary comb-rank${i === 0 ? ' active' : ''}" data-rank="${r[0]}">${r[1]}</button>`
+        ).join('');
+        const integ = data.integridade || {};
+        const aus = (integ.amostra_ausentes || []).slice(0, 12).map(n => `#${n}`).join(', ');
+        const hept = data.heptetos_repetidos || {};
+        const nomeRes = data.resultado_nome || 'resultado';
+        const fora = data.extra_fora ? ` ${data.extra_fora}` : '';
+        let heptHtml;
+        if (!hept.resultados_repetidos) {
+            heptHtml = `<div class="alert alert-success py-2 small mb-3">Nenhum resultado completo de ${data.sorteadas || 7} dezenas se repetiu entre o #${data.primeiro_concurso} e o #${data.ultimo_concurso}. Cada ${nomeRes.toLowerCase()} válido apareceu uma única vez.${fora}</div>`;
+        } else {
+            const linhas = (hept.lista || []).map(item => {
+                const pares = (item.concursos || []).map((n, i) => `#${n} (${(item.datas || [])[i] || '—'})`).join(' · ');
+                return `<tr><td class="fw-bold">${item.combinacao}</td><td>${fmtNum(item.vezes, 0)}</td><td>${pares}</td><td>${(item.intervalos || []).map(n => fmtNum(n, 0)).join(', ')}</td><td>${item.consecutivos ? 'sim' : 'não'}</td></tr>`;
+            }).join('');
+            heptHtml = `<div class="alert alert-warning py-2 small">Há <strong>${hept.resultados_repetidos}</strong> resultados de ${data.sorteadas || 7} dezenas repetidos${hept.tres_ou_mais ? `, ${hept.tres_ou_mais} deles três vezes ou mais` : ''}.${fora}</div>
+                <div class="table-responsive mb-3"><table class="table table-sm table-bordered estudos-tabela tabela-ordenavel mb-0"><thead><tr><th>${nomeRes}</th><th>Vezes</th><th>Concursos</th><th>Intervalos</th><th>Seguidos</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+        }
+        const formulas = (data.formulas || []).map(f => `<li>${f}</li>`).join('');
+        const leitura = `<p class="small text-muted mb-2">${data.aviso || ''}</p>${renderInsights(data.insights)}`;
+        return `
+            ${renderColapsavel('Como ler esta aba', leitura, false)}
+            <div class="card mb-3">
+                <div class="card-body py-2">
+                    <h6 class="fw-bold mb-2">Quantidade e nome</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered estudos-tabela tabela-ordenavel mb-0">
+                            <thead><tr><th>Quantidade</th><th>Nome</th><th title="C(${data.universo || 31}, k)">Possíveis</th><th>Já saíram</th><th>Nunca saíram</th><th title="Percentual do universo">% universo</th><th title="Média esperada por combinação">Esperada</th></tr></thead>
+                            <tbody>${legenda}</tbody>
+                        </table>
+                    </div>
+                    <p class="small text-muted mb-0 mt-2">Esperada = concursos × C(${data.universo || 31}−k, ${data.sorteadas || 7}−k) / C(${data.universo || 31}, ${data.sorteadas || 7}). É a média se todos os sorteios fossem igualmente prováveis. Não é uma previsão.</p>
+                </div>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-lg-5"><div class="chart-box"><canvas id="comb-chart-cobertura"></canvas></div></div>
+                <div class="col-lg-7"><div class="chart-box"><canvas id="comb-chart-freq"></canvas></div></div>
+            </div>
+            ${heptHtml}
+            <details class="estudos-collapse mb-3">
+                <summary class="estudos-collapse-summary">Integridade dos concursos e fórmulas</summary>
+                <div class="estudos-collapse-body">
+                    <p class="mb-1">Lidos: <strong>${integ.registros_lidos ?? '—'}</strong> · válidos: <strong>${integ.validos ?? '—'}</strong> · inválidos: <strong>${integ.invalidos ?? 0}</strong> · números de concurso duplicados: <strong>${integ.duplicados_numero_concurso ?? 0}</strong> · ausentes na faixa: <strong>${integ.concursos_ausentes ?? 0}</strong>.</p>
+                    ${aus ? `<p class="mb-1">Amostra de ausentes: ${aus}${integ.concursos_ausentes > 12 ? '…' : ''}</p>` : ''}
+                    <ul class="mb-0">${formulas}</ul>
+                </div>
+            </details>
+            <div class="d-flex flex-wrap gap-1 mb-2" id="combCats">${chips}</div>
+            <div class="d-flex flex-wrap gap-1 mb-2" id="combRanks">${ranks}</div>
+            <p class="small text-muted mb-2" id="combRankNota"></p>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered estudos-tabela tabela-ordenavel mb-0" id="combRanking">
+                    <thead><tr>
+                        <th>Combinação</th><th>Vezes</th><th>%</th>
+                        <th>Último</th><th>Desde</th><th title="Intervalo médio entre ocorrências">Média</th><th title="Maior intervalo histórico">Maior</th>
+                        <th>10</th><th>20</th><th>50</th><th>100</th><th>200</th>
+                    </tr></thead>
+                    <tbody id="combTabela"></tbody>
+                </table>
+            </div>`;
+    }
+
+    function notaRanking(rank, resumo, nomes) {
+        let texto;
+        if (rank === 'atraso') texto = 'Só combinações que já saíram. O número é a diferença entre o último concurso da base e o concurso da última vez. Não é chance maior de sair.';
+        else if (rank === 'nunca') texto = 'Estas combinações não têm último concurso, intervalo nem atraso. A lista mostra até 80, em ordem crescente. O total que nunca saiu está na tabela de cima.';
+        else if (rank === 'recente') texto = 'Ordenadas pela presença nos últimos 50 concursos. As colunas 10, 20, 50 e 100 são a contagem dentro de cada recorte.';
+        else if (rank === 'menos') texto = 'Entre as que já ocorreram, as de menor contagem. Ausência total fica na lista “Nunca apareceram”.';
+        else if (rank === 'retorno') texto = 'Já tinham saído antes e voltaram nos últimos 100 concursos. Ordenadas pelo intervalo imediatamente anterior a essa volta.';
+        else if (rank === 'consecutivas') texto = 'Pares de concursos válidos seguidos em que a mesma combinação esteve presente.';
+        else texto = 'Até 80 combinações. Percentual = vezes em que apareceu ÷ concursos válidos.';
+        if (resumo && rank === 'mais') texto = 'Percentual = vezes em que apareceu ÷ concursos válidos.';
+        if (!resumo) return texto;
+        const ordem = (nomes && nomes.length) ? nomes.join(', ') : 'cada categoria';
+        return 'Top 3 de cada categoria, na ordem ' + ordem + '. ' + texto;
+    }
+
+    const CAB_COMB = '<th>Combinação</th><th>Vezes</th><th>%</th><th>Último</th><th>Desde</th><th title="Intervalo médio entre ocorrências">Média</th><th title="Maior intervalo histórico">Maior</th><th>10</th><th>20</th><th>50</th><th>100</th><th>200</th>';
+
+    function cabecalhoCombinacoes(resumo) {
+        const tabela = document.getElementById('combRanking');
+        if (!tabela || !tabela.tHead || !tabela.tHead.rows[0]) return;
+        const tr = tabela.tHead.rows[0];
+        const atual = (tr.cells[0] ? tr.cells[0].textContent : '').replace(/⇅/g, '').trim();
+        const quer = resumo ? 'Categoria' : 'Combinação';
+        if (atual === quer) return;
+        tr.innerHTML = (resumo ? '<th>Categoria</th>' : '') + CAB_COMB;
+        delete tabela.dataset.ordemCol;
+        delete tabela.dataset.ordemDir;
+    }
+
+    function linhaCombinacao(row, categoria, opcoes) {
+        const opts = opcoes || {};
+        const classe = opts.segue ? 'comb-segue' : (opts.grupo ? 'comb-grupo' : '');
+        const cat = opts.segue || categoria == null
+            ? ''
+            : `<td class="fw-bold comb-cat-merge" rowspan="${opts.span || 1}">${categoria}</td>`;
+        return `<tr${classe ? ` class="${classe}"` : ''}>
+            ${cat}
+            <td class="fw-bold">${row.combinacao}</td>
+            <td>${fmtNum(row.ocorrencias, 0)}</td>
+            <td>${fmtNum(row.pct_concursos, 2)}%</td>
+            <td>${row.ultimo_concurso ? '#' + row.ultimo_concurso : '—'}</td>
+            <td>${na(row.concursos_desde)}</td>
+            <td>${na(row.intervalo_medio) === '—' ? '—' : fmtNum(row.intervalo_medio, 2)}</td>
+            <td>${na(row.maior_intervalo) === '—' ? '—' : fmtNum(row.maior_intervalo, 0)}</td>
+            <td>${row.freq_10}</td>
+            <td>${row.freq_20}</td>
+            <td>${row.freq_50}</td>
+            <td>${row.freq_100}</td>
+            <td>${row.freq_200}</td>
+        </tr>`;
+    }
+
+    function limparOrdem(tabela) {
+        if (!tabela) return;
+        delete tabela.dataset.ordemCol;
+        delete tabela.dataset.ordemDir;
+        tabela.querySelectorAll('thead th').forEach(th => {
+            th.classList.remove('ordem-asc', 'ordem-desc');
+            const ind = th.querySelector('.ordem-ind');
+            if (ind) ind.textContent = ' ⇅';
+        });
+    }
+
+    function preencherTabelaCombinacoes(data, k, rank) {
+        const bloco = (data.rankings || {})[String(k)] || {};
+        const linhas = bloco[rank] || [];
+        const corpo = document.getElementById('combTabela');
+        const nota = document.getElementById('combRankNota');
+        cabecalhoCombinacoes(false);
+        if (nota) nota.textContent = notaRanking(rank, false, (data.categorias || []).map(c => c.nome));
+        if (!corpo) return;
+        const tabela = corpo.closest('table');
+        limparOrdem(tabela);
+        if (!linhas.length) {
+            const msg = rank === 'nunca'
+                ? 'Todas as combinações desta categoria já apareceram pelo menos uma vez.'
+                : 'Nenhuma combinação neste recorte.';
+            corpo.innerHTML = `<tr><td colspan="12" class="text-muted">${msg}</td></tr>`;
+            return;
+        }
+        corpo.innerHTML = linhas.map(row => linhaCombinacao(row)).join('');
+        alinharNumeros(tabela || document.getElementById('combRanking'));
+    }
+
+    function preencherRankingResumo(data, rank) {
+        const corpo = document.getElementById('combTabela');
+        const nota = document.getElementById('combRankNota');
+        cabecalhoCombinacoes(true);
+        if (nota) nota.textContent = notaRanking(rank, true, (data.categorias || []).map(c => c.nome));
+        if (!corpo) return;
+        const tabela = corpo.closest('table');
+        limparOrdem(tabela);
+        const cats = data.categorias || [];
+        const partes = [];
+        cats.forEach(cat => {
+            const bloco = (data.rankings || {})[String(cat.k)] || {};
+            const linhas = (bloco[rank] || []).slice(0, 3);
+            if (!linhas.length) {
+                const msg = rank === 'nunca'
+                    ? 'Todas já apareceram pelo menos uma vez.'
+                    : 'Nenhuma combinação neste recorte.';
+                partes.push(`<tr class="comb-grupo"><td class="fw-bold comb-cat-merge">${cat.nome}</td><td colspan="12" class="text-muted">${msg}</td></tr>`);
+                return;
+            }
+            linhas.forEach((row, i) => partes.push(linhaCombinacao(row, cat.nome, {
+                grupo: i === 0,
+                segue: i > 0,
+                span: i === 0 ? linhas.length : 0,
+            })));
+        });
+        corpo.innerHTML = partes.join('');
+        alinharNumeros(tabela || document.getElementById('combRanking'));
+    }
+
+    function desenharChartsCombinacoes(data, k) {
+        const cats = data.categorias || [];
+        scheduleChart('comb-chart-cobertura', canvas => new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: cats.map(c => c.nome),
+                datasets: [{
+                    label: '% do universo já observado',
+                    data: cats.map(c => c.pct_universo),
+                    backgroundColor: 'rgba(192, 139, 0, .75)',
+                }],
+            },
+            options: {
+                plugins: { legend: { display: false }, title: { display: true, text: 'Quanto do universo já saiu' } },
+                scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } },
+            },
+        }));
+        const hist = ((data.histogramas || {})[String(k)] || []).slice(0, 40);
+        const cat = cats.find(c => String(c.k) === String(k));
+        scheduleChart('comb-chart-freq', canvas => new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: hist.map(h => String(h.vezes)),
+                datasets: [{
+                    label: 'Combinações',
+                    data: hist.map(h => h.combinacoes),
+                    backgroundColor: 'rgba(31, 137, 89, .7)',
+                }],
+            },
+            options: {
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: (cat ? cat.plural : 'Combinações') + ' por quantidade de vezes' },
+                },
+                scales: { x: { title: { display: true, text: 'Vezes que saiu' } }, y: { beginAtZero: true } },
+            },
+        }));
+    }
+
+    function bindCombinacoes(data) {
+        let k = (data.categorias && data.categorias[0] && data.categorias[0].k) || 2;
+        let rank = 'mais';
+        preencherTabelaCombinacoes(data, k, rank);
+        desenharChartsCombinacoes(data, k);
+        const cats = document.getElementById('combCats');
+        const ranks = document.getElementById('combRanks');
+        if (cats) cats.onclick = (ev) => {
+            const btn = ev.target.closest('[data-k]');
+            if (!btn) return;
+            k = btn.getAttribute('data-k');
+            cats.querySelectorAll('.comb-cat').forEach(el => el.classList.toggle('active', el === btn));
+            if (k === 'ranking') preencherRankingResumo(data, rank);
+            else {
+                preencherTabelaCombinacoes(data, k, rank);
+                desenharChartsCombinacoes(data, k);
+            }
+        };
+        if (ranks) ranks.onclick = (ev) => {
+            const btn = ev.target.closest('[data-rank]');
+            if (!btn) return;
+            rank = btn.getAttribute('data-rank');
+            ranks.querySelectorAll('.comb-rank').forEach(el => el.classList.toggle('active', el === btn));
+            if (k === 'ranking') preencherRankingResumo(data, rank);
+            else preencherTabelaCombinacoes(data, k, rank);
+        };
     }
 
     function renderAbaCorpo(abaId, data) {
@@ -733,6 +1105,7 @@ SORTEIO:     02 09 11 12 16 24 25</div>
         if (abaId === 'digitos-utilizados') return renderDigitos(data, abaId);
         if (abaId === 'soma-digitos') return renderSomaDigitos(data, abaId);
         if (abaId === 'diferencial-cruzado') return renderDiferencialCruzado(data);
+        if (abaId === 'combinacoes') return renderCombinacoes(data);
         return '<p class="text-muted">Aba em construção.</p>';
     }
 
@@ -743,6 +1116,8 @@ SORTEIO:     02 09 11 12 16 24 25</div>
         if (!force && cacheAba[key]) {
             renderKpis(abaId, cacheAba[key].kpis);
             corpo.innerHTML = renderAbaCorpo(abaId, cacheAba[key]);
+            alinharNumeros(corpo);
+            if (abaId === 'combinacoes') bindCombinacoes(cacheAba[key]);
             return;
         }
         corpo.innerHTML = '<p class="text-muted small">Carregando…</p>';
@@ -756,6 +1131,8 @@ SORTEIO:     02 09 11 12 16 24 25</div>
             cacheAba[key] = data;
             renderKpis(abaId, data.kpis);
             corpo.innerHTML = renderAbaCorpo(abaId, data);
+            alinharNumeros(corpo);
+            if (abaId === 'combinacoes') bindCombinacoes(data);
             if (data.ultimo_concurso) {
                 const el = document.getElementById('lblUltimoConcurso');
                 if (el) el.textContent = `Último #${data.ultimo_concurso}`;

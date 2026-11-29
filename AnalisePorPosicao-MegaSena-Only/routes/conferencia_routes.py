@@ -74,6 +74,26 @@ def api_proximo_concurso():
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 
+@conferencia_bp.route('/api/conferencia-apostas/salvar', methods=['POST'])
+def salvar_apostas_pasta():
+    """Cria a pasta do concurso e grava apostas.txt + apostas.json, como nas outras modalidades."""
+    try:
+        from central_conferencias.config import get_conf
+        from central_conferencias.folder_service import salvar_apostas_na_pasta
+
+        dados = request.get_json(silent=True) or {}
+        resultado = salvar_apostas_na_pasta(
+            get_conf('megasena'),
+            dados.get('concurso'),
+            dados.get('texto') or '',
+            substituir=bool(dados.get('substituir')),
+        )
+        status = 200 if resultado.get('sucesso') or resultado.get('ja_existe') else 400
+        return jsonify(resultado), status
+    except Exception as e:
+        return jsonify({'sucesso': False, 'mensagem': str(e)}), 500
+
+
 @conferencia_bp.route('/api/conversor/upload', methods=['POST'])
 def conversor_upload():
     try:

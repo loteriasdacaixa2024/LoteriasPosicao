@@ -215,13 +215,22 @@
         </div>
         {% endif %}
         <div class="col-12 col-md-4">
+          {% set piso = ctx.repetidos_minimos|default(0)|int %}
+          {% if piso > 0 %}
+          <span class="g2-rep-aviso">Em Nenhum, o volante não fecha sem repetir. Voltam só as {{ piso }} dezenas indispensáveis.</span>
+          {% else %}
           <span class="g2-rep-aviso">Em Nenhum, os pares e ímpares que acabaram de sair não voltam.</span>
+          {% endif %}
           <label class="form-label small mb-0" for="g2Rep">Repetidos do concurso anterior</label>
           <select class="form-select form-select-sm" id="g2Rep">
+            {% if piso > 2 %}
+            <option value="0" selected>Nenhum (mínimo {{ piso }})</option>
+            {% else %}
             <option value="1-2">1 ou 2</option>
             <option value="1">Somente 1</option>
             <option value="2">Somente 2</option>
-            <option value="0" selected>Nenhum</option>
+            <option value="0" selected>{% if piso > 0 %}Nenhum (mínimo {{ piso }}){% else %}Nenhum{% endif %}</option>
+            {% endif %}
           </select>
         </div>
         <div class="col-12 d-flex flex-wrap gap-2 mt-1">

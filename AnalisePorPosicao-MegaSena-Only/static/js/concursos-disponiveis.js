@@ -178,8 +178,91 @@
         }
     }
 
+    function definirStatusSalvar(texto, ok) {
+        const status = el('cdSalvarStatus');
+        if (!status) return;
+        status.textContent = texto || '';
+        status.className = 'small ' + (ok ? 'text-success' : 'text-danger');
+    }
+
+    async function sugerirProximoConcurso() {
+        const input = el('cdNumeroNovo');
+        const hint = el('cdHintProximo');
+        if (!input) return;
+        try {
+            const r = await fetch('/central-conferencias/api/proximo-concurso');
+            const data = await r.json();
+            if (!data.sucesso || !data.proximo_concurso) {
+                if (hint) hint.textContent = data.erro || 'Não foi possível sugerir o próximo concurso.';
+                return;
+            }
+            if (!input.value) input.value = data.proximo_concurso;
+            if (hint) {
+                hint.textContent = `Último no banco: ${data.ultimo_concurso_banco}. Próximo sugerido: ${data.proximo_concurso}.`;
+            }
+        } catch (e) {
+            if (hint) hint.textContent = 'Não foi possível consultar o próximo concurso.';
+        }
+    }
+
+    async function postSalvarApostas(substituir) {
+        const numero = parseInt(el('cdNumeroNovo')?.value, 10);
+        const texto = (el('cdTextoApostas')?.value || '').trim();
+        const r = await fetch(`${API}/salvar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ concurso: numero, texto, substituir: !!substituir })
+        });
+        const bruto = await r.text();
+        try {
+            return JSON.parse(bruto);
+        } catch (e) {
+            throw new Error(`O servidor respondeu ${r.status}.`);
+        }
+    }
+
+    async function salvarApostas() {
+        const btn = el('cdBtnSalvarApostas');
+        const numero = parseInt(el('cdNumeroNovo')?.value, 10);
+        const texto = (el('cdTextoApostas')?.value || '').trim();
+        if (!numero) {
+            definirStatusSalvar('Informe o número do concurso.', false);
+            return;
+        }
+        if (!texto) {
+            definirStatusSalvar('Cole as apostas, uma por linha.', false);
+            return;
+        }
+        if (btn) btn.disabled = true;
+        definirStatusSalvar('Gravando...', true);
+        try {
+            let data = await postSalvarApostas(false);
+            if (data.ja_existe) {
+                const ok = window.confirm(data.mensagem || `Substituir as apostas do concurso ${numero}?`);
+                if (!ok) {
+                    definirStatusSalvar('Nada foi alterado.', false);
+                    return;
+                }
+                data = await postSalvarApostas(true);
+            }
+            if (!data.sucesso) {
+                const extra = (data.erros || []).slice(1, 4).join(' ');
+                definirStatusSalvar((data.mensagem || 'Não foi possível gravar.') + (extra ? ' ' + extra : ''), false);
+                return;
+            }
+            const avisos = (data.avisos || []).slice(0, 3).join(' ');
+            definirStatusSalvar(data.mensagem + (avisos ? ' ' + avisos : ''), true);
+            await carregarConcursos();
+        } catch (e) {
+            definirStatusSalvar(e.message || 'Erro ao gravar.', false);
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
     function bindEvents() {
         el('cdSelecionarTodos')?.addEventListener('change', e => selecionarTodos(e.target.checked));
+        el('cdBtnSalvarApostas')?.addEventListener('click', salvarApostas);
         el('cdBtnProcessar')?.addEventListener('click', processarSelecionados);
         el('cdBtnProcessarTopo')?.addEventListener('click', processarSelecionados);
         el('cdBtnRecarregar')?.addEventListener('click', carregarConcursos);
@@ -193,6 +276,7 @@
         }
         _inicializado = true;
         bindEvents();
+        sugerirProximoConcurso();
         carregarConcursos();
     }
 

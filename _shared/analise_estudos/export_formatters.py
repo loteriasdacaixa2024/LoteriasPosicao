@@ -305,11 +305,90 @@ def export_diferencial(data: Dict[str, Any], formato: str) -> Tuple[str, str, st
     return "\n".join(out), _nome_arquivo(data, "diferencial", "txt"), "text/plain; charset=utf-8"
 
 
+def export_combinacoes(data: Dict[str, Any], formato: str) -> Tuple[str, str, str]:
+    cats = data.get("categorias") or []
+    rankings = data.get("rankings") or {}
+    nomes = {str(c["k"]): c.get("plural") or c.get("nome") for c in cats}
+    blocos = (
+        ("mais", "Mais frequentes"),
+        ("menos", "Menos frequentes"),
+        ("atraso", "Ha mais tempo sem aparecer"),
+        ("recente", "Recorrencia recente"),
+        ("retorno", "Retorno apos intervalo longo"),
+        ("consecutivas", "Repeticao em concursos seguidos"),
+        ("nunca", "Nunca apareceram"),
+    )
+    head = [
+        "categoria", "ranking", "combinacao", "ocorrencias", "pct_concursos",
+        "ultimo_concurso", "concursos_desde", "intervalo_medio", "maior_intervalo",
+        "freq_10", "freq_20", "freq_50", "freq_100",
+    ]
+
+    def cel(row, key):
+        val = row.get(key)
+        return "" if val is None else val
+
+    if formato == "csv":
+        rows: List[List[Any]] = [head]
+        for k, bloco in rankings.items():
+            for cod, titulo in blocos:
+                for row in bloco.get(cod) or []:
+                    rows.append([
+                        nomes.get(k, k), titulo, row.get("combinacao", ""),
+                        cel(row, "ocorrencias"), cel(row, "pct_concursos"),
+                        cel(row, "ultimo_concurso"), cel(row, "concursos_desde"),
+                        cel(row, "intervalo_medio"), cel(row, "maior_intervalo"),
+                        cel(row, "freq_10"), cel(row, "freq_20"),
+                        cel(row, "freq_50"), cel(row, "freq_100"),
+                    ])
+        content = _csv_string(rows)
+        return content, _nome_arquivo(data, "combinacoes", "csv"), "text/csv; charset=utf-8"
+
+    out = _cabecalho_txt(data, f"COMBINACOES — {data.get('modalidade_nome') or ''}")
+    out.append(f"Primeiro concurso: #{data.get('primeiro_concurso')} {data.get('primeira_data') or ''}")
+    out.append("Janela da pagina ignorada: contas no historico completo da base.")
+    out.append("")
+    for c in cats:
+        out.append(
+            f"{c.get('nome')}: possiveis {c.get('possiveis')} | "
+            f"observadas {c.get('observadas')} | nao observadas {c.get('nao_observadas')} | "
+            f"{c.get('pct_universo')}% do universo"
+        )
+    hept = data.get("heptetos_repetidos") or {}
+    out.append("")
+    if not hept.get("resultados_repetidos"):
+        out.append("Nenhum resultado completo se repetiu.")
+    else:
+        nome = data.get("resultado_plural") or "Resultados"
+        out.append(f"{nome} repetidos: {hept.get('resultados_repetidos')}")
+        for item in hept.get("lista") or []:
+            pares = ", ".join(
+                f"#{n} ({dt})" for n, dt in zip(item.get("concursos") or [], item.get("datas") or [])
+            )
+            out.append(f"  {item.get('combinacao')} × {item.get('vezes')}: {pares}")
+    out.append("")
+    for k, bloco in rankings.items():
+        out.append(f"== {nomes.get(k, k)} ==")
+        for cod, titulo in blocos:
+            out.append(f"-- {titulo} --")
+            for row in (bloco.get(cod) or [])[:80]:
+                desde = row.get("concursos_desde")
+                desde_txt = "n/a" if desde is None else str(desde)
+                out.append(
+                    f"{row.get('combinacao')} | vezes {row.get('ocorrencias')} | "
+                    f"{row.get('pct_concursos')}% | ultimo #{row.get('ultimo_concurso') or '—'} | "
+                    f"desde {desde_txt} | media {row.get('intervalo_medio') if row.get('intervalo_medio') is not None else 'n/a'}"
+                )
+            out.append("")
+    return "\n".join(out), _nome_arquivo(data, "combinacoes", "txt"), "text/plain; charset=utf-8"
+
+
 _EXPORTERS = {
     "classificacao-numeros": export_classificacao,
     "digitos-utilizados": export_digitos,
     "soma-digitos": export_soma,
     "diferencial-cruzado": export_diferencial,
+    "combinacoes": export_combinacoes,
 }
 
 

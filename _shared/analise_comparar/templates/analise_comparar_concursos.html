@@ -6,6 +6,7 @@
         color: #fff; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem;
     }
     .how-box { background: #f8f5fc; border: 1px solid #e8dff5; border-radius: 10px; }
+    .how-box > .btn { font-weight: 400; font-style: normal; }
     .modo-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .comp-bar {
         display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: .5rem .85rem;
@@ -650,7 +651,7 @@
 <div class="tab-pane fade show active" id="paneDois" role="tabpanel" aria-labelledby="tabDois">
 
 <div class="how-box mb-3">
-    <button class="btn btn-link text-decoration-none w-100 text-start fw-bold" type="button"
+    <button class="btn btn-link text-decoration-none w-100 text-start" type="button"
         data-bs-toggle="collapse" data-bs-target="#collapseComoUsar">
         <i class="fas fa-circle-info me-1"></i> Como usar
     </button>
@@ -793,7 +794,7 @@
                 <i class="fas fa-arrow-left me-1"></i>Voltar
             </a>
             <button type="button" class="btn btn-sm" id="ixBtnAjuda"
-                style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);"
+                style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);font-weight:400;font-style:normal;"
                 title="Como ler esta análise">
                 <i class="fas fa-circle-question me-1"></i>Como usar
             </button>
@@ -876,7 +877,7 @@
 <div class="tab-pane fade" id="paneVisual" role="tabpanel" aria-labelledby="tabVisual">
 <div id="cv-root" class="cv-modo-resultado">
     <div class="how-box mb-2">
-        <button class="btn btn-link text-decoration-none w-100 text-start fw-bold" type="button"
+        <button class="btn btn-link text-decoration-none w-100 text-start" type="button"
             data-bs-toggle="collapse" data-bs-target="#collapseComoVisual">
             <i class="fas fa-circle-info me-1"></i> Como usar
         </button>

@@ -55,6 +55,52 @@
                 <p class="small text-muted mb-3">
                     Pastas em <code>conferencia_apostas\{{ cc_cfg.pasta_apostas }}\NUMERO\apostas.json</code> — conferência com o banco local.
                 </p>
+                <div class="border rounded p-3 mb-3" id="cdRegistrarApostas">
+                    <div class="cd-reg-titulo fw-bold mb-2">
+                        <i class="fas fa-paste"></i> Registrar apostas deste concurso
+                        <button type="button" class="cd-info-btn" id="cdBtnInfoApostas" aria-label="Como registrar as apostas" aria-expanded="false" aria-controls="cdInfoApostas">i</button>
+                        <div class="cd-info-pop" id="cdInfoApostas" hidden>
+                            <div class="fw-bold mb-1">Como registrar</div>
+                            <ol>
+                                <li>Confira o concurso. O campo já traz o próximo sugerido, que é o último do banco mais um.</li>
+                                <li>Cole uma aposta por linha, no formato do exemplo do campo.</li>
+                                <li>Cada linha é uma aposta. Dá para editar o texto, retirar a linha ou adicionar outra.</li>
+                                <li>Salvar grava apostas.txt e apostas.json. Se o concurso já tiver apostas, elas aparecem no editor e Salvar atualiza esse conjunto.</li>
+                                <li>A conferência roda quando o resultado desse concurso estiver no banco.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label mb-1" for="cdNumeroNovo">Concurso</label>
+                            <input type="number" class="form-control" id="cdNumeroNovo" min="1" inputmode="numeric">
+                            <small class="text-muted d-block mt-1" id="cdHintProximo"></small>
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label mb-1" for="cdTextoApostas">Apostas</label>
+                            <textarea class="form-control font-monospace" id="cdTextoApostas" rows="6"
+                                placeholder="{{ cc_cfg.exemplo_txt }}"></textarea>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-1">
+                                <label class="small mb-0 d-flex align-items-center gap-2" for="cdSelTodas">
+                                    <input type="checkbox" id="cdSelTodas" title="Marca todas. Com Shift, a marcação vale o intervalo entre duas linhas." aria-label="Selecionar todas as apostas">
+                                    <span id="cdContagemApostas">Nenhuma aposta no editor.</span>
+                                </label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-danger btn-sm" id="cdBtnRetirarSel" disabled>Retirar selecionadas</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="cdBtnAdicionarAposta">Adicionar aposta</button>
+                                </div>
+                            </div>
+                            <div id="cdLinhasApostas" class="cd-aposta-lista"></div>
+                            <small class="text-muted d-block mt-1" id="cdHintSalvas"></small>
+                        </div>
+                    </div>
+                    <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
+                        <button type="button" class="btn btn-success fw-bold" id="cdBtnSalvarApostas">
+                            <i class="fas fa-save"></i> Salvar na pasta
+                        </button>
+                        <span class="small" id="cdSalvarStatus"></span>
+                    </div>
+                </div>
                 <div class="border rounded p-3 mb-3 bg-light" id="cdEscopoPesquisa">
                     <div class="fw-bold mb-2">
                         <i class="fas fa-search"></i> Alcance da pesquisa

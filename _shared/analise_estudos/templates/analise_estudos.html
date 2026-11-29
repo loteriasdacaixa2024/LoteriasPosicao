@@ -9,9 +9,21 @@
     .kpi-card .kpi-label { font-size: .72rem; font-weight: 700; color: #6c757d; text-transform: uppercase; }
     .kpi-card .kpi-val { font-size: 1.1rem; font-weight: 800; color: var(--primary-xdark); }
     .estudos-tabela { font-size: .8rem; }
-    .estudos-tabela th, .estudos-tabela td { text-align: center; vertical-align: middle; }
+    .estudos-tabela th, .estudos-tabela td { vertical-align: middle; font-variant-numeric: tabular-nums; }
+    .estudos-tabela thead th { text-align: center !important; white-space: nowrap; }
+    .estudos-tabela tbody > tr > td,
+    .estudos-tabela tbody > tr > th { border-bottom: 1px solid rgba(0, 0, 0, .08); }
+    .estudos-tabela tbody > tr:nth-child(even) > td,
+    .estudos-tabela tbody > tr:nth-child(even) > th { background-color: rgba(192, 139, 0, .08); }
+    .estudos-tabela tbody td,
+    .estudos-tabela tbody th { text-align: center !important; }
+    .estudos-tabela .num-dir {
+        display: inline-block !important;
+        text-align: right !important;
+        font-variant-numeric: tabular-nums;
+    }
     .estudos-tabela th.sigla-hdr { white-space: nowrap; font-size: .75rem; }
-    .estudos-tabela .comp-col-concurso { text-align: left; min-width: 11rem; }
+    .estudos-tabela .comp-col-concurso { text-align: center !important; min-width: 11rem; }
     .insight-item { border-left: 3px solid var(--accent); padding: .35rem .65rem; margin-bottom: .35rem; background: var(--accent-light); font-size: .85rem; }
     .classif-chip { font-size: .7rem; padding: .15rem .4rem; border-radius: 5px; border: 1px solid #ddd; margin: 2px; display: inline-block; }
     .panorama-matriz { font-size: .75rem; }
@@ -25,6 +37,9 @@
     .cmp-table td.delta-pos { color: #2e7d32; font-weight: 700; }
     .cmp-table td.delta-neg { color: #c62828; font-weight: 700; }
     .btn-comparativo.active { background: #5c6bc0; color: #fff; border-color: #5c6bc0; }
+    .comb-cat.active, .comb-rank.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
+    .estudos-tabela tbody > tr.comb-grupo > td { border-top: 2px solid rgba(192, 139, 0, .45); }
+    .estudos-tabela td.comb-cat-merge { text-align: center !important; vertical-align: middle; }
     {% include 'comportamento_col_concurso_estilos.html' %}
     .mes-abrev-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 2.4rem; font-size: .7rem; font-weight: 700; padding: .1rem .35rem; border-radius: 5px; color: #fff !important; margin-left: .15rem; }
     .mes-abrev-badge:not([class*="mes-nome-"]) { background: #6c757d; }
@@ -34,8 +49,8 @@
     .estudos-collapse-summary::before { content: '▸'; display: inline-block; margin-right: .4rem; transition: transform .15s; color: var(--primary, #2e7d32); }
     .estudos-collapse[open] > .estudos-collapse-summary::before { transform: rotate(90deg); }
     .estudos-collapse-body { padding: 0 .75rem .65rem; font-size: .84rem; }
-    .estudos-tabela-dif-hist .col-dezenas-left { text-align: left !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .estudos-tabela-dif-hist .col-dezenas-left th { text-align: left !important; }
+    .estudos-tabela-dif-hist .col-dezenas-left { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .estudos-tabela-dif-hist .col-dezenas-left th { text-align: center !important; }
     .dif-bloco-concursos { font-size: .72rem; font-weight: 500; color: #6c757d; margin-left: .35rem; }
     .dif-dezenas-txt { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
     .dif-acoes-bar { gap: .5rem; align-items: center; position: relative; flex-wrap: wrap; }
@@ -124,5 +139,5 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="{{ url_for('geradores_elite.static', filename='comportamento_col_concurso.js') }}"></script>
-<script src="/analise/analises-gerais/static/analise_estudos.js?v=20261120links"></script>
+<script src="/analise/analises-gerais/static/analise_estudos.js?v=20261129faixas"></script>
 {% endblock %}

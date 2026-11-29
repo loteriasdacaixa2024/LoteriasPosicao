@@ -123,11 +123,44 @@ def _linhas_soma(v: Dict[str, Any], a: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
+def _linhas_combinacoes(v: Dict[str, Any], a: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    av = {c["k"]: c for c in (v.get("categorias") or [])}
+    aa = {c["k"]: c for c in (a.get("categorias") or [])}
+    for k in sorted(set(av) | set(aa)):
+        cv = av.get(k, {})
+        ca = aa.get(k, {})
+        nome = cv.get("nome") or ca.get("nome") or str(k)
+        pct_v = cv.get("pct_universo", 0)
+        pct_a = ca.get("pct_universo", 0)
+        d = _delta_num(pct_v, pct_a)
+        out.append({
+            "codigo": f"universo_{k}",
+            "label": f"{nome} — % do universo já visto",
+            "vencedores": f"{pct_v}% ({cv.get('observadas', 0)})",
+            "acumulados": f"{pct_a}% ({ca.get('observadas', 0)})",
+            "delta": _fmt_delta(d, " pp"),
+            "delta_num": d,
+        })
+    hv = (v.get("heptetos_repetidos") or {}).get("resultados_repetidos", 0)
+    ha = (a.get("heptetos_repetidos") or {}).get("resultados_repetidos", 0)
+    out.append({
+        "codigo": "heptetos_repetidos",
+        "label": f"{(v.get('resultado_plural') or a.get('resultado_plural') or 'Resultados')} que se repetiram",
+        "vencedores": str(hv),
+        "acumulados": str(ha),
+        "delta": _fmt_delta(_delta_num(hv, ha)),
+        "delta_num": _delta_num(hv, ha),
+    })
+    return out
+
+
 _BUILDERS = {
     "classificacao-numeros": _linhas_classificacao,
     "digitos-utilizados": _linhas_digitos,
     "soma-digitos": _linhas_soma,
     "diferencial-cruzado": lambda v, a: [],
+    "combinacoes": _linhas_combinacoes,
 }
 
 
@@ -151,6 +184,11 @@ def analisar_comparativo(
 
     builder = _BUILDERS.get(aba_id)
     linhas = builder(v, a) if builder else []
+
+    if aba_id == "combinacoes":
+        for bloco in (v, a):
+            bloco.pop("rankings", None)
+            bloco.pop("histogramas", None)
 
     return {
         "sucesso": True,

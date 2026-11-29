@@ -457,6 +457,10 @@
                 registros.push.apply(registros, d.registros || []);
                 pages = Number(d.pages) || 1;
                 page += 1;
+                if (page === 2) {
+                    LINHAS = mapLinhas(registros);
+                    render();
+                }
             }
             LINHAS = mapLinhas(registros);
             FILTERS = {};

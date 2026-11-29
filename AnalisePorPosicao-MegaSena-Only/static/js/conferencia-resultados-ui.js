@@ -235,6 +235,7 @@
             const numerosOrdenados = [...volanteSet].sort((a, b) => a - b).slice(0, numColunas);
             const dataLabel = `${resultado.resultado_sorteio?.data || resultado.data_sorteio || ''} - ${concurso} - ${aposta.numero_aposta ?? rowIdx + 1}`;
 
+            const diffs = [];
             let rowHtml = `<tr style="height: 32px;">
                 <td class="align-middle fw-bold text-muted text-center text-nowrap p-1" style="font-size: 0.85rem;">${dataLabel}</td>`;
 
@@ -274,6 +275,7 @@
             for (let i = 0; i < numColunas; i++) {
                 if (i < DEZENAS_SORTEIO && numerosOrdenados[i] !== undefined) {
                     const delta = numerosOrdenados[i] - sorteados[i];
+                    diffs.push(String(delta));
                     somaAbsRow += Math.abs(delta);
                     countDeltasRow++;
                     const deltaStr = delta === 0 ? '' : delta;
@@ -300,6 +302,12 @@
             rowHtml += `<td class="align-middle text-center p-1" style="width:25px; border: 1px dashed #dee2e6; font-size:0.8rem; font-weight:bold;">${maxAc === 5 ? '★' : ''}</td>`;
             rowHtml += `<td class="align-middle text-center p-1" style="width:25px; border: 1px dashed #dee2e6; font-size:0.8rem; font-weight:bold; color: #27ae60;">${maxAc >= 6 ? '★' : ''}</td>`;
             rowHtml += '</tr>';
+            const ordemAposta = Number(aposta.numero_aposta) || (rowIdx + 1);
+            const fmt = (n) => String(n).padStart(2, '0');
+            rowHtml = rowHtml.replace(
+                '<tr style="height: 32px;">',
+                `<tr class="linha-resumo-abs" data-sort-data="${ordemAposta}" data-filtro-jogados="${numerosOrdenados.map(fmt).join(' ')}" data-filtro-sorteados="${sorteados.map(fmt).join(' ')}" data-filtro-diff="${diffs.join(' ')}" data-filtro-abs="${countDeltasRow > 0 ? somaAbsRow : ''}" style="height: 32px;">`
+            );
             tableRows += rowHtml;
         });
 
@@ -308,20 +316,29 @@
             theadNums += `<th class="text-center p-1" style="width:30px;">${i}</th>`;
         }
 
+        const alvoId = `ms-resumo-abs-${concurso}`;
+        const thGrupo = (col, label, colspan, estilo) => {
+            const cs = colspan ? ` colspan="${colspan}"` : '';
+            const dica = col === 'abs'
+                ? 'Soma das diferenças sem sinal. Clique para ordenar do menor para o maior.'
+                : 'Clique para ordenar';
+            return `<th class="align-middle text-center p-2 fw-bold"${cs} style="cursor:pointer;user-select:none;${estilo || ''}" title="${dica}" onclick="ConferenciaResultadosUI.ordenarResumoAbs('${alvoId}','${col}')">${label} <i class="fas fa-sort" id="cr-resumo-ico-${alvoId}-${col}" style="font-size:.65rem;opacity:.45;"></i></th>`;
+        };
         return `
+        <p class="small text-muted mb-2"><i class="fas fa-hand-pointer me-1"></i>Clique no título para ordenar. ABS sobe do menor para o maior.</p>
         <div class="card border-0 shadow-sm mb-4 cr-variancia-table" style="border-radius: 8px; border: 1px solid #ccc;">
             <div class="table-responsive" style="overflow-y: hidden;">
                 <table class="table table-sm table-borderless mb-0" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
                     <thead style="background-color: #f1f3f5; border-bottom: 2px solid #dee2e6;">
                         <tr>
-                            <th class="align-middle text-center p-2" style="width: 195px; border-right: 2px solid #dee2e6;">DATA</th>
-                            <th colspan="${numColunas}" class="text-center p-2 fw-bold" style="letter-spacing: 1px;">NÚMEROS JOGADOS</th>
+                            ${thGrupo('data', 'DATA', 0, 'width: 195px; border-right: 2px solid #dee2e6;')}
+                            ${thGrupo('jogados', 'NÚMEROS JOGADOS', numColunas, 'letter-spacing: 1px;')}
                             <th style="width: 8px; background: #fff; border: none;"></th>
-                            <th colspan="${numColunas}" class="text-center p-2 fw-bold" style="letter-spacing: 1px;">SORTEADOS</th>
+                            ${thGrupo('sorteados', 'SORTEADOS', numColunas, 'letter-spacing: 1px;')}
                             <th style="width: 8px; background: #fff; border: none;"></th>
-                            <th colspan="${numColunas}" class="text-center p-2 text-danger fw-bold" style="letter-spacing: 1px;">DIFERENÇA</th>
+                            ${thGrupo('diff', 'DIFERENÇA', numColunas, 'letter-spacing: 1px; color: #dc3545;')}
                             <th style="width: 8px; background: #fff; border: none;"></th>
-                            <th class="align-middle text-center p-2 fw-bold text-primary" style="width: 50px; border-right: 2px solid #dee2e6;" title="Valor Absoluto: Soma das diferenças sem sinal">ABS</th>
+                            ${thGrupo('abs', 'ABS', 0, 'width: 50px; border-right: 2px solid #dee2e6; color: var(--bs-primary);')}
                             <th style="width: 8px; background: #fff; border: none;"></th>
                             <th colspan="3" class="align-middle text-center p-2" style="width: 75px;">ACERTO</th>
                         </tr>
@@ -340,7 +357,7 @@
                             <th class="text-center p-1" style="width:25px; background: #f1c40f; color: #000; border: 1px dashed #dee2e6;">6</th>
                         </tr>
                     </thead>
-                    <tbody>${tableRows}</tbody>
+                    <tbody id="tbody-${alvoId}">${tableRows}</tbody>
                 </table>
             </div>
         </div>`;
@@ -672,6 +689,44 @@
         }
     }
 
+    const _resumoAbsSort = {};
+
+    function ordenarResumoAbs(alvoId, col) {
+        const tbody = document.getElementById(`tbody-${alvoId}`);
+        if (!tbody) return;
+        const prev = _resumoAbsSort[alvoId];
+        const dir = (prev && prev.col === col && prev.dir === 'asc') ? 'desc' : 'asc';
+        _resumoAbsSort[alvoId] = { col, dir };
+        const mult = dir === 'asc' ? 1 : -1;
+        const valor = (tr) => {
+            if (col === 'data') return parseInt(tr.dataset.sortData || '0', 10);
+            if (col === 'abs') return parseFloat(tr.dataset.filtroAbs || '9999');
+            if (col === 'jogados') return tr.dataset.filtroJogados || '';
+            if (col === 'sorteados') return tr.dataset.filtroSorteados || '';
+            if (col === 'diff') return tr.dataset.filtroDiff || '';
+            return '';
+        };
+        const rows = Array.from(tbody.querySelectorAll('tr.linha-resumo-abs'));
+        rows.sort((a, b) => {
+            const va = valor(a);
+            const vb = valor(b);
+            if (col === 'data' || col === 'abs') return (va - vb) * mult;
+            return String(va).localeCompare(String(vb), 'pt-BR', { numeric: true }) * mult;
+        });
+        rows.forEach(r => tbody.appendChild(r));
+        ['data', 'jogados', 'sorteados', 'diff', 'abs'].forEach(nome => {
+            const icon = document.getElementById(`cr-resumo-ico-${alvoId}-${nome}`);
+            if (!icon) return;
+            if (nome === col) {
+                icon.className = `fas fa-sort-${dir === 'asc' ? 'up' : 'down'}`;
+                icon.style.opacity = '1';
+            } else {
+                icon.className = 'fas fa-sort';
+                icon.style.opacity = '0.45';
+            }
+        });
+    }
+
     global.ConferenciaResultadosUI = {
         renderizarRelatorioConcurso,
         renderizarTabelaDesvio,
@@ -681,5 +736,6 @@
         toggleOrdemNumeros,
         exportarRelatorio,
         abrirHistoricoAposta,
+        ordenarResumoAbs,
     };
 })(window);

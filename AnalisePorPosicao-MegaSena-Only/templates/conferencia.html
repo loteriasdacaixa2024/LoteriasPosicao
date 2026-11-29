@@ -854,6 +854,33 @@ Exemplos:
                     Pastas em <code>conferencia_apostas\megasena\NUMERO\apostas.json</code> —
                     conferência com o resultado gravado no banco local.
                 </p>
+                <div class="border rounded p-3 mb-3" id="cdRegistrarApostas">
+                    <div class="fw-bold mb-1">
+                        <i class="fas fa-paste"></i> Registrar apostas deste concurso
+                    </div>
+                    <p class="small text-muted mb-2">
+                        Cole uma aposta por linha, no mesmo formato do <code>apostas.txt</code>.
+                        O servidor cria a pasta e grava <code>apostas.txt</code> e <code>apostas.json</code>.
+                    </p>
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label mb-1" for="cdNumeroNovo">Concurso</label>
+                            <input type="number" class="form-control" id="cdNumeroNovo" min="1" inputmode="numeric">
+                            <small class="text-muted d-block mt-1" id="cdHintProximo"></small>
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label mb-1" for="cdTextoApostas">Apostas</label>
+                            <textarea class="form-control font-monospace" id="cdTextoApostas" rows="8"
+                                placeholder="03 15 22 33 45 60"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
+                        <button type="button" class="btn btn-success fw-bold" id="cdBtnSalvarApostas">
+                            <i class="fas fa-save"></i> Salvar na pasta
+                        </button>
+                        <span class="small" id="cdSalvarStatus"></span>
+                    </div>
+                </div>
 
                 <div id="cdLoading" class="text-center py-4">
                     <i class="fas fa-spinner fa-spin text-success fa-2x"></i>
@@ -939,8 +966,8 @@ Exemplos:
 {% endblock %}
 {% block scripts %}
 <script src="/static/js/conversor-apostas.js"></script>
-<script src="/static/js/conferencia-resultados-ui.js?v=24"></script>
-<script src="/static/js/concursos-disponiveis.js"></script>
+<script src="/static/js/conferencia-resultados-ui.js?v=25"></script>
+<script src="/static/js/concursos-disponiveis.js?v=2"></script>
 <script>
     let _dados = [], _sniper = [], _acFilter = 'all';
     let _confTabAtiva = 'historico';

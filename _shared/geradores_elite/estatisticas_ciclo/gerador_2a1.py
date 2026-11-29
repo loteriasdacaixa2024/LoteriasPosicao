@@ -11,8 +11,10 @@ from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from analise_escolha_visual.enriquecimento.regras_2a1 import (
+    aplicar_piso_repetidos,
     faixa_repetidos,
     montar_restricoes,
+    repetidos_minimos,
     viola_restricoes,
 )
 try:
@@ -639,10 +641,24 @@ def gerar_lote_2a1(
     restr = montar_restricoes(ult, penultimo, dmin=dmin, dmax=dmax, cols=cols)
     pends = [n for n in _ints(pendentes) if dmin <= n <= dmax]
     modo_rep = str(repetidos or "0")
-    rep_min, rep_max, folga_zero = faixa_repetidos(modo_rep)
+    piso = repetidos_minimos(k, ult, dmin=dmin, dmax=dmax)
+    rep_min, rep_max, folga_zero = aplicar_piso_repetidos(
+        *faixa_repetidos(modo_rep), piso,
+    )
     allowed, ampliado = _pool_permitido(
         restr, pends, dmin=dmin, dmax=dmax, k=k, rep_max=rep_max,
     )
+    if piso > 0:
+        # O volante não fecha só com quem ficou de fora. As dezenas do último
+        # concurso voltam ao pool; a quantidade fica no piso, não em todas.
+        admitidos = [
+            n for n in _ints(restr.get("pode_repetir")) + _ints(restr.get("repetidos_proibidos"))
+            if dmin <= int(n) <= dmax
+        ]
+        allowed.update(int(n) for n in admitidos)
+        restr = dict(restr)
+        restr["pode_repetir"] = admitidos
+        restr["repetidos_proibidos"] = []
     atrasos = _atrasos(
         [
             {
@@ -659,6 +675,7 @@ def gerar_lote_2a1(
             "sucesso": False,
             "erro": "O pool permitido não alcança o tamanho da aposta.",
             "restricoes": restr,
+            "repetidos_minimos": piso,
         }
 
     perfis = _contagens_faixa(linhas_panorama)
@@ -695,6 +712,7 @@ def gerar_lote_2a1(
                 else "Nenhum dos cinco padrões do cruzamento cabe nas dezenas permitidas."
             ),
             "restricoes": restr,
+            "repetidos_minimos": piso,
         }
     cotas = cotas_relevancia(qtd, len(cinco))
     fila = [cinco[ix] for ix in fila_intercalada(cotas)]
@@ -952,6 +970,7 @@ def gerar_lote_2a1(
             "erro": "Nenhuma aposta fechou as restrições da 2A1 com os padrões disponíveis.",
             "avisos": avisos,
             "restricoes": restr,
+            "repetidos_minimos": piso,
         }
     return {
         "sucesso": True,
@@ -963,6 +982,7 @@ def gerar_lote_2a1(
         "avisos": avisos,
         "ciclo_fim": ciclo_fim,
         "repetidos_modo": modo_rep,
+        "repetidos_minimos": piso,
         "padroes_cinco": [
             {
                 "posto": int(p.get("posto") or ix + 1),

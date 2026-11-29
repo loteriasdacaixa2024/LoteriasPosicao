@@ -9,6 +9,72 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        i.fa-info-circle:not(.fa-2x):not(.fa-3x),
+        i.fa-circle-info:not(.fa-2x):not(.fa-3x),
+        i.fa-question-circle:not(.fa-2x):not(.fa-3x),
+        i.fa-circle-question:not(.fa-2x):not(.fa-3x) {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 1.15rem;
+            height: 1.15rem;
+            margin: 0 .15rem;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid #c5c9d0 !important;
+            background: #fff !important;
+            color: #8b919a !important;
+            line-height: 1 !important;
+            vertical-align: middle;
+            opacity: 1 !important;
+            box-sizing: border-box;
+        }
+        i.fa-info-circle:not(.fa-2x):not(.fa-3x)::before,
+        i.fa-circle-info:not(.fa-2x):not(.fa-3x)::before,
+        i.fa-question-circle:not(.fa-2x):not(.fa-3x)::before,
+        i.fa-circle-question:not(.fa-2x):not(.fa-3x)::before {
+            content: "i" !important;
+            font-family: Inter, system-ui, sans-serif !important;
+            font-weight: 700 !important;
+            font-style: italic !important;
+            font-size: .68rem !important;
+        }
+        button.cc-colinha-btn i.fa-circle-question,
+        button.cc-colinha-btn i.fa-question-circle {
+            margin: 0;
+        }
+        button.ico-atualizar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.8rem;
+            height: 1.8rem;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #8a8175;
+            font-size: .95rem;
+            line-height: 1;
+            box-shadow: none;
+            vertical-align: middle;
+        }
+        button.ico-atualizar:hover {
+            background: rgba(192, 139, 0, .16);
+            color: #6b5710;
+        }
+        .card-header[style*="color:#fff"] button.ico-atualizar,
+        .card-header[style*="color: #fff"] button.ico-atualizar,
+        .text-white button.ico-atualizar {
+            color: rgba(255, 255, 255, .92);
+        }
+        .card-header[style*="color:#fff"] button.ico-atualizar:hover,
+        .card-header[style*="color: #fff"] button.ico-atualizar:hover,
+        .text-white button.ico-atualizar:hover {
+            background: rgba(255, 255, 255, .16);
+            color: #fff;
+        }
         :root {
             /* Identidade Mega-Sena — espelha configuracoes.temas_modalidade */
             --primary: #0a6b1a;

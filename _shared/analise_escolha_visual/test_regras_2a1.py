@@ -13,8 +13,11 @@ for _p in (_APP, _SHARED):
         sys.path.insert(0, _p)
 
 from analise_escolha_visual.enriquecimento.regras_2a1 import (  # noqa: E402
+    aplicar_piso_repetidos,
+    faixa_repetidos,
     montar_linha_2a1,
     montar_restricoes,
+    repetidos_minimos,
     viola_restricoes,
 )
 from analise_inteligentes_diadesorte.sequencias_sorteadas import (  # noqa: E402
@@ -66,6 +69,19 @@ class TestLinha2A1(unittest.TestCase):
         self.assertIsNotNone(viola_restricoes([4, 5, 6, 8, 10, 12, 14], restr))
         self.assertIsNone(viola_restricoes([2, 3, 4, 8, 10, 12, 14], restr))
         self.assertIsNone(viola_restricoes([5, 7, 8, 10, 12, 14, 15], restr))
+
+
+class TestPisoRepetidos(unittest.TestCase):
+    def test_dia_de_sorte_e_lotomania_fecham_sem_repetir(self):
+        self.assertEqual(repetidos_minimos(7, range(1, 8), dmin=1, dmax=31), 0)
+        self.assertEqual(repetidos_minimos(20, range(0, 20), dmin=0, dmax=99), 0)
+        self.assertEqual(repetidos_minimos(6, range(1, 7), dmin=1, dmax=60), 0)
+
+    def test_lotofacil_precisa_de_cinco(self):
+        self.assertEqual(repetidos_minimos(15, range(1, 16), dmin=1, dmax=25), 5)
+        self.assertEqual(aplicar_piso_repetidos(*faixa_repetidos("0"), 5), (5, 5, False))
+        self.assertEqual(aplicar_piso_repetidos(*faixa_repetidos("1-2"), 5), (5, 5, False))
+        self.assertEqual(aplicar_piso_repetidos(*faixa_repetidos("0"), 0), (0, 0, False))
 
 
 class TestEnderecoSequencia(unittest.TestCase):

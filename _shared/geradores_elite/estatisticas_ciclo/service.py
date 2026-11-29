@@ -190,14 +190,25 @@ def contexto_estatisticas_ciclo(modality_key: str = "diadesorte") -> Dict[str, A
     pendentes = [int(x) for x in (ciclo.get("dezenas_pendentes") or [])]
     saidas = [int(x) for x in (ciclo.get("dezenas_saidas") or [])]
     ui = AnaliseEscolhaVisualService.ui_meta(modality_key)
+    dmin = int(ciclo.get("dezena_min") or ui.get("dezena_min") or 1)
+    dmax = int(ciclo.get("dezena_max") or ui.get("dezena_max") or 31)
+    sorteadas = int(ui.get("sorteadas") or 7)
+    orden = sorted(linhas, key=lambda r: int(r.get("concurso") or 0))
+    ultimo_nums = []
+    if orden:
+        ultimo_nums = orden[-1].get("numeros") or orden[-1].get("dezenas") or []
+    from analise_escolha_visual.enriquecimento.regras_2a1 import repetidos_minimos
 
     return {
         "sucesso": True,
         "modality_key": modality_key,
         "modality_nome": ciclo.get("modalidade") or "Dia de Sorte",
-        "dezena_min": int(ciclo.get("dezena_min") or ui.get("dezena_min") or 1),
-        "dezena_max": int(ciclo.get("dezena_max") or ui.get("dezena_max") or 31),
-        "sorteadas": int(ui.get("sorteadas") or 7),
+        "dezena_min": dmin,
+        "dezena_max": dmax,
+        "sorteadas": sorteadas,
+        "repetidos_minimos": repetidos_minimos(
+            sorteadas, ultimo_nums, dmin=dmin, dmax=dmax,
+        ),
         "pad_width": int(ui.get("pad_width") or 2),
         **_extra_flags(modality_key),
         "ciclo": {

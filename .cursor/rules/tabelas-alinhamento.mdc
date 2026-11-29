@@ -1,0 +1,15 @@
+---
+description: Alinhamento padrão de toda tabela — bloco centralizado, conteúdo da direita para a esquerda
+alwaysApply: true
+---
+
+# Tabelas — alinhamento da direita para a esquerda
+
+Sempre que criar ou ajustar uma tabela neste projeto, o conteúdo segue este padrão. Não centralizar cada valor sozinho e não alinhar a célula inteira à esquerda.
+
+- A célula centraliza um bloco.
+- Dentro do bloco, texto e número alinham pela direita. A borda direita fecha e a casa das unidades fica na mesma coluna.
+- A largura do bloco é a do maior conteúdo daquela coluna.
+- Vale para números, percentuais, combinações e nomes (Nome, Categoria, Dupla, Trinca, Quadra, Quina, Sena, Hepteto).
+- Célula mesclada com rowspan também: o nome fica nesse bloco, encostado à direita, no centro vertical do grupo.
+- Implementação já usada: `td` com `text-align: center` e `span.num-dir` com `text-align: right` e `min-width` igual à maior largura da coluna.

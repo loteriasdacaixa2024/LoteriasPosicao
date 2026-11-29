@@ -1375,6 +1375,60 @@
             </div>`;
     }
 
+    function _podeMedirBolao() {
+        const mod = _mod();
+        if (mod.positional || mod.key === 'lotomania') return false;
+        const combo = Number(mod.combo) || 0;
+        const max = Number(mod.pickMax) || combo;
+        return max > combo;
+    }
+
+    function _absBolaoAtivo() {
+        if (!_podeMedirBolao()) return false;
+        try { return sessionStorage.getItem('cr-abs-bolao') === '1'; } catch (e) { return false; }
+    }
+
+    function _nComb(n, k) {
+        if (k < 0 || n < k) return Infinity;
+        const kk = Math.min(k, n - k);
+        let r = 1;
+        for (let i = 1; i <= kk; i++) r = r * (n - kk + i) / i;
+        return r;
+    }
+
+    function _melhorComboAbs(numeros, sorteados) {
+        const k = sorteados.length;
+        const base = [...numeros].sort((a, b) => a - b);
+        const n = base.length;
+        if (n < k || _nComb(n, k) > 50000) return null;
+        let melhor = null;
+        let melhorAbs = Infinity;
+        let verdes = 0;
+        let ate20 = 0;
+        const escolhidos = [];
+        function walk(start) {
+            if (escolhidos.length === k) {
+                let soma = 0;
+                for (let i = 0; i < k; i++) soma += Math.abs(escolhidos[i] - sorteados[i]);
+                if (soma < melhorAbs) {
+                    melhorAbs = soma;
+                    melhor = escolhidos.slice();
+                }
+                if (soma <= 7) verdes++;
+                if (soma <= 20) ate20++;
+                return;
+            }
+            const faltam = k - escolhidos.length;
+            for (let i = start; i <= n - faltam; i++) {
+                escolhidos.push(base[i]);
+                walk(i + 1);
+                escolhidos.pop();
+            }
+        }
+        walk(0);
+        return { dezenas: melhor, abs: melhorAbs, verdes, ate20, qtd: n };
+    }
+
     function _linhasVarianciaDiaSorte(resultado, maxAbs, montarLinhas, maxLinhas) {
         const positional = !!_mod().positional;
         const hasMes = !!_mod().hasMes;
@@ -1384,6 +1438,7 @@
         const bruto = [..._numerosOficiais(resultado)].map(n => parseInt(n, 10)).filter(n => !isNaN(n));
         const sorteados = positional ? bruto : bruto.slice().sort((a, b) => a - b);
         const oficiais = sorteados.length || Number(_mod().combo) || 7;
+        const bolao = _absBolaoAtivo();
         const mesSorteado = resultado.mes_sorteado || '';
         const novo = () => ({ apostas: 0, tiers: {}, mes: 0, time: 0 });
         const stats = { verde: novo(), amarelo: novo(), neutro: novo() };
@@ -1395,7 +1450,12 @@
         (resultado.apostas || []).forEach((aposta, rowIdx) => {
             const numeros = (aposta.numeros_apostados || []).map(n => parseInt(n, 10)).filter(n => !isNaN(n));
             if (numeros.length < oficiais) return;
-            const ordenados = positional ? numeros.slice(0, oficiais) : [...numeros].sort((a, b) => a - b);
+            let ordenados = positional ? numeros.slice(0, oficiais) : [...numeros].sort((a, b) => a - b);
+            let medida = null;
+            if (bolao && !positional && numeros.length > oficiais) {
+                medida = _melhorComboAbs(numeros, sorteados);
+                if (medida && medida.dezenas) ordenados = medida.dezenas;
+            }
             let somaAbs = 0;
             let deltas = 0;
             for (let i = 0; i < oficiais; i++) {
@@ -1404,6 +1464,13 @@
                 deltas++;
             }
             if (!deltas) return;
+            if (!medida) {
+                medida = {
+                    qtd: numeros.length,
+                    verdes: somaAbs <= 7 ? 1 : 0,
+                    ate20: somaAbs <= 20 ? 1 : 0,
+                };
+            }
             totalValidas++;
             valoresAbs.push(somaAbs);
             if (maxAbs != null && somaAbs > maxAbs) return;
@@ -1421,7 +1488,8 @@
             exibidas++;
             if (montarLinhas === false || (maxLinhas && linhas.length >= maxLinhas)) return;
 
-            const dataLabel = `${resultado.data_sorteio || resultado.resultado_sorteio?.data || ''} - ${resultado.concurso || ''} - ${aposta.numero_aposta ?? rowIdx + 1}`;
+            const marcaQtd = bolao && medida.qtd > oficiais ? ` · ${medida.qtd} dez` : '';
+            const dataLabel = `${resultado.data_sorteio || resultado.resultado_sorteio?.data || ''} - ${resultado.concurso || ''} - ${aposta.numero_aposta ?? rowIdx + 1}${marcaQtd}`;
             const sete = !!resAp.premio_maximo;
             const faixaVerde = !sete && !!resAp.premiado;
             const fundoLinha = faixaVerde ? 'background:#e8f6ee;' : '';
@@ -1431,6 +1499,7 @@
             let jogados = '';
             let sorteadosHtml = '';
             let diffHtml = '';
+            const diffs = [];
             for (let i = 0; i < oficiais; i++) {
                 const num = ordenados[i];
                 const sort = sorteados[i];
@@ -1441,8 +1510,10 @@
                 sorteadosHtml += cel(sort !== undefined ? bola(sort, cls) : '');
                 if (num !== undefined && sort !== undefined) {
                     const delta = num - sort;
+                    diffs.push(String(delta));
                     diffHtml += cel(delta === 0 ? '' : delta, `color:${delta < 0 ? '#8b3a3a' : '#333'};`);
                 } else {
+                    diffs.push('');
                     diffHtml += cel('');
                 }
             }
@@ -1461,18 +1532,20 @@
             });
             if (hasMes) acertosHtml += cel(x(mesOk));
             if (hasTime) acertosHtml += cel(x(timeOk));
-            linhas.push(`<tr class="${sete ? 'cr-linha-maximo' : (faixaVerde ? 'cr-linha-acerto' : '')}">
+            const ordemAposta = Number(aposta.numero_aposta) || (rowIdx + 1);
+            linhas.push(`<tr class="linha-resumo-abs ${sete ? 'cr-linha-maximo' : (faixaVerde ? 'cr-linha-acerto' : '')}" data-sort-data="${ordemAposta}" data-filtro-jogados="${ordenados.slice(0, oficiais).map(_fmtDezenaAbs).join(' ')}" data-filtro-sorteados="${sorteados.map(_fmtDezenaAbs).join(' ')}" data-filtro-diff="${diffs.join(' ')}" data-filtro-abs="${somaAbs}" data-filtro-verde="${medida.verdes}" data-filtro-ate20="${medida.ate20}">
                 <td class="align-middle text-center text-nowrap p-1 text-muted fw-bold" style="font-size:.8rem;${fundoLinha}">${dataLabel}</td>
                 ${jogados}<td class="cr-var-sep"></td>
                 ${sorteadosHtml}<td class="cr-var-sep-diff"></td>
                 ${diffHtml}<td class="cr-var-sep-sm"></td>
                 <td class="align-middle text-center" style="${fundoLinha}${absCor}">${somaAbs}</td>
+                ${bolao ? `<td class="align-middle text-center" style="${fundoLinha}" data-filtro-verde="${medida.verdes}">${medida.verdes}</td><td class="align-middle text-center" style="${fundoLinha}" data-filtro-ate20="${medida.ate20}">${medida.ate20}</td>` : ''}
                 <td style="width:8px;border:none;"></td>
                 ${acertosHtml}
             </tr>`);
         });
 
-        return { rows: linhas.join(''), stats, totalValidas, exibidas, oficiais, valoresAbs };
+        return { rows: linhas.join(''), stats, totalValidas, exibidas, oficiais, valoresAbs, bolao };
     }
 
     function _fmtDezenaAbs(n) {
@@ -1749,12 +1822,25 @@
         const thAcerto = faixas.map(f => `<th class="text-center cr-var-acerto${f.minimo === topo ? ' cr-var-acerto-top' : ''}">${f.minimo}</th>`).join('')
             + (hasMes ? `<th class="text-center cr-var-acerto">M</th>` : '')
             + (hasTime ? `<th class="text-center cr-var-acerto">T</th>` : '');
+        const alvoId = `cr-resumo-abs-${resultado.concurso || '0'}`;
+        const thGrupo = (col, label, colspan, classe) => {
+            if (!titulo) {
+                const cs = colspan ? ` colspan="${colspan}"` : '';
+                return `<th class="text-center p-2 ${classe || ''}"${cs}>${label}</th>`;
+            }
+            const cs = colspan ? ` colspan="${colspan}"` : '';
+            const dica = col === 'abs'
+                ? 'Soma das diferenças sem sinal. Clique para ordenar do menor para o maior.'
+                : 'Clique para ordenar';
+            return `<th class="text-center p-2 cr-hist-sort ${classe || ''}"${cs} style="cursor:pointer;user-select:none;" title="${dica}" onclick="ConferenciaResultadosUI.ordenarResumoAbs('${alvoId}','${col}')">${label} <i class="fas fa-sort" id="cr-resumo-ico-${alvoId}-${col}" style="font-size:.65rem;opacity:.45;"></i></th>`;
+        };
         const tituloHtml = titulo ? `
-            <div class="d-flex justify-content-between align-items-center mb-2 mt-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 mt-2">
                 <h6 class="fw-bold mb-0" style="color:var(--primary-dark)">
                     <i class="fas fa-filter me-1"></i> Resumo ABS ≤ 20 — todas as apostas do concurso
                 </h6>
                 <span class="badge cr-var-badge">${bloco.exibidas} de ${bloco.totalValidas} apostas</span>
+                <small class="text-muted"><i class="fas fa-hand-pointer me-1"></i>Clique no título para ordenar. ABS sobe do menor para o maior.</small>
             </div>` : '';
         const legendaHtml = titulo ? '' : _legendaAbs(bloco.stats);
         if (!bloco.rows) {
@@ -1766,14 +1852,15 @@
                     <table class="table table-sm table-borderless mb-0 cr-var-table">
                         <thead>
                             <tr>
-                                <th class="text-center p-2">DATA</th>
-                                <th colspan="${n + extra}" class="text-center p-2">NÚMEROS JOGADOS</th>
+                                ${thGrupo('data', 'DATA')}
+                                ${thGrupo('jogados', 'NÚMEROS JOGADOS', n + extra)}
                                 <th class="cr-var-sep"></th>
-                                <th colspan="${n + extra}" class="text-center p-2">SORTEADOS</th>
+                                ${thGrupo('sorteados', 'SORTEADOS', n + extra)}
                                 <th class="cr-var-sep-diff"></th>
-                                <th colspan="${n}" class="text-center p-2 cr-var-diff">DIFERENÇA</th>
+                                ${thGrupo('diff', 'DIFERENÇA', n, 'cr-var-diff')}
                                 <th class="cr-var-sep-sm"></th>
-                                <th class="text-center p-2" title="Soma das diferenças sem sinal">ABS</th>
+                                ${thGrupo('abs', 'ABS')}
+                                ${bloco.bolao ? `${thGrupo('verde', '≤7')}${thGrupo('ate20', '≤20')}` : ''}
                                 <th style="width:8px;border:none;"></th>
                                 <th colspan="${acertoCols || 1}" class="text-center p-2">ACERTO</th>
                             </tr>
@@ -1786,14 +1873,44 @@
                                 ${nums}
                                 <th class="cr-var-sep-sm"></th>
                                 <th></th>
+                                ${bloco.bolao ? '<th></th><th></th>' : ''}
                                 <th style="width:8px;border:none;"></th>
                                 ${thAcerto || '<th></th>'}
                             </tr>
                         </thead>
-                        <tbody>${bloco.rows}</tbody>
+                        <tbody${titulo ? ` id="tbody-${alvoId}"` : ''}>${bloco.rows}</tbody>
                     </table>
                 </div>
             </div>`;
+    }
+
+    function _htmlToggleBolao(concurso) {
+        if (!_podeMedirBolao()) return '';
+        const combo = Number(_mod().combo) || 7;
+        const on = _absBolaoAtivo();
+        return `<div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="crAbsBolao-${concurso}" ${on ? 'checked' : ''} onchange="ConferenciaResultadosUI.alternarAbsBolao(${concurso}, this.checked)">
+            <label class="form-check-label" for="crAbsBolao-${concurso}">Medir bolão</label>
+            <div class="small text-muted">Desligado, a conta usa ${combo} dezenas. Ligado, o jogo com mais dezenas usa a melhor combinação de ${combo}. As colunas ≤7 e ≤20 contam quantas combinações ficaram nessa faixa.</div>
+        </div>`;
+    }
+
+    function _mioloTabelasVariancia(resultado) {
+        if (resultado.lista_parcial && resultado.estatisticas && resultado.estatisticas.abs) {
+            const amostra = Object.assign({}, resultado, { apostas: resultado.apostas_variancia || [] });
+            const resumo = _linhasVarianciaDiaSorte(amostra, null, true, null);
+            resumo.totalValidas = Number(resultado.estatisticas.total) || Number((resultado.resumo || {}).total_apostas_validas) || resumo.totalValidas;
+            return _tabelaVarianciaDiaSorte(resultado, resumo, true);
+        }
+        const grande = (resultado.apostas || []).length > 200;
+        const completo = _linhasVarianciaDiaSorte(resultado, null, !grande);
+        const resumo = _linhasVarianciaDiaSorte(resultado, 20, true, grande ? 200 : null);
+        const aviso = grande
+            ? `<p class="small text-muted mb-2">A legenda soma as ${completo.totalValidas} apostas do concurso. A tabela abaixo lista até 200 jogos com ABS ≤ 20.</p>`
+            : '';
+        return grande
+            ? _legendaAbs(completo.stats) + aviso + _tabelaVarianciaDiaSorte(resultado, resumo, true)
+            : _tabelaVarianciaDiaSorte(resultado, completo, false) + _tabelaVarianciaDiaSorte(resultado, resumo, true);
     }
 
     function renderizarVarianciaDiaSorte(concurso, resultado) {
@@ -1809,7 +1926,8 @@
             <h6 style="color:var(--primary-dark)"><i class="fas fa-balance-scale"></i> Análise de Variância Nominal (Desvio Posicional):</h6>
             ${_legendaAbs(completo.stats)}
             ${aviso}
-            ${_tabelaVarianciaDiaSorte(resultado, resumo, true)}
+            ${_htmlToggleBolao(concurso)}
+            <div id="cr-abs-tabelas-${concurso}">${_tabelaVarianciaDiaSorte(resultado, resumo, true)}</div>
             ${_slotHistoricoAbs(concurso)}
             <div id="${freqId}" class="mb-4">
                 <div class="small text-muted"><i class="fas fa-spinner fa-spin me-1"></i> Somando o ABS de todas as apostas da pasta...</div>
@@ -1824,8 +1942,8 @@
             : '';
         return `
             <h6 style="color:var(--primary-dark)"><i class="fas fa-balance-scale"></i> Análise de Variância Nominal (Desvio Posicional):</h6>
-            ${grande ? _legendaAbs(completo.stats) + aviso : _tabelaVarianciaDiaSorte(resultado, completo, false)}
-            ${_tabelaVarianciaDiaSorte(resultado, resumo, true)}
+            ${_htmlToggleBolao(concurso)}
+            <div id="cr-abs-tabelas-${concurso}">${grande ? _legendaAbs(completo.stats) + aviso + _tabelaVarianciaDiaSorte(resultado, resumo, true) : _tabelaVarianciaDiaSorte(resultado, completo, false) + _tabelaVarianciaDiaSorte(resultado, resumo, true)}</div>
             ${_slotHistoricoAbs(concurso)}
             <div id="${freqId}" class="mb-4">
                 <div class="small text-muted"><i class="fas fa-spinner fa-spin me-1"></i> Somando o ABS de todas as apostas da pasta...</div>
@@ -1843,6 +1961,7 @@
     }
 
     const _histAbsSort = {};
+    const _resumoAbsSort = {};
 
     function _marcaHistorico(linha, rotulo) {
         return (linha.faixas || []).some(f => f === rotulo || String(f).endsWith(' ' + rotulo));
@@ -2037,6 +2156,51 @@
         carregarHistoricoAbsPasta(alvoId, pagina);
     }
 
+    function _ordenarLinhasAbs(tbody, col, estado, pintar) {
+        if (!tbody) return;
+        const prev = estado.atual;
+        const dir = (prev && prev.col === col && prev.dir === 'asc') ? 'desc' : 'asc';
+        estado.atual = { col, dir };
+        const mult = dir === 'asc' ? 1 : -1;
+        const valor = (tr) => {
+            if (col === 'data') return parseInt(tr.dataset.sortData || '0', 10);
+            if (col === 'abs') return parseFloat(tr.dataset.filtroAbs || '9999');
+            if (col === 'verde') return parseFloat(tr.dataset.filtroVerde || '0');
+            if (col === 'ate20') return parseFloat(tr.dataset.filtroAte20 || '0');
+            if (col === 'jogados') return tr.dataset.filtroJogados || '';
+            if (col === 'sorteados') return tr.dataset.filtroSorteados || '';
+            if (col === 'diff') return tr.dataset.filtroDiff || '';
+            return '';
+        };
+        const rows = Array.from(tbody.querySelectorAll('tr.linha-resumo-abs, tr.linha-historico-abs'));
+        rows.sort((a, b) => {
+            const va = valor(a);
+            const vb = valor(b);
+            if (col === 'data' || col === 'abs' || col === 'verde' || col === 'ate20') return (va - vb) * mult;
+            return String(va).localeCompare(String(vb), 'pt-BR', { numeric: true }) * mult;
+        });
+        rows.forEach(r => tbody.appendChild(r));
+        pintar(col, dir);
+    }
+
+    function ordenarResumoAbs(alvoId, col) {
+        const tbody = document.getElementById(`tbody-${alvoId}`);
+        const estado = { get atual() { return _resumoAbsSort[alvoId]; }, set atual(v) { _resumoAbsSort[alvoId] = v; } };
+        _ordenarLinhasAbs(tbody, col, estado, (colAtiva, dir) => {
+            ['data', 'jogados', 'sorteados', 'diff', 'abs', 'verde', 'ate20'].forEach(nome => {
+                const icon = document.getElementById(`cr-resumo-ico-${alvoId}-${nome}`);
+                if (!icon) return;
+                if (nome === colAtiva) {
+                    icon.className = `fas fa-sort-${dir === 'asc' ? 'up' : 'down'}`;
+                    icon.style.opacity = '1';
+                } else {
+                    icon.className = 'fas fa-sort';
+                    icon.style.opacity = '0.45';
+                }
+            });
+        });
+    }
+
     function ordenarHistoricoAbs(alvoId, col) {
         const tbody = document.getElementById(`tbody-${alvoId}`);
         if (!tbody) return;
@@ -2074,5 +2238,14 @@
         abrirHistoricoAposta,
         paginarHistoricoAbs,
         ordenarHistoricoAbs,
+        ordenarResumoAbs,
+        alternarAbsBolao,
     };
+
+    function alternarAbsBolao(concurso, ligado) {
+        try { sessionStorage.setItem('cr-abs-bolao', ligado ? '1' : '0'); } catch (e) { /* ignora */ }
+        const box = document.getElementById(`cr-abs-tabelas-${concurso}`);
+        const resultado = _relatoriosVar[concurso];
+        if (box && resultado) box.innerHTML = _mioloTabelasVariancia(resultado);
+    }
 })(window);

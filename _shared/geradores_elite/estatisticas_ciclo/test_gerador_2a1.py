@@ -147,6 +147,23 @@ class TestGerador2A1(unittest.TestCase):
             self.assertTrue(set(ap["dezenas"]).isdisjoint(ultimo_set))
             self.assertEqual(ap["repetidos"], [])
 
+    def test_lotofacil_nenhum_nao_recusa_o_pool(self):
+        out = gerar_lote_2a1(
+            catalogo=[],
+            linhas_panorama=[],
+            ultimo=list(range(1, 16)),
+            penultimo=list(range(11, 26)),
+            pendentes=[],
+            quantidade=1,
+            repetidos="0",
+            dezena_min=1,
+            dezena_max=25,
+            k=15,
+            cols=5,
+        )
+        self.assertNotEqual(out.get("erro"), "O pool permitido não alcança o tamanho da aposta.")
+        self.assertEqual(out.get("repetidos_minimos"), 5)
+
     def test_concurso_1348_so_usa_as_que_nao_sairam(self):
         pad = "0 0 1 1 2 2 3"
         faixa = {"media": 90, "tol_dentro": 6, "tol_proxima": 12}

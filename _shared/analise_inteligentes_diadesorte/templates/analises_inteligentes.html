@@ -1941,6 +1941,13 @@
   #ai-root tr.tr-evo-mudou > td { background: rgba(253, 126, 20, .08); }
   #ai-root .ai-evo-sit-mudou { color: #c2410c; font-weight: 700; white-space: nowrap; }
   #ai-root .ai-evo-sit-ok { color: #6c757d; white-space: nowrap; }
+  #ai-root #aiTabelaEvoHist { width: max-content; min-width: 100%; }
+  #ai-root #aiTabelaEvoHist th,
+  #ai-root #aiTabelaEvoHist td {
+    white-space: nowrap;
+    width: 1%;
+    vertical-align: middle;
+  }
   #ai-root .badge-ainda_nao_saiu { background: #6c757d; color: #fff; }
 
   #ai-root #aiAnaliseSeqWrap .ai-seq-padrao {
@@ -2388,15 +2395,15 @@
             <thead>
               <tr>
                 <th class="ai-sort" data-sort="concurso" data-table="evo">Concurso <span class="ai-sort-ind">⇅</span></th>
-                <th>Data</th>
+                <th class="ai-sort" data-sort="data" data-table="evo">Data <span class="ai-sort-ind">⇅</span></th>
                 <th class="ai-sort" data-sort="n_padrao" data-table="evo">Padrão <span class="ai-sort-ind">⇅</span></th>
-                <th>Distribuição</th>
+                <th class="ai-sort" data-sort="descricao" data-table="evo">Distribuição <span class="ai-sort-ind">⇅</span></th>
                 <th class="ai-sort" data-sort="jogos_possiveis" data-table="evo">Apostas possíveis <span class="ai-sort-ind">⇅</span></th>
                 <th class="ai-sort" data-sort="aposta_n" data-table="evo">Aposta vencedora <span class="ai-sort-ind">⇅</span></th>
-                <th>Dezenas</th>
+                <th class="ai-sort" data-sort="dezenas_fmt" data-table="evo">Dezenas <span class="ai-sort-ind">⇅</span></th>
                 <th class="ai-sort" data-sort="soma" data-table="evo">Soma <span class="ai-sort-ind">⇅</span></th>
-                <th>Diagonal</th>
-                <th>Situação</th>
+                <th class="ai-sort" data-sort="diagonal_fmt" data-table="evo">Diagonal <span class="ai-sort-ind">⇅</span></th>
+                <th class="ai-sort" data-sort="situacao" data-table="evo">Situação <span class="ai-sort-ind">⇅</span></th>
               </tr>
             </thead>
             <tbody>
@@ -4059,6 +4066,21 @@
       }
       if (!r.jogos_possiveis && jogos.has(r.padrao)) r.jogos_possiveis = jogos.get(r.padrao);
     });
+    indexarBuscaPanSeq(rows);
+    return rows;
+  }
+
+  function indiceBuscaPanSeq(r) {
+    if (!r) return;
+    r._busca = [
+      r.concurso, r.n_padrao, r.padrao, r.jogos_possiveis, r.descricao,
+      r.dezenas_fmt, r.sequencia_n, r.data, r.status_media_label,
+    ].join(' ').toLowerCase();
+    r._buscaDig = `${String(r.dezenas_fmt || '').replace(/\D/g, '')}|${String(r.padrao || '').replace(/\D/g, '')}`;
+  }
+
+  function indexarBuscaPanSeq(rows) {
+    (rows || []).forEach(indiceBuscaPanSeq);
     return rows;
   }
 
@@ -4068,12 +4090,9 @@
     if (q) {
       const qDig = q.replace(/\D/g, '');
       rows = rows.filter((r) => {
-        const blob = [
-          r.concurso, r.n_padrao, r.padrao, r.jogos_possiveis, r.descricao, r.dezenas_fmt, r.sequencia_n, r.data, r.status_media_label,
-        ].join(' ').toLowerCase();
-        if (blob.includes(q)) return true;
-        if (qDig && String(r.dezenas_fmt || '').replace(/\D/g, '').includes(qDig)) return true;
-        if (qDig && String(r.padrao || '').replace(/\D/g, '').includes(qDig)) return true;
+        if (r._busca == null) indiceBuscaPanSeq(r);
+        if (r._busca.includes(q)) return true;
+        if (qDig && r._buscaDig.includes(qDig)) return true;
         return false;
       });
     }
@@ -4258,7 +4277,7 @@
     atualizarIndicadoresSort();
   }
 
-  function renderPanSeq() {
+  function renderPanSeq(opcoes) {
     const tb = document.querySelector('#aiTabelaPanSeq tbody');
     const info = document.getElementById('aiPanSeqInfo');
     const titulo = document.getElementById('aiPanSeqTitulo');
@@ -4275,7 +4294,8 @@
         : 'Sequência sorteada em cada concurso';
     }
     const sizeRaw = Number(document.getElementById('aiPanSeqPageSize')?.value);
-    const size = !sizeRaw || sizeRaw <= 0 ? rows.length || 1 : sizeRaw;
+    let size = !sizeRaw || sizeRaw <= 0 ? rows.length || 1 : sizeRaw;
+    if (size > 100) size = 100;
     const pages = Math.max(1, Math.ceil(rows.length / size) || 1);
     if (PAN_SEQ.page > pages) PAN_SEQ.page = pages;
     if (PAN_SEQ.page < 1) PAN_SEQ.page = 1;
@@ -4315,7 +4335,7 @@
     if (next) next.disabled = PAN_SEQ.page >= pages;
     atualizarIndicadoresSort();
     bindPanSeqEdit();
-    renderPanResumo();
+    if (!opcoes || opcoes.resumo !== false) renderPanResumo();
   }
 
   function bindPanSeqEdit() {
@@ -4373,6 +4393,7 @@
     const cls = classificarSomaLocal(row.soma, faixa);
     row.status_media = cls.status_media;
     row.status_media_label = cls.status_media_label;
+    indiceBuscaPanSeq(row);
     renderPanSeq();
   }
 
@@ -6142,14 +6163,28 @@
     const linhas = filtrarEvoLinhas();
     const sk = SORT.evo || { key: 'concurso', dir: 'desc' };
     const dir = sk.dir === 'asc' ? 1 : -1;
-    const sorted = [...linhas].sort((a, b) => {
-      const ka = a[sk.key], kb = b[sk.key];
-      const na = ka == null ? -1 : +ka;
-      const nb = kb == null ? -1 : +kb;
-      if (Number.isFinite(na) && Number.isFinite(nb) && sk.key !== 'padrao') {
-        return dir * (na - nb);
+    const evoOrd = (row, key) => {
+      if (key === 'data') {
+        const s = String(row.data || '');
+        let m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (m) return +(m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0'));
+        m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return +(m[1] + m[2] + m[3]);
+        return s;
       }
-      return dir * String(ka || '').localeCompare(String(kb || ''), 'pt-BR');
+      if (['padrao', 'descricao', 'dezenas_fmt', 'diagonal_fmt', 'situacao'].includes(key)) {
+        return String(row[key] || '');
+      }
+      const v = row[key];
+      if (v == null || v === '') return null;
+      const n = +v;
+      return Number.isFinite(n) ? n : String(v);
+    };
+    const sorted = [...linhas].sort((a, b) => {
+      const ka = evoOrd(a, sk.key);
+      const kb = evoOrd(b, sk.key);
+      if (typeof ka === 'number' && typeof kb === 'number') return dir * (ka - kb);
+      return dir * String(ka == null ? '' : ka).localeCompare(String(kb == null ? '' : kb), 'pt-BR');
     });
     document.querySelectorAll('#aiTabelaEvoHist th.ai-sort').forEach(th => {
       th.classList.toggle('ai-sort-asc', th.dataset.sort === sk.key && sk.dir === 'asc');
@@ -6176,7 +6211,7 @@
         return `<tr class="${r.mudou ? 'tr-evo-mudou' : ''}" data-padrao="${esc(r.padrao)}" data-concurso="${esc(r.concurso)}">
           <td><a href="#" data-act="ir-concurso" data-concurso="${esc(r.concurso)}">${esc(r.concurso)}</a></td>
           <td>${esc(r.data || '—')}</td>
-          <td><a href="#" data-act="ir-padrao-ii" data-padrao="${esc(r.padrao)}" title="${esc(r.padrao)}"><strong>P${esc(nPad)}</strong></a><div class="small font-monospace text-muted">${esc(r.padrao)}</div></td>
+          <td><a href="#" data-act="ir-padrao-ii" data-padrao="${esc(r.padrao)}" title="${esc(r.padrao)}"><strong>P${esc(nPad)}</strong></a> <span class="font-monospace text-muted">${esc(r.padrao)}</span></td>
           <td>${esc(r.descricao || '—')}</td>
           <td>${jogos}</td>
           <td>${aposta}</td>
@@ -8154,15 +8189,15 @@
     carregarHistoricoCompleto();
   });
   document.getElementById('aiPanSeqPrev')?.addEventListener('click', () => {
-    if (PAN_SEQ.page > 1) { PAN_SEQ.page -= 1; renderPanSeq(); }
+    if (PAN_SEQ.page > 1) { PAN_SEQ.page -= 1; renderPanSeq({ resumo: false }); }
   });
   document.getElementById('aiPanSeqNext')?.addEventListener('click', () => {
     PAN_SEQ.page += 1;
-    renderPanSeq();
+    renderPanSeq({ resumo: false });
   });
   document.getElementById('aiPanSeqPageSize')?.addEventListener('change', () => {
     PAN_SEQ.page = 1;
-    renderPanSeq();
+    renderPanSeq({ resumo: false });
   });
   document.getElementById('aiPanResumoPrev')?.addEventListener('click', () => {
     if (PAN_SEQ.resumoPage > 1) { PAN_SEQ.resumoPage -= 1; renderPanResumo(); }
@@ -8201,13 +8236,21 @@
     ANALISE_SEQ.page += 1;
     renderAnaliseSeqRanking();
   });
+  const selPag = document.getElementById('aiPanSeqPageSize');
+  if (selPag) {
+    selPag.querySelectorAll('option').forEach((op) => {
+      const n = Number(op.value);
+      if (!n || n > 100) op.remove();
+    });
+    if (!selPag.value || Number(selPag.value) > 100) selPag.value = '100';
+  }
   let _panSeqBuscaT = null;
   document.getElementById('aiPanSeqBusca')?.addEventListener('input', () => {
     clearTimeout(_panSeqBuscaT);
     _panSeqBuscaT = setTimeout(() => {
       PAN_SEQ.page = 1;
-      if (PAN_SEQ.carregado) renderPanSeq();
-    }, 220);
+      if (PAN_SEQ.carregado) renderPanSeq({ resumo: false });
+    }, 150);
   });
   let _panBuscaT = null;
   document.getElementById('aiPanHistBusca')?.addEventListener('input', () => {

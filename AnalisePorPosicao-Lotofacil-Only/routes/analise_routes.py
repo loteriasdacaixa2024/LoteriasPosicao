@@ -12,6 +12,16 @@ import os
 
 analise_bp = Blueprint('analise', __name__)
 
+@analise_bp.route('/api/ultimos', methods=['GET'])
+def api_ultimos():
+    try:
+        return jsonify({
+            "status": "success",
+            "sorteios": AnaliseLotofacilService.ultimos_sorteios(),
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
 @analise_bp.route('/')
 def analise_index():
     return render_template('sniper.html')

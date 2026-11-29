@@ -105,4 +105,4 @@ if __name__ == '__main__':
     print(f"[URL] Modelos:     http://localhost:{porta}/modelos/")
     print(f"[URL] Conferência: http://localhost:{porta}/central-conferencias/")
     print("===========================================================")
-    app.run(host='0.0.0.0', port=porta, debug=False)
+    app.run(host='0.0.0.0', port=porta, debug=False, threaded=True)

@@ -12,6 +12,26 @@
     align-items: center;
     gap: .35rem;
   }
+  #rga-root .rga-ir {
+    color: var(--primary, #c08b00);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1;
+    opacity: .62;
+  }
+  #rga-root .rga-ir:hover { opacity: 1; }
+  #rga-root .rga-fonte {
+    margin-left: .15rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--primary, #c08b00);
+    text-decoration: none;
+    opacity: .55;
+    line-height: 1;
+  }
+  #rga-root .rga-fonte:hover { opacity: 1; }
   #rga-root .rga-reset {
     width: 1.8rem;
     height: 1.8rem;
@@ -19,7 +39,7 @@
     border-radius: 50%;
     background: transparent;
     color: #8a8175;
-    font-size: .85rem;
+    font-size: .95rem;
     padding: 0;
     line-height: 1;
   }
@@ -58,6 +78,39 @@
     border-left: 3px solid var(--accent, #e6a800);
     padding: .4rem .7rem; background: var(--accent-light, #fffaf0);
   }
+  #rga-root .rga-abas { border-bottom-color: rgba(192,139,0,.35); }
+  #rga-root .rga-abas .nav-link {
+    color: var(--primary-xdark, #664a00);
+    font-weight: 700;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: .35rem .85rem;
+  }
+  #rga-root .rga-abas .nav-link.active {
+    color: var(--primary-xdark, #664a00);
+    background: transparent;
+    border-bottom-color: #e6b325;
+  }
+  #rga-root .rga-m-sec { margin-top: 1rem; }
+  #rga-root .rga-m-sec h3 {
+    font-size: .92rem; font-weight: 800; color: var(--primary-xdark, #664a00);
+    margin: 0 0 .4rem;
+  }
+  #rga-root .rga-m-fonte { margin-bottom: .75rem; }
+  #rga-root .rga-m-jogo, #rga-root .rga-m-final {
+    display: flex; flex-wrap: wrap; gap: .28rem; align-items: center; margin-bottom: .35rem;
+  }
+  #rga-root .rga-m-jogo input, #rga-root .rga-m-final input[type="number"], #rga-root .rga-m-res input {
+    width: 3.1rem; text-align: center; font-variant-numeric: tabular-nums;
+  }
+  #rga-root .rga-m-linhas { font-size: .82rem; }
+  #rga-root .rga-m-linhas td { padding: .1rem .45rem; white-space: nowrap; }
+  #rga-root .rga-m-erro { color: #9b1c1c; font-size: .78rem; }
+  #rga-root .rga-m-erro-dez { color: #9b1c1c; font-weight: 800; }
+  #rga-root .rga-m-ok { color: #146c43; font-weight: 700; }
+  #rga-root .rga-m-abs-min { background: #d8f3e4; }
+  #rga-root .rga-globo { opacity: .55; font-size: .72rem; font-weight: 700; }
   #rga-root .rga-cards {
     display: grid;
     grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 2.2fr) minmax(18rem, 1.25fr);
@@ -302,8 +355,11 @@
 </style>
 <div class="container-fluid py-3" id="rga-root">
   <div class="rga-topo">
+    <a class="rga-ir" href="/analise/resumo-geral/#rg-resultados" title="Abrir Resumo dos Resultados">←</a>
     <h2>Resumo Geral → Apostas</h2>
-    <button type="button" class="rga-reset" id="rga-resetar" title="Resetar" aria-label="Resetar">
+    <a class="rga-fonte" href="/analise/escolha-visual/?aba=estatisticas&amp;secao=2a" title="Estatísticas 2A">2A</a>
+    <a class="rga-fonte" href="/analise/escolha-visual/?aba=estatisticas&amp;secao=2a1" title="Estatísticas 2A1">2A1</a>
+    <button type="button" class="rga-reset ico-atualizar" id="rga-resetar" title="Resetar" aria-label="Resetar">
       <i class="fas fa-rotate-right" aria-hidden="true"></i>
     </button>
     <span class="rga-ultimo" id="rga-ultimo" {% if not ultimo_resultado %}hidden{% endif %}
@@ -314,11 +370,60 @@
       {% endif %}
     </span>
   </div>
-  <p class="rga-hint">Frequência histórica é filtro de construção, não previsão do próximo resultado. Corte elimina. Ponto só entra na nota. O que o resumo marca como informativo ou não confirmado não filtra.</p>
-
   {% if not tela.sucesso %}
   <p class="text-danger mt-3">{{ tela.erro or 'Não foi possível ler o Resumo Geral.' }}</p>
   {% else %}
+  <ul class="nav rga-abas mt-2" role="tablist">
+    <li class="nav-item">
+      <button type="button" class="nav-link" id="rga-aba-manual" data-rga-aba="manual">Manual</button>
+    </li>
+    <li class="nav-item">
+      <button type="button" class="nav-link active" id="rga-aba-auto" data-rga-aba="automatico">Automático</button>
+    </li>
+  </ul>
+  <div id="rga-painel-manual" hidden
+       data-dmin="1" data-dmax="31" data-pick="7">
+    <p class="rga-hint mt-3">Seleção estratégica · análise prévia, escolha manual, conferência e avaliação. As 10 finais são montadas à mão. O Automático não entra aqui.</p>
+    <a class="rga-globo" href="/simulador-globo/">Simulação aleatória</a>
+    <section class="rga-m-sec">
+      <h3>1. Análise e preparação</h3>
+      <p class="small text-muted mb-2" id="rga-m-retrato">Lendo o Resumo dos Resultados…</p>
+      <div class="rga-m-linhas" id="rga-m-linhas"></div>
+      <p class="small mb-2"><a href="/analise/resumo-geral/#rg-resultados">Resumo dos Resultados</a> · a trava usa as dezenas que não saíram, por linha.</p>
+      <div id="rga-m-fontes"></div>
+    </section>
+    <section class="rga-m-sec">
+      <h3>2. Seleção e montagem</h3>
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="rga-m-incluir">Incluir aposta</button>
+        <label class="small mb-0">Mês das novas
+          <select id="rga-m-mes" class="form-select form-select-sm d-inline-block" style="width:auto">
+            <option value="1">Jan</option><option value="2">Fev</option><option value="3">Mar</option>
+            <option value="4">Abr</option><option value="5">Mai</option><option value="6">Jun</option>
+            <option value="7">Jul</option><option value="8">Ago</option><option value="9">Set</option>
+            <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="rga-m-exportar">Exportar TXT</button>
+      </div>
+      <div id="rga-m-finais"></div>
+      <p class="rga-m-erro" id="rga-m-aviso"></p>
+    </section>
+    <section class="rga-m-sec">
+      <h3>3. Conferência e validação</h3>
+      <p class="small text-muted mb-1">Resultado a conferir, na ordem crescente. Troque quando sair o próximo sorteio.</p>
+      <div class="rga-m-res mb-2" id="rga-m-resultado"></div>
+      <button type="button" class="btn btn-sm fw-bold" id="rga-m-conferir" style="background:var(--primary);color:#fff;border:none;">Conferir</button>
+      <div class="mt-2" id="rga-m-conf"></div>
+    </section>
+    <section class="rga-m-sec">
+      <h3>4. Avaliador de desempenho estratégico</h3>
+      <p class="small text-muted mb-1">Com menos de cinco concursos conferidos desta seleção, o parecer fica em monitorar.</p>
+      <div id="rga-m-avaliador"></div>
+    </section>
+  </div>
+  <div id="rga-painel-auto">
+  <p class="rga-hint mt-3">Frequência histórica é filtro de construção, não previsão do próximo resultado. Corte elimina. Ponto só entra na nota. O que o resumo marca como informativo ou não confirmado não filtra.</p>
   {% set n_corte = tela.criterios | selectattr('papel', 'equalto', 'corte') | list | length %}
   {% set n_ponto = tela.criterios | selectattr('papel', 'equalto', 'ponto') | list | length %}
   {% set pts_max = n_corte * 10 + n_ponto * 6 %}
@@ -389,10 +494,27 @@
   </div>
   <div id="rga-aviso" class="small text-muted mt-2"></div>
   <div id="rga-lista" class="mt-3"></div>
+  </div>
   {% endif %}
 </div>
 <script>
 (function () {
+  const painelManual = document.getElementById('rga-painel-manual');
+  const painelAuto = document.getElementById('rga-painel-auto');
+  const abaManual = document.getElementById('rga-aba-manual');
+  const abaAuto = document.getElementById('rga-aba-auto');
+  function abrirAba(nome) {
+    const manual = nome === 'manual';
+    if (painelManual) painelManual.hidden = !manual;
+    if (painelAuto) painelAuto.hidden = manual;
+    if (abaManual) abaManual.classList.toggle('active', manual);
+    if (abaAuto) abaAuto.classList.toggle('active', !manual);
+  }
+  document.querySelectorAll('[data-rga-aba]').forEach(function (el) {
+    el.addEventListener('click', function () { abrirAba(el.getAttribute('data-rga-aba')); });
+  });
+  const abaInicial = (new URLSearchParams(location.search).get('aba') || '').toLowerCase();
+  if (abaInicial === 'manual') abrirAba('manual');
   const btn = document.getElementById('rga-gerar');
   const resetBtn = document.getElementById('rga-resetar');
   const ultEl = document.getElementById('rga-ultimo');
@@ -803,6 +925,312 @@
     });
     aviso.textContent = hits.length + ' aposta(s) já saiu no histórico oficial. ' + linhas.join(' | ');
   });
+})();
+</script>
+<script>
+(function () {
+  const painel = document.getElementById('rga-painel-manual');
+  if (!painel || !painel.dataset.pick) return;
+  const PICK = Number(painel.dataset.pick) || 7;
+  const DMIN = Number(painel.dataset.dmin) || 1;
+  const DMAX = Number(painel.dataset.dmax) || 31;
+  const STORE = 'rga-selecao-manual-v1';
+  const MESES = ['', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  const FONTES = [
+    { id: 'ultimo', titulo: 'Último padrão e sorteio', cota: 2, href: '/', nota: 'Início e Análises Inteligentes' },
+    { id: 'reforco', titulo: 'Reforçar · diagonais × padrões', cota: 2, href: '/analise/analises-inteligentes/?aba=padroes-ii', nota: 'Aba 4 · Cruzamento' },
+    { id: 'seq', titulo: 'Sequência sorteada em cada concurso', cota: 8, href: '/analise/analises-inteligentes/?aba=panorama', nota: 'Aba 7' }
+  ];
+  let retrato = null;
+  let permitidas = null;
+
+  function vazio() { return Array(PICK).fill(''); }
+  function carregar() {
+    try {
+      const j = JSON.parse(localStorage.getItem(STORE) || '{}');
+      if (j && j.fontes && j.finais) return j;
+    } catch (e) { /* ignora */ }
+    const fontes = {};
+    FONTES.forEach(function (f) { fontes[f.id] = Array.from({ length: f.cota }, vazio); });
+    return { fontes: fontes, finais: [], resultado: vazio(), historico: [] };
+  }
+  let state = carregar();
+  function salvar() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignora */ }
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function lerNums(lista) {
+    const nums = [];
+    const vistos = new Set();
+    (lista || []).forEach(function (v) {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n < DMIN || n > DMAX || vistos.has(n)) return;
+      vistos.add(n);
+      nums.push(n);
+    });
+    return nums.sort(function (a, b) { return a - b; });
+  }
+  function foraDaTrava(nums) {
+    if (!permitidas) return [];
+    return nums.filter(function (n) { return !permitidas.has(n); });
+  }
+  function inputs(vals, cls) {
+    return (vals || vazio()).map(function (v) {
+      const n = v === '' || v == null ? '' : Number(v);
+      return '<input type="number" class="' + cls + ' form-control form-control-sm" min="' + DMIN + '" max="' + DMAX + '" step="1" value="' + (n === '' || !Number.isFinite(n) ? '' : n) + '">';
+    }).join('');
+  }
+  function lerInputs(box, cls) {
+    return Array.from(box.querySelectorAll('input.' + cls)).map(function (el) { return el.value; });
+  }
+
+  function pintarFontes() {
+    document.getElementById('rga-m-fontes').innerHTML = FONTES.map(function (f) {
+      const linhas = (state.fontes[f.id] || []).map(function (vals, i) {
+        const nums = lerNums(vals);
+        const fora = foraDaTrava(nums);
+        const marca = fora.length ? '<span class="rga-m-erro">fora do resumo: ' + fora.map(pad).join(' ') + '</span>' : '';
+        return '<div class="rga-m-jogo" data-fonte="' + f.id + '" data-i="' + i + '">'
+          + inputs(vals, 'rga-m-dez')
+          + '<button type="button" class="btn btn-sm btn-outline-primary" data-act="levar">Levar à final</button>'
+          + marca + '</div>';
+      }).join('');
+      return '<div class="rga-m-fonte"><div class="small fw-bold">' + f.titulo
+        + ' · ' + f.cota + ' apostas · <a href="' + f.href + '">' + f.nota + '</a></div>' + linhas + '</div>';
+    }).join('');
+  }
+  function pintarFinais() {
+    const box = document.getElementById('rga-m-finais');
+    if (!state.finais.length) {
+      box.innerHTML = '<p class="small text-muted mb-0">Nenhuma aposta final.</p>';
+      return;
+    }
+    box.innerHTML = state.finais.map(function (ap, i) {
+      const nums = lerNums(ap.dezenas);
+      const fora = foraDaTrava(nums);
+      const curto = nums.length !== PICK;
+      const marca = fora.length
+        ? '<span class="rga-m-erro">fora: ' + fora.map(pad).join(' ') + '</span>'
+        : (curto ? '<span class="rga-m-erro">faltam dezenas</span>' : '<span class="rga-m-ok">dentro</span>');
+      return '<div class="rga-m-final" data-i="' + i + '">'
+        + '<span class="small text-muted">' + (i + 1) + '</span>'
+        + inputs(ap.dezenas, 'rga-m-dez')
+        + '<select class="form-select form-select-sm rga-m-mes" style="width:auto">'
+        + MESES.slice(1).map(function (nome, k) {
+          const num = k + 1;
+          return '<option value="' + num + '"' + (Number(ap.mes) === num ? ' selected' : '') + '>' + nome + '</option>';
+        }).join('')
+        + '</select>'
+        + '<button type="button" class="btn btn-sm btn-outline-danger" data-act="excluir">Excluir</button>'
+        + marca + '</div>';
+    }).join('');
+  }
+  function pintarResultado() {
+    document.getElementById('rga-m-resultado').innerHTML = inputs(state.resultado, 'rga-m-resn');
+  }
+  function linhaDo(n) { return 'L' + (Math.floor(Number(n) / 10) + 1); }
+  function pintarAvaliador() {
+    const hist = state.historico || [];
+    const box = document.getElementById('rga-m-avaliador');
+    const verbo = hist.length < 5 ? 'Monitorar' : 'Manter';
+    const nota = hist.length < 5
+      ? 'Há ' + hist.length + ' concurso(s) conferido(s). Antes de cinco, nenhum critério muda a estratégia.'
+      : 'Cinco ou mais conferências. Um concurso isolado não vira ajuste.';
+    const criterios = ['Distribuição por linhas', 'Pares e ímpares', 'Soma das dezenas', 'Gaps', 'Régua', 'Padrões', 'ABS', 'Dezenas de reforço'];
+    box.innerHTML = '<p class="small mb-2">' + nota + '</p><table class="table table-sm mb-0"><thead><tr><th>Critério</th><th>Avaliação</th></tr></thead><tbody>'
+      + criterios.map(function (c) { return '<tr><td>' + c + '</td><td>' + verbo + '</td></tr>'; }).join('')
+      + '</tbody></table>';
+  }
+  function pintarLinhas() {
+    const el = document.getElementById('rga-m-linhas');
+    const topo = document.getElementById('rga-m-retrato');
+    if (!retrato || !retrato.sucesso) {
+      topo.textContent = 'Não foi possível ler o Resumo dos Resultados.';
+      return;
+    }
+    topo.textContent = 'Concurso ' + retrato.concurso + ' · ' + (retrato.resultado_ordem || '')
+      + ' · crescente ' + (retrato.resultado_crescente || '')
+      + (retrato.padrao ? ' · padrão ' + retrato.padrao : '');
+    const linhas = retrato.nao_sairam_linhas || [];
+    el.innerHTML = '<table><tbody>' + linhas.map(function (item) {
+      return '<tr><td class="fw-bold">' + item.rotulo + '</td><td>' + item.dezenas + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    permitidas = new Set();
+    linhas.forEach(function (item) {
+      String(item.dezenas || '').split('|').pop().trim().split(/\s+/).forEach(function (p) {
+        const n = Number(p);
+        if (Number.isFinite(n)) permitidas.add(n);
+      });
+    });
+  }
+
+  function capturarFontes() {
+    document.querySelectorAll('#rga-m-fontes .rga-m-jogo').forEach(function (box) {
+      const id = box.getAttribute('data-fonte');
+      const i = Number(box.getAttribute('data-i'));
+      if (!state.fontes[id]) state.fontes[id] = [];
+      state.fontes[id][i] = lerInputs(box, 'rga-m-dez');
+    });
+  }
+  function capturarFinais() {
+    document.querySelectorAll('#rga-m-finais .rga-m-final').forEach(function (box) {
+      const i = Number(box.getAttribute('data-i'));
+      if (!state.finais[i]) return;
+      state.finais[i].dezenas = lerInputs(box, 'rga-m-dez');
+      state.finais[i].mes = Number(box.querySelector('.rga-m-mes').value) || 1;
+    });
+  }
+  function capturarResultado() {
+    const box = document.getElementById('rga-m-resultado');
+    state.resultado = Array.from(box.querySelectorAll('input')).map(function (el) { return el.value; });
+  }
+  function redesenhar() {
+    pintarFontes();
+    pintarFinais();
+    pintarResultado();
+    pintarAvaliador();
+    salvar();
+  }
+
+  painel.addEventListener('change', function () {
+    capturarFontes();
+    capturarFinais();
+    capturarResultado();
+    salvar();
+  });
+  painel.addEventListener('click', function (ev) {
+    const btn = ev.target.closest('button');
+    if (!btn) return;
+    capturarFontes();
+    capturarFinais();
+    const act = btn.getAttribute('data-act');
+    if (act === 'levar') {
+      const box = btn.closest('.rga-m-jogo');
+      const nums = lerNums(lerInputs(box, 'rga-m-dez'));
+      const aviso = document.getElementById('rga-m-aviso');
+      const fora = foraDaTrava(nums);
+      if (nums.length !== PICK || fora.length) {
+        aviso.textContent = fora.length
+          ? 'Esta aposta tem dezena fora do resumo por linhas: ' + fora.map(pad).join(' ') + '.'
+          : 'A aposta precisa de ' + PICK + ' dezenas distintas.';
+        return;
+      }
+      state.finais.push({
+        dezenas: nums.map(String),
+        mes: Number(document.getElementById('rga-m-mes').value) || 1
+      });
+      aviso.textContent = '';
+      redesenhar();
+    }
+    if (act === 'excluir') {
+      const i = Number(btn.closest('.rga-m-final').getAttribute('data-i'));
+      state.finais.splice(i, 1);
+      document.getElementById('rga-m-aviso').textContent = '';
+      redesenhar();
+    }
+  });
+  document.getElementById('rga-m-incluir').addEventListener('click', function () {
+    capturarFinais();
+    state.finais.push({ dezenas: vazio(), mes: Number(document.getElementById('rga-m-mes').value) || 1 });
+    redesenhar();
+  });
+  document.getElementById('rga-m-exportar').addEventListener('click', function () {
+    capturarFinais();
+    const aviso = document.getElementById('rga-m-aviso');
+    if (!state.finais.length) {
+      aviso.textContent = 'Não há apostas finais para exportar.';
+      return;
+    }
+    const erros = [];
+    const linhas = state.finais.map(function (ap, i) {
+      const nums = lerNums(ap.dezenas);
+      const fora = foraDaTrava(nums);
+      if (nums.length !== PICK || fora.length) erros.push(i + 1);
+      return nums.map(pad).join(' ') + ' ' + (MESES[ap.mes] || 'Jan');
+    });
+    if (erros.length) {
+      aviso.textContent = 'Exportação bloqueada. Corrija a(s) aposta(s) ' + erros.join(', ') + '.';
+      redesenhar();
+      return;
+    }
+    aviso.textContent = '';
+    const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'selecao-estrategica.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('rga-m-conferir').addEventListener('click', function () {
+    capturarFinais();
+    capturarResultado();
+    salvar();
+    const res = lerNums(state.resultado);
+    const box = document.getElementById('rga-m-conf');
+    const aviso = document.getElementById('rga-m-aviso');
+    if (res.length !== PICK) {
+      aviso.textContent = 'O resultado precisa de ' + PICK + ' dezenas distintas.';
+      return;
+    }
+    aviso.textContent = '';
+    const porLinha = {};
+    res.forEach(function (n) {
+      const l = linhaDo(n);
+      porLinha[l] = porLinha[l] || [];
+      porLinha[l].push(n);
+    });
+    const finais = state.finais.map(function (ap) {
+      return { nums: lerNums(ap.dezenas), mes: ap.mes };
+    }).filter(function (ap) { return ap.nums.length === PICK; });
+    const linhasHtml = Object.keys(porLinha).sort().map(function (l) {
+      const partes = porLinha[l].map(function (n) {
+        const vezes = finais.filter(function (ap) { return ap.nums.indexOf(n) >= 0; }).length;
+        if (!vezes) return '<span class="rga-m-erro-dez">' + pad(n) + '</span>';
+        return pad(n) + ' ' + vezes + 'x';
+      });
+      return '<div><strong>' + l + '</strong> — ' + partes.join(' | ') + '</div>';
+    }).join('');
+    const resOrd = res.slice().sort(function (a, b) { return a - b; });
+    const absLista = finais.map(function (ap, i) {
+      const ord = ap.nums.slice().sort(function (a, b) { return a - b; });
+      const abs = ord.reduce(function (s, n, k) { return s + Math.abs(n - resOrd[k]); }, 0);
+      return { i: i, abs: abs, txt: ord.map(pad).join(' ') + ' ' + (MESES[ap.mes] || '') };
+    }).sort(function (a, b) { return a.abs - b.abs; });
+    const menor = absLista.length ? absLista[0].abs : null;
+    const todas20 = absLista.length && absLista.every(function (a) { return a.abs <= 20; });
+    const absHtml = absLista.map(function (a) {
+      const cls = a.abs === menor ? 'rga-m-abs-min' : '';
+      return '<div class="' + cls + '">ABS ' + a.abs + ' — ' + a.txt + (a.abs === menor ? ' · menor' : '') + '</div>';
+    }).join('');
+    const mesmo = retrato && retrato.resultado_crescente === res.map(pad).join(' ');
+    const padrao = mesmo && retrato.padrao ? retrato.padrao : '—';
+    box.innerHTML = '<div class="small mb-2"><strong>Acertos</strong>' + linhasHtml + '</div>'
+      + '<div class="small mb-2"><strong>ABS</strong>'
+      + (todas20 ? ' · todas as apostas com ABS ≤ 20' : '')
+      + absHtml + '</div>'
+      + '<div class="small">Padrão ' + padrao + ' · dezenas ' + res.map(pad).join(' ') + '</div>';
+    const chave = res.map(pad).join(' ');
+    state.historico = (state.historico || []).filter(function (h) { return h.chave !== chave; });
+    state.historico.push({ chave: chave, quando: new Date().toISOString(), menor: menor });
+    salvar();
+    pintarAvaliador();
+  });
+
+  fetch('/analise/api/resumo-geral/concurso')
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      retrato = j;
+      if (j && j.sucesso && (!state.resultado || !state.resultado.some(Boolean))) {
+        state.resultado = String(j.resultado_crescente || '').trim().split(/\s+/);
+      }
+      pintarLinhas();
+      redesenhar();
+    })
+    .catch(function () {
+      document.getElementById('rga-m-retrato').textContent = 'Não foi possível ler o Resumo dos Resultados.';
+      redesenhar();
+    });
+  redesenhar();
 })();
 </script>
 {% endblock %}

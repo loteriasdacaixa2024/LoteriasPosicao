@@ -5,6 +5,7 @@
         key: {{ cc_cfg.key | tojson }},
         nome: {{ cc_cfg.nome | tojson }},
         combo: {{ cc_cfg.combo_size | tojson }},
+        pickMax: {{ cc_cfg.pick_max | tojson }},
         dezenaMin: {{ cc_cfg.dezena_min | tojson }},
         dezenaMax: {{ cc_cfg.dezena_max | tojson }},
         hasMes: {{ (cc_cfg.has_mes | default(false)) | tojson }},
@@ -15,8 +16,8 @@
 </script>
 <script src="{{ url_for('cc_static.static', filename='js/conversor-apostas.js') }}"></script>
 <script src="{{ url_for('cc_static.static', filename='js/conferencia-volante.js') }}?v=15"></script>
-<script src="{{ url_for('cc_static.static', filename='js/conferencia-resultados-ui.js') }}?v=38"></script>
-<script src="{{ url_for('cc_static.static', filename='js/concursos-disponiveis.js') }}?v=6"></script>
+<script src="{{ url_for('cc_static.static', filename='js/conferencia-resultados-ui.js') }}?v=40"></script>
+<script src="{{ url_for('cc_static.static', filename='js/concursos-disponiveis.js') }}?v=11"></script>
 <script src="{{ url_for('cc_static.static', filename='js/analise-retroativa.js') }}?v=3"></script>
 <script>
     let _confTabAtiva = 'historico';

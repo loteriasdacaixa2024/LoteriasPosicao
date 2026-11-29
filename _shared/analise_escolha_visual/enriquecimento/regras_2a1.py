@@ -213,3 +213,38 @@ def faixa_repetidos(modo: str) -> Tuple[int, int, bool]:
     if txt in ("2", "dois"):
         return 2, 2, False
     return 1, 2, True
+
+
+def repetidos_minimos(
+    k: int,
+    ultimo: Sequence[int],
+    *,
+    dmin: int,
+    dmax: int,
+) -> int:
+    """Quantas dezenas do concurso anterior a aposta precisa trazer de volta.
+
+    Em Nenhum, pares e ímpares que acabaram de sair ficam de fora. Se o que
+    sobrou não cobre o volante, voltam só as indispensáveis.
+    """
+    universo = set(range(int(dmin), int(dmax) + 1))
+    saiu = {n for n in _ints(ultimo) if n in universo}
+    fora = len(universo) - len(saiu)
+    return max(0, int(k) - fora)
+
+
+def aplicar_piso_repetidos(
+    rep_min: int,
+    rep_max: int,
+    folga_zero: bool,
+    piso: int,
+) -> Tuple[int, int, bool]:
+    """Sobe a faixa pedida quando ela fica abaixo do que o volante consegue."""
+    piso = max(0, int(piso))
+    if piso <= 0:
+        return int(rep_min), int(rep_max), bool(folga_zero)
+    if int(rep_max) < piso:
+        return piso, piso, False
+    if int(rep_min) < piso:
+        return piso, int(rep_max), False
+    return int(rep_min), int(rep_max), bool(folga_zero)
