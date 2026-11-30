@@ -9,6 +9,8 @@
         overflow-anchor: none;
     }
 
+    #abrir-gerador { scroll-margin-top: 4.5rem; }
+
     body {
         min-width: 0;
         padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -314,28 +316,28 @@
 
     .dd-link.dd-ge-destaque,
     .mobile-link.dd-ge-destaque {
-        background: #fcf9e8;
-        box-shadow: inset 3px 0 0 #d4b31a;
+        background: color-mix(in srgb, var(--primary) 8%, #fff);
+        box-shadow: inset 3px 0 0 var(--accent, var(--primary));
     }
     .dd-link.dd-ge-destaque-2,
     .mobile-link.dd-ge-destaque-2 {
-        background: #f8f3dc;
-        box-shadow: inset 3px 0 0 #c4a116;
+        background: color-mix(in srgb, var(--primary) 14%, #fff);
+        box-shadow: inset 3px 0 0 var(--primary);
     }
     .dd-link.dd-ge-destaque-3,
     .mobile-link.dd-ge-destaque-3 {
-        background: #f4eed0;
-        box-shadow: inset 3px 0 0 #b08918;
+        background: color-mix(in srgb, var(--primary) 20%, #fff);
+        box-shadow: inset 3px 0 0 var(--primary-dark, var(--primary));
     }
     .dd-link.dd-ge-destaque-4,
     .mobile-link.dd-ge-destaque-4 {
-        background: #efe4c0;
-        box-shadow: inset 3px 0 0 #9a7414;
+        background: color-mix(in srgb, var(--primary) 28%, #fff);
+        box-shadow: inset 3px 0 0 var(--primary-dark, var(--primary));
     }
     .dd-link.dd-ge-destaque-5,
     .mobile-link.dd-ge-destaque-5 {
-        background: #ead9a8;
-        box-shadow: inset 3px 0 0 #7d5e10;
+        background: color-mix(in srgb, var(--primary) 36%, #fff);
+        box-shadow: inset 3px 0 0 var(--primary-xdark, var(--primary));
     }
     .dd-link.dd-ge-destaque,
     .dd-link.dd-ge-destaque:hover,
@@ -394,8 +396,8 @@
         height: 1.05rem;
         padding: 0 .2rem;
         border-radius: 999px;
-        background: #d4b31a;
-        color: #171303;
+        background: var(--primary);
+        color: var(--on-accent, #fff);
         font-size: .65rem;
         font-weight: 800;
         margin-right: .35rem;
@@ -1144,5 +1146,30 @@
     adiado.__adiado = true;
     window.closeMobileNav = adiado;
   });
+})();
+</script>
+<script>
+(function () {
+  function alvo() {
+    return location.hash === '#abrir-gerador' ? document.getElementById('abrir-gerador') : null;
+  }
+  var usuario = false;
+  function marcar() { usuario = true; }
+  window.addEventListener('wheel', marcar, { passive: true, once: true });
+  window.addEventListener('touchstart', marcar, { passive: true, once: true });
+  function ir() {
+    if (usuario) return;
+    var el = alvo();
+    if (el) el.scrollIntoView({ block: 'start' });
+  }
+  function acompanhar(vez) {
+    ir();
+    if (usuario || vez >= 16) return;
+    setTimeout(function () { acompanhar(vez + 1); }, 250);
+  }
+  function iniciar() { acompanhar(0); }
+  if (document.readyState === 'complete') iniciar();
+  else window.addEventListener('load', iniciar);
+  window.addEventListener('hashchange', function () { usuario = false; iniciar(); });
 })();
 </script>

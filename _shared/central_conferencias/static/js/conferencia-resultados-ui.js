@@ -435,7 +435,7 @@
                 if (num !== undefined) {
                     const bgClass = _bgClasseVolante(num, sorteadosSet);
                     jogadosHtml += `<td class="align-middle text-center bg-white" style="width:30px; border: 1px dashed #dee2e6; padding: 0.25rem;">
-                        <div style="width: 26px; height: 26px; line-height: 26px; margin: 0 auto; border-radius: 4px;" class="${bgClass}">${String(num).padStart(2, '0')}</div>
+                        <div style="width: 26px; height: 26px; line-height: 26px; margin: 0 auto; border-radius: 4px; text-align: center;" class="${bgClass}">${String(num).padStart(2, '0')}</div>
                     </td>`;
                 } else {
                     jogadosHtml += `<td class="align-middle text-center bg-white" style="width:30px; border: 1px dashed #dee2e6; padding: 0.25rem;">-</td>`;
@@ -1494,7 +1494,7 @@
             const faixaVerde = !sete && !!resAp.premiado;
             const fundoLinha = faixaVerde ? 'background:#e8f6ee;' : '';
             const cel = (conteudo, extra) => `<td class="align-middle text-center p-1" style="${fundoLinha}border:1px dashed #dee2e6;${extra || ''}">${conteudo}</td>`;
-            const bola = (n, classe) => `<div style="width:26px;height:26px;line-height:26px;margin:0 auto;border-radius:4px;" class="${classe}">${_fmtDezenaAbs(n)}</div>`;
+            const bola = (n, classe, centro) => `<div style="width:26px;height:26px;line-height:26px;margin:0 auto;border-radius:4px;${centro ? 'text-align:center;' : ''}" class="${classe}">${_fmtDezenaAbs(n)}</div>`;
 
             let jogados = '';
             let sorteadosHtml = '';
@@ -1506,7 +1506,7 @@
                 const perto = num !== undefined && sort !== undefined && Math.abs(num - sort) === 1;
                 const igual = num !== undefined && num === sort;
                 const cls = igual ? 'cr-var-hit' : perto ? 'cr-var-perto' : 'text-secondary';
-                jogados += cel(num !== undefined ? bola(num, cls) : '-');
+                jogados += cel(num !== undefined ? bola(num, cls, true) : '-');
                 sorteadosHtml += cel(sort !== undefined ? bola(sort, cls) : '');
                 if (num !== undefined && sort !== undefined) {
                     const delta = num - sort;
@@ -1995,7 +1995,7 @@
         const hasMes = !!_mod().hasMes;
         const hasTime = !!_mod().hasTime;
         const cel = (conteudo, extra) => `<td class="align-middle text-center p-1" style="border:1px dashed #dee2e6;${extra || ''}">${conteudo}</td>`;
-        const bola = (n, classe) => `<div style="width:26px;height:26px;line-height:26px;margin:0 auto;border-radius:4px;" class="${classe}">${_fmtDezenaAbs(n)}</div>`;
+        const bola = (n, classe, centro) => `<div style="width:26px;height:26px;line-height:26px;margin:0 auto;border-radius:4px;${centro ? 'text-align:center;' : ''}" class="${classe}">${_fmtDezenaAbs(n)}</div>`;
         let jogadosHtml = '';
         let sorteadosHtml = '';
         let diffHtml = '';
@@ -2006,7 +2006,7 @@
             const igual = num !== undefined && num === sort;
             const perto = num !== undefined && sort !== undefined && Math.abs(num - sort) === 1;
             const cls = igual ? 'cr-var-hit' : perto ? 'cr-var-perto' : 'text-secondary';
-            jogadosHtml += cel(num !== undefined ? bola(num, cls) : '-');
+            jogadosHtml += cel(num !== undefined ? bola(num, cls, true) : '-');
             sorteadosHtml += cel(sort !== undefined ? bola(sort, cls) : '');
             if (num !== undefined && sort !== undefined) {
                 const delta = num - sort;

@@ -13,7 +13,7 @@
                     {% for rank, href in _ge_destaque %}
                     {% for item in nav_cfg.geradores_elite['items'] if item.href == href %}
                     <a class="dd-link dd-ge-destaque dd-ge-destaque-{{ rank }}" href="{{ item.href }}">
-                        <span class="dd-icon" style="background:#d4b31a;color:#171303;">
+                        <span class="dd-icon" style="background:var(--primary);color:var(--on-accent, #fff);">
                             <i class="{{ item.icon }}"></i>
                         </span>
                         <span class="dd-text-block">

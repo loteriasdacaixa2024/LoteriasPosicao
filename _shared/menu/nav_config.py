@@ -952,8 +952,8 @@ def _inject_analises_novas_nav(cfg: dict, modality_key: str) -> None:
             "desc": "DNA estatístico — checklist para montar apostas",
             "href": "/analise/resumo-geral/",
             "icon": "fas fa-clipboard-list",
-            "icon_bg": "#fff3cd",
-            "icon_color": "#996e00",
+            "icon_bg": accent_light,
+            "icon_color": accent,
         })
     novos_analise.append({
         "title": "Resumo Geral das modalidades",
@@ -1165,13 +1165,21 @@ def _inject_posicao_nav(cfg: dict, modality_key: str) -> None:
         return
 
     desc = posicao_nav_desc(modality_key)
+    try:
+        from configuracoes.temas_modalidade import get_tema
+
+        tema = get_tema(modality_key)
+        accent = tema["accent"]
+        accent_light = tema["accent_light"]
+    except Exception:
+        accent, accent_light = "#672666", "#f3ecf8"
     analise_item = {
         "title": "Análise por Posição",
         "desc": desc,
         "href": "/analise/por-posicao/",
         "icon": "fas fa-table-cells",
-        "icon_bg": "#fff8e1",
-        "icon_color": "#664a00",
+        "icon_bg": accent_light,
+        "icon_color": accent,
     }
     extras = cfg.setdefault("analise_extras", [])
     if not any(x.get("href") == analise_item["href"] for x in extras):

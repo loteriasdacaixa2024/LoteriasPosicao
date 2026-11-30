@@ -121,16 +121,61 @@
         color: #8a847a;
         text-align: center;
     }
-    .rsm-tabela-wrap { margin-top: .4rem; }
+    .rsm-nav-secoes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .2rem .55rem;
+        margin: 0 0 1.15rem;
+        font-size: .84rem;
+        font-weight: 800;
+    }
+    .rsm-nav-secoes a {
+        color: var(--primary-xdark, #664a00);
+        text-decoration: none;
+    }
+    .rsm-nav-secoes a:hover { text-decoration: underline; text-underline-offset: 2px; }
+    .rsm-nav-secoes .sep { color: #c8bfb0; font-weight: 500; }
+    body .page-content { overflow-x: visible; }
+    .rsm-folga { height: 75vh; }
+    #rsm-topo,
+    .rsm-tabela-wrap { scroll-margin-top: 4.75rem; }
+    .rsm-tabela-wrap { margin-top: 1.15rem; overflow: visible; }
+    .rsm-secao-topo {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .75rem;
+        margin: 0 0 .6rem;
+    }
     .rsm-tabela-wrap h2 {
         font-size: 1rem;
         font-weight: 800;
         text-align: left;
         color: var(--primary-xdark, #664a00);
-        margin: 0 0 .6rem;
+        margin: 0;
+    }
+    .rsm-voltar {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.35rem;
+        height: 1.35rem;
+        border-radius: 999px;
+        color: #c4baac;
+        font-size: .62rem;
+        line-height: 1;
+        text-decoration: none;
+    }
+    .rsm-voltar:hover {
+        color: var(--primary-xdark, #664a00);
+        background: #fbf7ef;
     }
     .rsm-tabela {
         width: 100%;
+        min-width: 54rem;
+        table-layout: fixed;
         border-collapse: separate;
         border-spacing: 0;
         background: #fff;
@@ -138,44 +183,225 @@
         border-radius: 12px;
         overflow: hidden;
         font-size: .78rem;
+        font-variant-numeric: tabular-nums;
     }
+    .rsm-tabela .c-mod { width: 10.4rem; }
+    .rsm-tabela .c-qtd { width: 8.4rem; }
     .rsm-tabela th {
-        text-align: left;
+        text-align: center;
         font-size: .68rem;
         letter-spacing: .04em;
         text-transform: uppercase;
         color: #8a847a;
         font-weight: 700;
-        padding: .55rem .7rem;
+        padding: .6rem .75rem;
         background: #fbf7ef;
         border-bottom: 1px solid #efe6d4;
+        white-space: nowrap;
     }
     .rsm-tabela td {
-        text-align: left;
-        padding: .45rem .7rem;
+        text-align: center;
+        padding: .48rem .75rem;
         border-bottom: 1px solid #f4efe4;
         vertical-align: middle;
     }
     .rsm-tabela tr:last-child td { border-bottom: 0; }
+    .rsm-tabela .rsm-alinha {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .rsm-tabela .col-nome {
+        width: 8.6rem;
+        min-width: 8.6rem;
+        gap: .55rem;
+        justify-content: flex-start;
+    }
+    .rsm-tabela th .col-nome { justify-content: flex-end; }
+    .rsm-tabela .col-qtd { width: 6.5rem; min-width: 6.5rem; }
     .rsm-tabela .rsm-mod {
         font-weight: 800;
-        white-space: nowrap;
         color: var(--rsm, #664a00);
+    }
+    .rsm-tabela .rsm-nome {
+        flex: 1 1 auto;
+        text-align: right;
     }
     .rsm-ponto {
         display: inline-block;
+        flex: 0 0 .55rem;
         width: .55rem;
         height: .55rem;
         border-radius: 50%;
-        margin-right: .4rem;
-        vertical-align: 0;
         background: var(--rsm, #c08b00);
+    }
+    .rsm-tabela .col-texto {
+        text-align: left;
+        padding-left: 1.35rem;
+        color: #3f3a33;
+        line-height: 1.45;
     }
     .rsm-tabela .rsm-nums {
         display: flex;
         flex-wrap: wrap;
         justify-content: flex-start;
-        gap: .1rem .35rem;
+        gap: .28rem .1rem;
+        max-width: 100%;
+    }
+    .rsm-tabela .rsm-num {
+        display: inline-block;
+        width: 1.7rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+    .rsm-rank-nota {
+        margin: -.15rem 0 .85rem;
+        font-size: .75rem;
+        color: #8a847a;
+    }
+    .rsm-rank-bloco { margin: 0 0 1.15rem; }
+    .rsm-rank-bloco:last-of-type { margin-bottom: .35rem; }
+    .rsm-tabela.rsm-rank {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+    }
+    .rsm-rank col.rsm-rank-col-cat { width: 12.5rem; }
+    .rsm-rank th,
+    .rsm-rank td {
+        vertical-align: middle;
+        padding: .4rem .4rem;
+    }
+    .rsm-rank .rsm-rank-mod {
+        width: 100%;
+        gap: .4rem;
+        justify-content: flex-end;
+    }
+    .rsm-rank-linhas {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: .16rem;
+    }
+    .rsm-rank-par {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        gap: .7rem;
+        white-space: nowrap;
+    }
+    .rsm-rank-comb { font-variant-numeric: tabular-nums; }
+    .rsm-rank-vezes {
+        width: 1.7rem;
+        text-align: right;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: #3f3a33;
+    }
+    .rsm-rank tr.rsm-rank-faixa td { background: #fbf7ef; }
+    .rsm-tabela.rsm-info {
+        width: 100%;
+        min-width: 68rem;
+        table-layout: fixed;
+    }
+    .rsm-info col.rsm-info-mod { width: 9.6rem; }
+    .rsm-info col.rsm-info-gaps { width: 20%; }
+    .rsm-info col.rsm-info-padrao { width: 16%; }
+    .rsm-info th,
+    .rsm-info td { vertical-align: middle; }
+    .rsm-info .col-info-h,
+    .rsm-info .col-info-val {
+        display: block;
+        width: 100%;
+        text-align: right;
+        white-space: normal;
+    }
+    .rsm-info .col-info-val {
+        color: #1a1a1a;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+    .rsm-info tr.rsm-info-faixa td { background: #fbf7ef; }
+    .rsm-ger td.col-texto { min-width: 0; }
+    .rsm-ger th.col-abrir,
+    .rsm-ger td.col-abrir { text-align: right; }
+    .rsm-nome-caixa {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+    }
+    .rsm-nome-vazio {
+        visibility: hidden;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .rsm-ger-nomes {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: baseline;
+        column-gap: .15rem;
+    }
+    .rsm-nome-par {
+        display: inline-flex;
+        align-items: baseline;
+        gap: .28rem;
+        white-space: nowrap;
+    }
+    .rsm-ger .rsm-ger-nomes a.rsm-nome-txt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: #3f3a33;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .rsm-ger .rsm-ger-nomes a.rsm-nome-txt:visited,
+    .rsm-ger .rsm-ger-nomes a.rsm-nome-txt:hover,
+    .rsm-ger .rsm-ger-nomes a.rsm-nome-txt:active {
+        color: #3f3a33;
+        text-decoration: none;
+    }
+    .rsm-ger-nums {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        align-items: baseline;
+        width: 100%;
+    }
+    .rsm-ger a.num {
+        display: inline-block;
+        flex: 0 0 1.35rem;
+        width: 1.35rem;
+        text-align: center;
+        color: var(--primary-xdark, #664a00);
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .rsm-ger a.num:visited { color: var(--primary-xdark, #664a00); text-decoration: none; }
+    .rsm-ger a.num:hover { color: var(--primary-xdark, #664a00); text-decoration: underline; text-underline-offset: 2px; }
+    .rsm-ger-nums .rsm-par {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: baseline;
+        justify-content: center;
+        gap: 0;
+        white-space: nowrap;
+    }
+    .rsm-ger .sep {
+        display: inline-block;
+        flex: 0 0 .7rem;
+        width: .7rem;
+        text-align: center;
+        color: #c8bfb0;
+        font-weight: 500;
     }
     @media (max-width: 992px) {
         .rsm-grid.topo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -188,8 +414,19 @@
 </style>
 
 <div class="container-fluid py-3" id="rsm-root">
-    <h1 class="mb-1"><i class="fas fa-border-all me-2" style="color:var(--primary,#c08b00)"></i>{{ page_title }}</h1>
-    <p class="text-muted small mb-3">Cards da modalidade e do ciclo atual, com as dezenas que ainda faltam sair.</p>
+    <h1 class="mb-1" id="rsm-topo"><i class="fas fa-border-all me-2" style="color:var(--primary,#c08b00)"></i>{{ page_title }}</h1>
+    <p class="text-muted small mb-2">Cards da modalidade e do ciclo atual, com as dezenas que ainda faltam sair.</p>
+    <nav class="rsm-nav-secoes" aria-label="Seções desta página">
+        <a href="#rsm-tabela">Dezenas que faltam</a>
+        <span class="sep" aria-hidden="true">|</span>
+        <a href="#rsm-faixas">Combinações por modalidade</a>
+        <span class="sep" aria-hidden="true">|</span>
+        <a href="#rsm-ranking">Ranking por modalidade</a>
+        <span class="sep" aria-hidden="true">|</span>
+        <a href="#rsm-gerais">Informações Gerais</a>
+        <span class="sep" aria-hidden="true">|</span>
+        <a href="#rsm-geradores">Geradores</a>
+    </nav>
 
     {% for bloco in blocos %}
     <section class="rsm-bloco" data-nome="{{ bloco.nome }}"{% if bloco.cor %} style="--rsm: {{ bloco.cor }}; --rsm-ciclo: {{ bloco.cor_ciclo }}; --rsm-bg: {{ bloco.cor_suave }}; --rsm-ink: {{ bloco.tinta }}; --rsm-ink-ciclo: {{ bloco.tinta_ciclo }};"{% endif %}>
@@ -236,23 +473,33 @@
     {% endfor %}
 
     <section class="rsm-tabela-wrap" id="rsm-tabela">
-        <h2>Dezenas que faltam</h2>
-        <table class="rsm-tabela">
+        <div class="rsm-secao-topo">
+            <h2>Dezenas que faltam</h2>
+            <a class="rsm-voltar" href="#rsm-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i class="fas fa-chevron-up" aria-hidden="true"></i></a>
+        </div>
+        <table class="rsm-tabela sem-num-dir">
+            <colgroup>
+                <col class="c-mod">
+                <col class="c-qtd">
+                <col>
+            </colgroup>
             <thead>
                 <tr>
-                    <th>Modalidade</th>
-                    <th>Faltam</th>
-                    <th>Números</th>
+                    <th><span class="rsm-alinha col-nome">Modalidade</span></th>
+                    <th><span class="rsm-alinha col-qtd">Faltam</span></th>
+                    <th class="col-texto">Números</th>
                 </tr>
             </thead>
             <tbody>
                 {% for bloco in blocos %}
                 <tr data-nome="{{ bloco.nome }}">
-                    <td class="rsm-mod"{% if bloco.cor %} style="color: {{ bloco.cor }};"{% endif %}>
-                        <i class="rsm-ponto"{% if bloco.cor %} style="background: {{ bloco.cor }};"{% endif %}></i>{{ bloco.nome }}
-                    </td>
-                    <td>{{ bloco.n_pendentes }}</td>
                     <td>
+                        <span class="rsm-alinha col-nome rsm-mod"{% if bloco.cor %} style="color: {{ bloco.cor }};"{% endif %}>
+                            <i class="rsm-ponto"{% if bloco.cor %} style="background: {{ bloco.cor }};"{% endif %}></i><span class="rsm-nome">{{ bloco.nome }}</span>
+                        </span>
+                    </td>
+                    <td><span class="rsm-alinha col-qtd">{{ bloco.n_pendentes }}</span></td>
+                    <td class="col-texto">
                         {% if bloco.pendentes %}
                         <span class="rsm-nums">
                             {% for dez in bloco.pendentes %}
@@ -268,5 +515,231 @@
             </tbody>
         </table>
     </section>
+
+    <section class="rsm-tabela-wrap" id="rsm-faixas">
+        <div class="rsm-secao-topo">
+            <h2>Combinações por modalidade</h2>
+            <a class="rsm-voltar" href="#rsm-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i class="fas fa-chevron-up" aria-hidden="true"></i></a>
+        </div>
+        <table class="rsm-tabela rsm-faixas sem-num-dir">
+            <colgroup>
+                <col class="c-mod">
+                <col class="c-qtd">
+                <col>
+            </colgroup>
+            <thead>
+                <tr>
+                    <th><span class="rsm-alinha col-nome">Modalidade</span></th>
+                    <th><span class="rsm-alinha col-qtd">Quantidade</span></th>
+                    <th class="col-texto">Faixas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for linha in faixas %}
+                <tr data-nome="{{ linha.nome }}">
+                    <td>
+                        <span class="rsm-alinha col-nome rsm-mod" style="color: {{ linha.cor }};"><i class="rsm-ponto" style="background: {{ linha.cor }};"></i><span class="rsm-nome">{{ linha.nome }}</span></span>
+                    </td>
+                    <td><span class="rsm-alinha col-qtd">{{ linha.quantidade }}</span></td>
+                    <td class="col-texto">{{ linha.faixas }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="rsm-tabela-wrap" id="rsm-ranking">
+        <div class="rsm-secao-topo">
+            <h2>Ranking por modalidade</h2>
+            <a class="rsm-voltar" href="#rsm-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i class="fas fa-chevron-up" aria-hidden="true"></i></a>
+        </div>
+        <p class="rsm-rank-nota">Top 3 mais frequentes de cada faixa. O número ao lado é quantas vezes a combinação saiu. A faixa só entra na modalidade que a usa.</p>
+        {% for grade in (rankings.pequenas, rankings.grandes) %}
+        {% if grade.linhas %}
+        <div class="rsm-rank-bloco">
+            <table class="rsm-tabela rsm-rank sem-num-dir">
+                <colgroup>
+                    <col class="rsm-rank-col-cat">
+                    {% for col in grade.colunas %}<col>{% endfor %}
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th><span class="rsm-alinha col-cat">Categoria</span></th>
+                        {% for col in grade.colunas %}
+                        <th>
+                            <span class="rsm-alinha rsm-rank-mod rsm-mod" style="color: {{ col.cor }};"><i class="rsm-ponto" style="background: {{ col.cor }};"></i><span class="rsm-nome">{{ col.nome }}</span></span>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for linha in grade.linhas %}
+                    <tr class="{% if linha.faixa %}rsm-rank-faixa{% endif %}">
+                        <td><span class="rsm-alinha col-cat">{{ linha.categoria }}</span></td>
+                        {% for celula in linha.celulas %}
+                        <td>
+                            {% if celula %}
+                            <span class="rsm-rank-linhas">
+                                {% for item in celula %}
+                                <span class="rsm-rank-par">
+                                    <span class="rsm-rank-comb">{{ item.combinacao }}</span>
+                                    <span class="rsm-rank-vezes">{{ item.vezes }}</span>
+                                </span>
+                                {% endfor %}
+                            </span>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+        {% endfor %}
+        <p class="rsm-rank-nota mb-0">Super Sete não entra no ranking de combinações.</p>
+    </section>
+
+    <section class="rsm-tabela-wrap" id="rsm-gerais">
+        <div class="rsm-secao-topo">
+            <h2>Informações Gerais</h2>
+            <a class="rsm-voltar" href="#rsm-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i class="fas fa-chevron-up" aria-hidden="true"></i></a>
+        </div>
+        <p class="rsm-rank-nota">O mais frequente no histórico de cada modalidade. A soma é a faixa habitual, entre os percentis 20 e 80.</p>
+        {% if informacoes %}
+        <table class="rsm-tabela rsm-info sem-num-dir">
+            <colgroup>
+                <col class="rsm-info-mod">
+                <col class="rsm-info-gaps">
+                <col class="rsm-info-padrao">
+                <col><col><col><col><col>
+            </colgroup>
+            <thead>
+                <tr>
+                    <th><span class="rsm-alinha col-nome">Modalidade</span></th>
+                    {% for linha in informacoes[0].linhas %}
+                    <th><span class="rsm-alinha col-info-h">{{ linha.rotulo }}</span></th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for info in informacoes %}
+                <tr class="{% if loop.index0 is odd %}rsm-info-faixa{% endif %}">
+                    <td>
+                        <span class="rsm-alinha col-nome rsm-mod" style="color: {{ info.cor }};"><i class="rsm-ponto" style="background: {{ info.cor }};"></i><span class="rsm-nome">{{ info.nome }}</span></span>
+                    </td>
+                    {% for linha in info.linhas %}
+                    <td><span class="rsm-alinha col-info-val">{{ linha.valor }}</span></td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </section>
+
+    <section class="rsm-tabela-wrap" id="rsm-geradores">
+        <div class="rsm-secao-topo">
+            <h2>Geradores</h2>
+            <a class="rsm-voltar" href="#rsm-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i class="fas fa-chevron-up" aria-hidden="true"></i></a>
+        </div>
+        <p class="rsm-rank-nota">Repetição da Lotofácil não entra: a página responde erro.</p>
+        <table class="rsm-tabela rsm-ger sem-num-dir">
+            <colgroup>
+                <col class="c-mod">
+                <col class="c-qtd">
+                <col>
+                <col class="c-abrir">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th><span class="rsm-alinha col-nome">Modalidade</span></th>
+                    <th><span class="rsm-alinha col-qtd">Quantidade</span></th>
+                    <th class="col-texto">Geradores</th>
+                    <th class="col-abrir">Abrir Geradores</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for linha in geradores %}
+                <tr>
+                    <td>
+                        <span class="rsm-alinha col-nome rsm-mod" style="color: {{ linha.cor }};"><i class="rsm-ponto" style="background: {{ linha.cor }};"></i><span class="rsm-nome">{{ linha.nome }}</span></span>
+                    </td>
+                    <td><span class="rsm-alinha col-qtd">{{ linha.quantidade }}</span></td>
+                    <td class="col-texto">
+                        <span class="rsm-ger-nomes">
+                            {% for item in linha.itens %}
+                            <span class="rsm-nome-par"><span class="rsm-nome-caixa"><span class="rsm-nome-vazio">{{ item.titulo }}</span>{% if item.href %}<a class="rsm-nome-txt" href="{{ item.href }}#abrir-gerador" target="_blank" rel="noopener">{{ item.titulo }}</a>{% endif %}</span>{% if not loop.last %}<span class="sep" aria-hidden="true">|</span>{% endif %}</span>
+                            {% endfor %}
+                        </span>
+                    </td>
+                    <td class="col-abrir">
+                        <span class="rsm-ger-nums">
+                            {% for item in linha.itens if item.href %}
+                            <span class="rsm-par">{% if not loop.first %}<span class="sep" aria-hidden="true">|</span>{% endif %}<a class="num" href="{{ item.href }}#abrir-gerador" target="_blank" rel="noopener" title="{{ item.titulo }}">{{ loop.index }}</a></span>
+                            {% endfor %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <div class="rsm-folga" aria-hidden="true"></div>
 </div>
+<script>
+(function () {
+    function ir(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (history.replaceState) history.replaceState(null, '', '#' + id);
+        else location.hash = id;
+        var nav = document.querySelector('nav.navbar-main');
+        var folga = 12;
+        if (nav && getComputedStyle(nav).position === 'fixed') folga = Math.round(nav.getBoundingClientRect().height) + 10;
+        var y = el.getBoundingClientRect().top + window.pageYOffset - folga;
+        var raiz = document.documentElement;
+        var anterior = raiz.style.scrollBehavior;
+        raiz.style.scrollBehavior = 'auto';
+        window.scrollTo(0, Math.max(0, y));
+        raiz.style.scrollBehavior = anterior;
+    }
+    document.querySelectorAll('.rsm-nav-secoes a, a.rsm-voltar').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            var href = a.getAttribute('href') || '';
+            if (href.charAt(0) !== '#') return;
+            e.preventDefault();
+            ir(href.slice(1));
+        });
+    });
+    if (location.hash && location.hash !== '#abrir-gerador') ir(location.hash.slice(1));
+})();
+</script>
+<script>
+(function () {
+    var probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:nowrap;visibility:hidden';
+    document.body.appendChild(probe);
+    function medir(el) {
+        var cs = getComputedStyle(el);
+        probe.style.font = cs.font;
+        probe.style.fontWeight = cs.fontWeight;
+        probe.style.letterSpacing = cs.letterSpacing;
+        probe.textContent = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        return probe.scrollWidth;
+    }
+    document.querySelectorAll('table.rsm-rank').forEach(function (table) {
+        var cats = table.querySelectorAll('.col-cat');
+        var catPx = 0;
+        cats.forEach(function (span) { catPx = Math.max(catPx, medir(span)); });
+        if (catPx > 0) {
+            cats.forEach(function (span) {
+                span.style.width = catPx + 'px';
+                span.style.minWidth = catPx + 'px';
+            });
+        }
+    });
+    probe.remove();
+})();
+</script>
 {% endblock %}

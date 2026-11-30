@@ -47,7 +47,7 @@ FAIXAS_POR_JOGO: Dict[str, Tuple[int, ...]] = {
     "megasena": (2, 3, 4, 5, 6),
     "maismilionaria": (2, 3, 4, 5, 6),
     "duplasena": (2, 3, 4, 5, 6),
-    "lotofacil": (4, 13, 14, 15),
+    "lotofacil": (13, 14, 15),
     "lotomania": (18, 19, 20),
 }
 
@@ -55,8 +55,8 @@ MOTIVO_FAIXA: Dict[str, str] = {
     "lotofacil": (
         "Na Lotofácil saem 15 dezenas de 25. Uma dupla específica aparece em cerca de "
         "35% dos concursos e uma trinca em cerca de 20%: a lista não separa. "
-        "A medição fica na quadra e em 13, 14 e 15 pontos. "
-        "11 e 12 pontos geram combinações demais por concurso."
+        "A medição fica em 13, 14 e 15 pontos. "
+        "Dupla, trinca e quadra não separam, e 11 e 12 pontos geram combinações demais por concurso."
     ),
     "lotomania": (
         "A Lotomania sorteia 20 dezenas em 100. Dupla e trinca não descrevem este jogo. "
