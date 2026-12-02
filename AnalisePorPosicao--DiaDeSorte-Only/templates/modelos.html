@@ -429,7 +429,7 @@
     <div class="modelo-tabs">
         {% for m in modelos %}
         <button class="tab-btn {% if loop.first %}active{% endif %}" id="tab-btn-{{ m.id }}"
-            style="{% if loop.first %}background:{{ m.cor }};{% endif %}" onclick="showModelo({{ m.id }})">{{ m.emoji }} M{{ m.id }} — {{ m.nome }}</button>
+            style="{% if loop.first %}background:{{ m.cor }};{% endif %}" onclick="showModelo({{ m.id }})">M{{ m.id }} — {{ m.nome }}</button>
         {% endfor %}
         <button class="tab-btn" id="tab-btn-bt" onclick="showModelo('bt')" style="background:#555;color:#fff;"><i
                 class="fas fa-chart-bar me-1"></i>Backtesting</button>
@@ -438,7 +438,7 @@
     {% for m in modelos %}
     <div class="modelo-panel {% if loop.first %}active{% endif %}" id="pane-{{ m.id }}">
         <div class="modelo-header" style="background:{{ m.cor }};">
-            <div style="font-size:1.8rem;">{{ m.emoji }}</div>
+            
             <div>
                 <strong style="font-size:1.05rem;">Modelo {{ m.id }} — {{ m.nome }}</strong><br>
                 <small style="opacity:.85;">{{ m.subtitulo }}</small>
@@ -636,7 +636,7 @@
             ranking.forEach(m => {
                 const cor = CORES[m.modelo_id], pct = (m.score / maxScore * 100).toFixed(1), med = medalhas[m.posicao - 1];
                 html += `<div class="col-md-6 col-lg-4"><div class="bt-card">
-                <div class="bt-header" style="background:${cor.bg};">${m.modelo_emoji} M${m.modelo_id} — ${m.modelo_nome} <span class="ms-auto bg-white text-dark px-2 rounded float-end">${m.posicao}</span></div>
+                <div class="bt-header" style="background:${cor.bg};">M${m.modelo_id} — ${m.modelo_nome} <span class="ms-auto bg-white text-dark px-2 rounded float-end">${m.posicao}</span></div>
                 <div class="bt-body">
                     <div class="fw-bold mb-1" style="color:${cor.bg};">${m.total_premios} prêmios ${med}</div>
                     <div class="acertos-chips">
@@ -651,10 +651,10 @@
                 </div>
             </div></div>`;
             });
-            html += `</div><div class="card border-0 shadow-sm"><div class="card-header fw-bold" style="color:var(--primary);"><i class="fas fa-table me-2"></i>Comparativo Detalhado</div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0" style="font-size:.75rem;"><thead class="table-dark"><tr><th>Pos</th><th>Modelo</th><th>7 Dz</th><th>6 Dz</th><th>5 Dz</th><th>4 Dz</th><th>Mês Sort.</th><th>Premios</th><th>Score</th></tr></thead><tbody>`;
+            html += `</div><style>.table tbody tr.premio-maximo > td{background:#d8f6df !important}</style><div class="card border-0 shadow-sm"><div class="card-header fw-bold" style="color:var(--primary);"><i class="fas fa-table me-2"></i>Comparativo Detalhado</div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0" style="font-size:.75rem;"><thead class="table-dark"><tr><th>Pos</th><th>Modelo</th><th>7 Dz</th><th>6 Dz</th><th>5 Dz</th><th>4 Dz</th><th>Mês Sort.</th><th>Premios</th><th>Score</th></tr></thead><tbody>`;
             ranking.forEach(m => {
                 const cor = CORES[m.modelo_id];
-                html += `<tr><td class="fw-bold text-center">${medalhas[m.posicao - 1] || m.posicao}</td><td class="text-start"><span class="badge" style="background:${cor.bg};">${m.modelo_emoji} M${m.modelo_id}</span></td><td class="fw-bold text-danger text-center">${m.hits_7}</td><td class="text-warning fw-bold text-center">${m.hits_6}</td><td class="text-success text-center">${m.hits_5}</td><td class="text-center">${m.hits_4}</td><td style="color:var(--accent-mes);font-weight:bold;" class="text-center">${m.hits_0}</td><td class="fw-bold text-center">${m.total_premios}</td><td class="fw-bold text-center" style="color:${cor.bg};">${m.score.toLocaleString()}</td></tr>`;
+                html += `<tr class="${Number(m.hits_7) > 0 ? 'premio-maximo' : ''}"><td class="fw-bold text-center">${medalhas[m.posicao - 1] || m.posicao}</td><td class="text-start"><span class="badge" style="background:${cor.bg};">M${m.modelo_id}</span></td><td class="fw-bold text-danger text-center">${m.hits_7}</td><td class="text-warning fw-bold text-center">${m.hits_6}</td><td class="text-success text-center">${m.hits_5}</td><td class="text-center">${m.hits_4}</td><td style="color:var(--accent-mes);font-weight:bold;" class="text-center">${m.hits_0}</td><td class="fw-bold text-center">${m.total_premios}</td><td class="fw-bold text-center" style="color:${cor.bg};">${m.score.toLocaleString()}</td></tr>`;
             });
             html += `</tbody></table></div></div></div>`;
             res.innerHTML = html;

@@ -794,10 +794,10 @@
             : 'Ausentes e dezenas que mais repetiram na posição.';
         return '<div class="rg-res-titulo rg-res-titulo-sec">' + tituloPos + '</div>'
             + '<p class="rg-res-nota">' + esc(pos.quantidade) + ' concursos anteriores, do ' + esc(pos.de) + ' ao ' + esc(pos.ate) + ', ' + esc(pos.leitura || 'na ordem de sorteio') + '.</p>'
-            + '<table class="rg-aus">' + aus + '</table>'
+            + '<table class="rg-aus sem-num-dir">' + aus + '</table>'
             + '<div class="rg-res-titulo rg-res-titulo-sec">Leitura</div>'
             + '<p class="rg-res-nota">' + notaLei + '</p>'
-            + '<table class="rg-aus">' + lei + '</table>';
+            + '<table class="rg-aus sem-num-dir">' + lei + '</table>';
     }
     function render(data) {
         casas = Number(data.pad) === 1 ? 1 : 2;
@@ -814,7 +814,7 @@
         const mostraMes = !!data.tem_mes || (mesNome && mesNome !== '—' && mesNome !== '-');
         corpo.innerHTML =
             '<div id="rg-res-folha" class="rg-res-folha">'
-            + '<table>'
+            + '<table class="sem-num-dir">'
             + linha('Resultado:', bloco([data.resultado_ordem, data.resultado_crescente]))
             + segundo
             + (mostraMes ? linha('Mês:', mesValor(data)) : '')

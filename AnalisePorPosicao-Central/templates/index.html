@@ -434,6 +434,179 @@
             border-color: transparent;
         }
 
+        .comparativo-box tr.cabeca-gerador th {
+            background-color: var(--mod-primary-dark, #212529) !important;
+            color: var(--mod-ink-dark, #fff) !important;
+            border-top: 3px solid #1a1a1a;
+            font-weight: 700;
+        }
+
+        .comparativo-box a.gerador-link {
+            color: inherit;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .comparativo-box tr.premio-maximo > td {
+            background: #d8f6df !important;
+        }
+        .comparativo-box table.table-hover tbody tr.premio-maximo:hover > td {
+            background: #d8f6df !important;
+        }
+        .comparativo-box a.gerador-link:hover {
+            color: #0d6efd;
+        }
+
+        #resumo-comparativo {
+            border-left-color: #2c2824;
+        }
+        #resumo-comparativo .comparativo-header-box {
+            background: #2c2824;
+            border-bottom: 0;
+        }
+        #resumo-comparativo .comparativo-header-box h3 {
+            color: #fff;
+        }
+        #resumo-comparativo .resumo-lead {
+            margin: .2rem 0 0;
+            color: rgba(255, 255, 255, .72);
+            font-size: .78rem;
+            font-weight: 500;
+        }
+        .resumo-tabela {
+            width: calc(100% - 2rem);
+            margin: 1rem auto 1.2rem;
+            border-collapse: collapse;
+            border: 1px solid #cfc6b8;
+            font-variant-numeric: tabular-nums;
+        }
+        .resumo-tabela th {
+            text-align: center;
+            font-size: .68rem;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: #8a847a;
+            font-weight: 700;
+            padding: .7rem 1rem;
+            background: #fbf7ef;
+            border-right: 1px solid #cfc6b8;
+            border-bottom: 1px solid #cfc6b8;
+        }
+        .resumo-tabela td {
+            text-align: center;
+            padding: .62rem 1rem;
+            vertical-align: middle;
+            border-right: 1px solid #cfc6b8;
+            border-bottom: 1px solid #cfc6b8;
+        }
+        .resumo-tabela th:last-child,
+        .resumo-tabela td:last-child {
+            border-right: 0;
+        }
+        .resumo-tabela tbody tr:last-child td {
+            border-bottom: 0;
+        }
+        table.tabela-ordenavel thead th.ordem-col,
+        table.tabela-ordenavel tr.cabeca-gerador th.ordem-col {
+            cursor: pointer;
+            user-select: none;
+        }
+        table.tabela-ordenavel thead th.ordem-col:hover,
+        table.tabela-ordenavel tr.cabeca-gerador th.ordem-col:hover { filter: brightness(.92); }
+        table.tabela-ordenavel .ordem-ind {
+            font-size: .65rem;
+            margin-left: .2rem;
+            opacity: .7;
+            font-weight: 700;
+        }
+        table.tabela-ordenavel thead th.ordem-asc .ordem-ind,
+        table.tabela-ordenavel thead th.ordem-desc .ordem-ind { opacity: 1; }
+        table td.num-dir-cel,
+        table th.num-dir-cel { text-align: center !important; }
+        table td.num-dir-cel > .num-dir,
+        table th.num-dir-cel > .num-dir,
+        table .num-dir {
+            display: inline-block;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .resumo-tabela .resumo-nome {
+            font-weight: 800;
+            font-size: .95rem;
+        }
+        .resumo-tabela .resumo-faixa {
+            font-weight: 800;
+            font-size: .95rem;
+            color: #3d3832;
+        }
+        .resumo-tabela .resumo-faixa.is-max {
+            color: var(--cor);
+            background: color-mix(in srgb, var(--cor) 14%, #fff);
+            border-radius: .35rem;
+            padding: .12rem .45rem;
+            box-shadow: inset 3px 0 0 var(--cor);
+        }
+        .resumo-tabela .resumo-faixa .vezes {
+            font-weight: 650;
+            font-size: .82rem;
+        }
+        .resumo-tabela .resumo-padrao {
+            font-weight: 800;
+            font-size: .92rem;
+            letter-spacing: .02em;
+        }
+        .resumo-tabela .resumo-padrao .num-dir {
+            white-space: normal;
+            max-width: 18rem;
+            line-height: 1.35;
+        }
+        .resumo-tabela .resumo-vezes {
+            font-weight: 800;
+            font-size: .95rem;
+        }
+        .resumo-tabela .resumo-vazio {
+            color: #d0c9be;
+            font-weight: 700;
+        }
+        #rank-acertos {
+            border-left-color: #1f6b3a;
+            margin-top: 1.25rem;
+        }
+        #rank-acertos .comparativo-header-box {
+            background: #1f6b3a;
+            border-bottom: 0;
+        }
+        #rank-acertos .comparativo-header-box h3 {
+            color: #fff;
+            margin-bottom: 0;
+        }
+        #rank-acertos .resumo-lead {
+            margin: .2rem 0 0;
+            color: rgba(255, 255, 255, .78);
+            font-size: .78rem;
+            font-weight: 500;
+        }
+        #rank-acertos .rank-rotulo {
+            margin: 1rem 1rem .15rem;
+            font-size: .72rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: #6d675e;
+        }
+        #rank-acertos tr.lider > td {
+            background: #e7f6ea;
+        }
+        #rank-acertos .resumo-tabela {
+            width: calc(100% - 2rem);
+            table-layout: fixed;
+        }
+        #rank-acertos .resumo-tabela col.rank-nome { width: 50%; }
+        #rank-acertos .resumo-tabela col.rank-meio { width: 25%; }
+        #rank-acertos .resumo-tabela col.rank-fim { width: 25%; }
+
         .table-responsive {
             margin: 0;
         }
@@ -1707,7 +1880,6 @@
             el.style.setProperty('--mod-ink-dark', tintaDaCor(t.dark));
         }
 
-        const MEDALHAS = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣'];
 
         const CORES_M = {
             1: '#0a5c1a', 2: '#7a4500', 3: '#004a7a',
@@ -1734,6 +1906,30 @@
 
         let comparativosPedidos = false;
 
+        function tdAlin(miolo, ordem, estilo) {
+            const attr = (ordem === undefined || ordem === null || ordem === '')
+                ? ''
+                : ' data-ordem="' + String(ordem).replace(/"/g, '') + '"';
+            const st = estilo ? ' style="' + estilo + '"' : '';
+            return '<td class="num-dir-cel"' + attr + '><span class="num-dir"' + st + '>' + miolo + '</span></td>';
+        }
+        function alinharDireita(table) {
+            if (!table || !table.tHead || !table.tHead.rows[0]) return;
+            const n = table.tHead.rows[0].cells.length;
+            for (let i = 0; i < n; i++) {
+                const els = [...table.querySelectorAll('tbody tr')].map(tr => {
+                    const cel = tr.cells[i];
+                    return cel ? cel.querySelector(':scope > .num-dir') : null;
+                }).filter(Boolean);
+                if (!els.length) continue;
+                els.forEach(el => { el.style.minWidth = '0px'; });
+                let largura = 0;
+                els.forEach(el => { largura = Math.max(largura, Math.ceil(el.scrollWidth)); });
+                if (!largura) continue;
+                els.forEach(el => { el.style.minWidth = largura + 'px'; });
+            }
+        }
+
         async function carregarComparativos() {
             if (comparativosPedidos) return;
             comparativosPedidos = true;
@@ -1744,6 +1940,29 @@
             }
             const container = document.getElementById('all-comparatives');
             const globalStats = [];
+            const resumoFaixas = [];
+            const rankGeradores = {};
+            const rankModelos = {};
+            function somarFaixaMax(mapa, nome, valor, modalidade) {
+                const v = Number(valor) || 0;
+                if (v <= 0 || !nome) return;
+                const slot = mapa[nome] || (mapa[nome] = { nome: nome, mods: 0, acertos: 0, onde: [] });
+                slot.mods += 1;
+                slot.acertos += v;
+                slot.onde.push(modalidade);
+            }
+            async function padraoTopo(id) {
+                try {
+                    const resposta = await fetch('/m/' + id + '/analise/api/inteligentes/catalogo-padroes');
+                    const dados = await resposta.json();
+                    const lista = (((dados || {}).cruzamento_diagonais || {}).mais_saem) || [];
+                    const topo = lista[0];
+                    if (!topo || !topo.padrao) return null;
+                    return { padrao: String(topo.padrao), frequencia: Number(topo.frequencia) || 0 };
+                } catch (e) {
+                    return null;
+                }
+            }
 
             for (const mod_id of modalities) {
                 const div = document.createElement('div');
@@ -1774,7 +1993,6 @@
                                 mod_cor: ACCENTS[mod_id],
                                 modelo_id: m.modelo_id,
                                 modelo_nome: m.modelo_nome,
-                                emj: m.modelo_emoji,
                                 score: m.score || 0,
                                 premios: m.total_premios || 0,
                                 total_sorteios: data.total_sorteios || 0,
@@ -1802,25 +2020,81 @@
 
                         let htmlRows = rank.map((m, idx) => {
                             const corM = CORES_M[m.modelo_id] || '#333';
+                            const premioMaximo = hitKeys.length && Number(m[hitKeys[0]] || 0) > 0;
                             const tdHits = hitKeys.map((k, i) => {
-                                let colStyle = (i === 0 && m[k] > 0) ? 'font-weight:700; color:#198754;' : (m[k] === 0 ? 'color:#adb5bd;' : 'font-weight:600;');
-                                return `<td style="${colStyle}">${m[k]}</td>`;
+                                const v = Number(m[k]) || 0;
+                                const cor = (i === 0 && v > 0) ? 'font-weight:700;color:#198754;' : (v === 0 ? 'color:#adb5bd;' : 'font-weight:600;');
+                                return tdAlin('<span style="' + cor + '">' + v + '</span>', v);
                             }).join('');
-
+                            const pos = idx + 1;
                             return `
-                                <tr>
-                                    <td class="fw-bold align-middle">${MEDALHAS[idx] || (idx + 1)}</td>
-                                    <td class="align-middle text-start">
-                                        <span class="badge badge-modelo" style="background:${corM};">${m.modelo_emoji} M${m.modelo_id}</span> 
-                                        ${m.modelo_nome}
-                                    </td>
-                                    <td class="align-middle text-start"><code style="color:#d63384;background:transparent;">${m.estrutura}</code></td>
+                                <tr${premioMaximo ? ' class="premio-maximo"' : ''}>
+                                    ${tdAlin(pos, pos)}
+                                    ${tdAlin(m.modelo_nome, m.modelo_nome)}
+                                    ${tdAlin('<code style="color:#d63384;background:transparent;">' + m.estrutura + '</code>', m.estrutura)}
                                     ${tdHits}
-                                    <td class="fw-bold align-middle">${m.total_premios}</td>
-                                    <td class="fw-bold align-middle" style="color:${corM};">${(m.score || 0).toLocaleString()}</td>
+                                    ${tdAlin(m.total_premios, m.total_premios)}
+                                    ${tdAlin('<span style="color:' + corM + ';">' + (m.score || 0).toLocaleString('pt-BR') + '</span>', m.score || 0)}
                                 </tr>
                             `;
                         }).join('');
+
+                        let geradores = [];
+                        try {
+                            const rg = await fetch('/api/geradores-backtest/' + mod_id);
+                            const gj = await rg.json();
+                            if (gj && gj.sucesso && Array.isArray(gj.linhas)) geradores = gj.linhas;
+                        } catch (e) { geradores = []; }
+                        const nomeMod = data.modalidade_nome || mod_id;
+                        rank.forEach(m => somarFaixaMax(rankModelos, m.modelo_nome, m.score, nomeMod));
+                        geradores.forEach(g => somarFaixaMax(rankGeradores, g.titulo, g.score, nomeMod));
+                        const htmlGer = geradores.map((g) => {
+                            const tdHits = hitKeys.map((k, i) => {
+                                const n = parseInt(String(k).split('_')[1], 10);
+                                const v = g.hits ? Number(g.hits[String(n)] || 0) : 0;
+                                const cor = (i === 0 && v > 0) ? 'font-weight:700;color:#198754;' : (v === 0 ? 'color:#adb5bd;' : 'font-weight:600;');
+                                return tdAlin('<span style="' + cor + '">' + v + '</span>', v);
+                            }).join('');
+                            const nTopo = hitKeys.length ? parseInt(String(hitKeys[0]).split('_')[1], 10) : 0;
+                            const premioMaximo = nTopo > 0 && Number(g.hits && g.hits[String(nTopo)] || 0) > 0;
+                            const nome = g.href
+                                ? '<a class="gerador-link" href="' + modalityPublicUrl(mod_id, g.href) + '" target="_blank" rel="noopener noreferrer">' + g.titulo + '</a>'
+                                : g.titulo;
+                            return `
+                                <tr class="linha-gerador${premioMaximo ? ' premio-maximo' : ''}">
+                                    ${tdAlin(g.pos, g.pos)}
+                                    ${tdAlin(nome, g.titulo)}
+                                    ${tdAlin('<code style="color:#d63384;background:transparent;">' + (g.estrutura || '') + '</code>', g.estrutura || '')}
+                                    ${tdHits}
+                                    ${tdAlin(g.total || 0, g.total || 0)}
+                                    ${tdAlin((g.score || 0).toLocaleString('pt-BR'), g.score || 0)}
+                                </tr>
+                            `;
+                        }).join('');
+
+                        const top2 = hitKeys.slice(0, 2);
+                        const faixasResumo = top2.map((k, i) => {
+                            const parts = String(k).split('_');
+                            const rotulo = parts.length > 2 ? (parts[1] + '+' + parts[2]) : parts[1];
+                            const modelos = rank.reduce((s, m) => s + (Number(m[k]) || 0), 0);
+                            let gerN = 0;
+                            if (parts.length === 2) {
+                                gerN = geradores.reduce((s, g) => s + Number((g.hits && g.hits[parts[1]]) || 0), 0);
+                            }
+                            return { rotulo, total: modelos + gerN, maximo: i === 0 };
+                        });
+                        if (faixasResumo.some(f => f.total > 0)) {
+                            const tema = TEMAS_NATIVOS[mod_id] || {};
+                            let padrao = null;
+                            try { padrao = await padraoTopo(mod_id); } catch (e) { padrao = null; }
+                            resumoFaixas.push({
+                                mod_id,
+                                nome: data.modalidade_nome || mod_id,
+                                cor: tema.primary || ACCENTS[mod_id] || '#5c5346',
+                                faixas: faixasResumo,
+                                padrao: padrao
+                            });
+                        }
 
                         div.id = 'comparativo-' + mod_id;
                         div.innerHTML = `
@@ -1833,24 +2107,37 @@
                                 </div>
                             </div>
                             <div class="table-responsive">
-                                <table class="table table-hover mb-0 text-center align-middle bg-white">
+                                <table class="table table-hover mb-0 text-center align-middle bg-white tabela-ordenavel">
                                     <thead class="comparativo-nativo">
-                                        <tr>
-                                            <th class="text-center">Pos</th>
-                                            <th class="text-start">Modelo</th>
-                                            <th class="text-start">Estrutura</th>
+                                        <tr data-alvo="modelos">
+                                            <th>Pos</th>
+                                            <th>Modelo</th>
+                                            <th>Estrutura</th>
                                             ${thHits}
                                             <th>Total</th>
                                             <th>Score</th>
                                         </tr>
                                     </thead>
+                                    <tbody data-corpo="modelos">${htmlRows}</tbody>
+                                    ${geradores.length ? `
                                     <tbody>
-                                        ${htmlRows}
+                                        <tr class="cabeca-gerador" data-alvo="geradores">
+                                            <th>Pos</th>
+                                            <th>Geradores</th>
+                                            <th>Estrutura</th>
+                                            ${thHits}
+                                            <th>Total</th>
+                                            <th>Score</th>
+                                        </tr>
                                     </tbody>
+                                    <tbody data-corpo="geradores">${htmlGer}</tbody>` : ''}
                                 </table>
                             </div>
                             <p class="oraculo-nota px-3 py-2 mb-0">Score retrospectivo: as apostas atuais de cada modelo contra os ${(data.total_sorteios || 0).toLocaleString()} sorteios. Não é previsão do próximo concurso.</p>
                         `;
+                        const tabelas = div.querySelectorAll('table.tabela-ordenavel');
+                        tabelas.forEach(alinharDireita);
+                        requestAnimationFrame(() => tabelas.forEach(alinharDireita));
                     } else {
                         div.innerHTML = `
                             <div class="comparativo-header-box nativo">
@@ -1869,6 +2156,172 @@
                     `;
                     anexarCruzamento(div, mod_id);
                 }
+            }
+
+            if (resumoFaixas.length) {
+                const resumoDiv = document.createElement('div');
+                resumoDiv.className = 'comparativo-box';
+                resumoDiv.id = 'resumo-comparativo';
+                function celulaResumo(f, coluna) {
+                    if (!f || !f.total) {
+                        const texto = f && f.maximo ? 'nunca premiou' : '—';
+                        return `<span class="num-dir resumo-vazio" data-col="${coluna}">${texto}</span>`;
+                    }
+                    const cls = f.maximo ? 'resumo-faixa is-max' : 'resumo-faixa';
+                    return `<span class="${cls}"><span class="num-dir" data-col="${coluna}">${f.rotulo}<span class="vezes"> × ${f.total.toLocaleString('pt-BR')}</span></span></span>`;
+                }
+                function celulaPadrao(item) {
+                    const p = item.padrao;
+                    if (!p || !p.padrao) {
+                        return '<span class="num-dir resumo-vazio" data-col="p">—</span>';
+                    }
+                    return '<span class="resumo-padrao" style="color:' + item.cor + '"><span class="num-dir" data-col="p">'
+                        + escHtml(p.padrao) + '</span></span>';
+                }
+                function celulaVezes(item) {
+                    const p = item.padrao;
+                    if (!p || !p.frequencia) {
+                        return '<span class="num-dir resumo-vazio" data-col="v">—</span>';
+                    }
+                    return '<span class="resumo-vezes" style="color:' + item.cor + '"><span class="num-dir" data-col="v">'
+                        + p.frequencia.toLocaleString('pt-BR') + '</span></span>';
+                }
+                function attrOrdem(v) {
+                    if (v === undefined || v === null || v === '') return '';
+                    return ' data-ordem="' + String(v).replace(/"/g, '') + '"';
+                }
+                const linhas = resumoFaixas.map(item => {
+                    const ordemA = item.faixas[0] && item.faixas[0].total ? item.faixas[0].total : '';
+                    const ordemB = item.faixas[1] && item.faixas[1].total ? item.faixas[1].total : '';
+                    const ordemP = item.padrao && item.padrao.padrao ? item.padrao.padrao : '';
+                    const ordemV = item.padrao && item.padrao.frequencia ? item.padrao.frequencia : '';
+                    return `
+                    <tr style="--cor:${item.cor}">
+                        <td class="num-dir-cel"${attrOrdem(item.nome)}><span class="num-dir resumo-nome" data-col="nome" style="color:${item.cor}">${item.nome}</span></td>
+                        <td class="num-dir-cel"${attrOrdem(ordemA)}>${celulaResumo(item.faixas[0], 'a')}</td>
+                        <td class="num-dir-cel"${attrOrdem(ordemB)}>${celulaResumo(item.faixas[1], 'b')}</td>
+                        <td class="num-dir-cel"${attrOrdem(ordemP)}>${celulaPadrao(item)}</td>
+                        <td class="num-dir-cel"${attrOrdem(ordemV)}>${celulaVezes(item)}</td>
+                    </tr>
+                `;
+                }).join('');
+                resumoDiv.innerHTML = `
+                    <div class="comparativo-header-box">
+                        <div>
+                            <h3>Resumo</h3>
+                            <p class="resumo-lead">Os dois maiores prêmios e o padrão inicial que mais saiu.</p>
+                        </div>
+                    </div>
+                    <table class="resumo-tabela tabela-ordenavel">
+                        <thead>
+                            <tr>
+                                <th>Modalidade</th>
+                                <th>Maior</th>
+                                <th>Seguinte</th>
+                                <th>1º padrão</th>
+                                <th>Vezes</th>
+                            </tr>
+                        </thead>
+                        <tbody>${linhas}</tbody>
+                    </table>
+                `;
+                container.appendChild(resumoDiv);
+                const probe = document.createElement('span');
+                probe.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:nowrap;visibility:hidden';
+                document.body.appendChild(probe);
+                ['nome', 'a', 'b', 'p', 'v'].forEach(col => {
+                    const els = [...resumoDiv.querySelectorAll('[data-col="' + col + '"]')];
+                    let largura = 0;
+                    els.forEach(el => {
+                        const cs = getComputedStyle(el);
+                        probe.style.font = cs.font;
+                        probe.style.fontWeight = cs.fontWeight;
+                        probe.style.letterSpacing = cs.letterSpacing;
+                        probe.textContent = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                        largura = Math.max(largura, probe.scrollWidth);
+                    });
+                    els.forEach(el => { el.style.minWidth = largura + 'px'; });
+                });
+                probe.remove();
+                alinharDireita(resumoDiv.querySelector('table'));
+            }
+
+            function htmlRank(mapa, coluna) {
+                const lista = Object.values(mapa).sort((a, b) =>
+                    b.acertos - a.acertos || b.mods - a.mods || a.nome.localeCompare(b.nome, 'pt-BR')
+                );
+                if (!lista.length) return '';
+                const topo = lista[0];
+                const linhas = lista.map(item => {
+                    const lider = item.mods === topo.mods && item.acertos === topo.acertos;
+                    const onde = item.onde.join(', ');
+                    return `
+                        <tr class="${lider ? 'lider' : ''}" title="${escHtml(onde)}">
+                            ${tdAlin(escHtml(item.nome), item.nome)}
+                            ${tdAlin(item.mods.toLocaleString('pt-BR'), item.mods)}
+                            ${tdAlin(item.acertos.toLocaleString('pt-BR'), item.acertos)}
+                        </tr>
+                    `;
+                }).join('');
+                return `
+                    <p class="rank-rotulo">${coluna}</p>
+                    <table class="resumo-tabela tabela-ordenavel">
+                        <colgroup>
+                            <col class="rank-nome">
+                            <col class="rank-meio">
+                            <col class="rank-fim">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>${coluna === 'Geradores' ? 'Gerador' : 'Modelo'}</th>
+                                <th>Modalidades</th>
+                                <th>Pontos</th>
+                            </tr>
+                        </thead>
+                        <tbody>${linhas}</tbody>
+                    </table>
+                `;
+            }
+            function alinharRankJunto(rankDiv) {
+                const tables = [...rankDiv.querySelectorAll('table')];
+                if (!tables.length || !tables[0].tHead) return;
+                const n = tables[0].tHead.rows[0].cells.length;
+                for (let i = 0; i < n; i++) {
+                    const els = [];
+                    tables.forEach(table => {
+                        [...table.querySelectorAll('tbody tr')].forEach(tr => {
+                            const cel = tr.cells[i];
+                            const span = cel && cel.querySelector(':scope > .num-dir');
+                            if (span) els.push(span);
+                        });
+                    });
+                    els.forEach(el => el.style.setProperty('min-width', '0px', 'important'));
+                    let largura = 0;
+                    els.forEach(el => { largura = Math.max(largura, Math.ceil(el.scrollWidth)); });
+                    if (!largura) continue;
+                    els.forEach(el => el.style.setProperty('min-width', largura + 'px', 'important'));
+                }
+            }
+            const htmlGerRank = htmlRank(rankGeradores, 'Geradores');
+            const htmlModRank = htmlRank(rankModelos, 'Modelos');
+            if (htmlGerRank || htmlModRank) {
+                const rankDiv = document.createElement('div');
+                rankDiv.className = 'comparativo-box';
+                rankDiv.id = 'rank-acertos';
+                rankDiv.innerHTML = `
+                    <div class="comparativo-header-box">
+                        <div>
+                            <h3>Quem mais acertou</h3>
+                            <p class="resumo-lead">Soma do score de todas as modalidades. Quem ficou em zero fica de fora.</p>
+                        </div>
+                    </div>
+                    ${htmlGerRank}
+                    ${htmlModRank}
+                `;
+                container.appendChild(rankDiv);
+                alinharRankJunto(rankDiv);
+                requestAnimationFrame(() => alinharRankJunto(rankDiv));
+                setTimeout(() => alinharRankJunto(rankDiv), 120);
             }
 
             // Se o motor rodou legal (temos dados no Array Global): Processar o Insight Final Pódio Top 3
@@ -1914,7 +2367,7 @@
                                         <div style="font-size:2.5rem;margin-top:-30px;">🥇</div>
                                         <h4 class="mt-2 text-dark" style="font-weight:800;">${obj1.mod_emoji} ${obj1.mod_nome}</h4>
                                         <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
-                                            <div class="badge mb-0 px-3 py-2" style="background:${obj1.corM};font-size:0.85rem;">${obj1.emj} M${obj1.modelo_id} - ${obj1.modelo_nome}</div>
+                                            <div class="badge mb-0 px-3 py-2" style="background:${obj1.corM};font-size:0.85rem;">${obj1.modelo_nome}</div>
                                             <button type="button" class="btn-baixar-oraculo btn btn-sm btn-dark" data-mod="${obj1.mod_id}" data-mid="${obj1.modelo_id}" data-nome=${JSON.stringify(String(obj1.modelo_nome || ''))} title="Baixar Apostas Modelo" style="border-radius: 50%; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                                                 <i class="fas fa-download"></i>
                                             </button>
@@ -1937,7 +2390,7 @@
                                         <div style="font-size:2.5rem;margin-top:-30px;">🥈</div>
                                         <h4 class="mt-2 text-dark" style="font-weight:800;">${obj2.mod_emoji} ${obj2.mod_nome}</h4>
                                         <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
-                                            <div class="badge mb-0 px-3 py-2" style="background:${obj2.corM};font-size:0.85rem;">${obj2.emj} M${obj2.modelo_id} - ${obj2.modelo_nome}</div>
+                                            <div class="badge mb-0 px-3 py-2" style="background:${obj2.corM};font-size:0.85rem;">${obj2.modelo_nome}</div>
                                             <button type="button" class="btn-baixar-oraculo btn btn-sm btn-dark" data-mod="${obj2.mod_id}" data-mid="${obj2.modelo_id}" data-nome=${JSON.stringify(String(obj2.modelo_nome || ''))} title="Baixar Apostas Modelo" style="border-radius: 50%; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                                                 <i class="fas fa-download"></i>
                                             </button>
@@ -1959,7 +2412,7 @@
                                         <div style="font-size:2.5rem;margin-top:-30px;">🥉</div>
                                         <h4 class="mt-2 text-dark" style="font-weight:800;">${obj3.mod_emoji} ${obj3.mod_nome}</h4>
                                         <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
-                                            <div class="badge mb-0 px-3 py-2" style="background:${obj3.corM};font-size:0.85rem;">${obj3.emj} M${obj3.modelo_id} - ${obj3.modelo_nome}</div>
+                                            <div class="badge mb-0 px-3 py-2" style="background:${obj3.corM};font-size:0.85rem;">${obj3.modelo_nome}</div>
                                             <button type="button" class="btn-baixar-oraculo btn btn-sm btn-dark" data-mod="${obj3.mod_id}" data-mid="${obj3.modelo_id}" data-nome=${JSON.stringify(String(obj3.modelo_nome || ''))} title="Baixar Apostas Modelo" style="border-radius: 50%; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                                                 <i class="fas fa-download"></i>
                                             </button>
@@ -1990,6 +2443,106 @@
             const btn = document.getElementById('btn-carregar-comparativos');
             if (btn) btn.addEventListener('click', carregarComparativos);
         });
+    </script>
+    <script>
+    /* Título clicável. Número começa pelo maior. Texto, de A a Z. Vazio por último. */
+    (function () {
+        function texto(td) {
+            return (td && td.textContent ? td.textContent : '').replace(/\s+/g, ' ').trim();
+        }
+        function valor(td) {
+            if (td && td.hasAttribute('data-ordem')) {
+                var raw = td.getAttribute('data-ordem');
+                if (raw === '') return { t: 'vazio', v: '' };
+                if (/^-?\d+([.,]\d+)?$/.test(raw)) return { t: 'num', v: Number(raw.replace(',', '.')) };
+                return { t: 'txt', v: raw.toLowerCase() };
+            }
+            var s = texto(td);
+            if (!s || s === '—' || s === '-' || s === '–' || s === 'nunca premiou') return { t: 'vazio', v: '' };
+            var vezes = s.match(/×\s*([\d.]+)\s*$/);
+            if (vezes) return { t: 'num', v: Number(vezes[1].replace(/\./g, '')) };
+            var limpo = s.replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
+            if (/^-?\d+(\.\d+)?$/.test(limpo)) return { t: 'num', v: Number(limpo) };
+            return { t: 'txt', v: s.toLowerCase() };
+        }
+        function tipoColuna(rows, idx) {
+            var num = 0, txt = 0, i;
+            for (i = 0; i < rows.length && i < 12; i++) {
+                var v = valor(rows[i].children[idx]);
+                if (v.t === 'vazio') continue;
+                if (v.t === 'num') num++; else txt++;
+            }
+            return num >= txt ? 'num' : 'txt';
+        }
+        function marcar(cells) {
+            Array.prototype.forEach.call(cells, function (th) {
+                th.classList.add('ordem-col');
+                if (!th.querySelector('.ordem-ind')) {
+                    var ind = document.createElement('span');
+                    ind.className = 'ordem-ind';
+                    ind.textContent = ' ⇅';
+                    th.appendChild(ind);
+                }
+            });
+        }
+        function preparar(table) {
+            if (!table) return;
+            if (table.tHead && table.tHead.rows[0]) marcar(table.tHead.rows[0].cells);
+            table.querySelectorAll('tr.cabeca-gerador').forEach(function (tr) { marcar(tr.cells); });
+        }
+        document.addEventListener('click', function (ev) {
+            if (ev.target.closest('button, a, input, select, label')) return;
+            var th = ev.target.closest('table.tabela-ordenavel th');
+            if (!th || !th.classList.contains('ordem-col')) return;
+            var table = th.closest('table');
+            var linha = th.parentElement;
+            var idx = Array.prototype.indexOf.call(linha.children, th);
+            var alvo = linha.dataset.alvo;
+            var tbody = alvo
+                ? table.querySelector('tbody[data-corpo="' + alvo + '"]')
+                : table.tBodies[0];
+            if (!tbody || tbody.rows.length < 2) return;
+            var rows = Array.prototype.slice.call(tbody.rows);
+            var tipo = tipoColuna(rows, idx);
+            var dir = linha.dataset.ordemCol === String(idx)
+                ? (linha.dataset.ordemDir === 'asc' ? 'desc' : 'asc')
+                : (tipo === 'num' ? 'desc' : 'asc');
+            var mult = dir === 'asc' ? 1 : -1;
+            rows.sort(function (a, b) {
+                var va = valor(a.children[idx]);
+                var vb = valor(b.children[idx]);
+                if (va.t === 'vazio' && vb.t !== 'vazio') return 1;
+                if (vb.t === 'vazio' && va.t !== 'vazio') return -1;
+                if (va.t === 'num' && vb.t === 'num') return (va.v - vb.v) * mult;
+                return String(va.v).localeCompare(String(vb.v), 'pt-BR', { numeric: true }) * mult;
+            });
+            rows.forEach(function (tr) { tbody.appendChild(tr); });
+            linha.dataset.ordemCol = String(idx);
+            linha.dataset.ordemDir = dir;
+            Array.prototype.forEach.call(linha.children, function (h, i) {
+                h.classList.toggle('ordem-asc', i === idx && dir === 'asc');
+                h.classList.toggle('ordem-desc', i === idx && dir === 'desc');
+                var ind = h.querySelector('.ordem-ind');
+                if (ind) ind.textContent = i === idx ? (dir === 'asc' ? ' ▲' : ' ▼') : ' ⇅';
+            });
+        });
+        function achar(node) {
+            if (!node || node.nodeType !== 1) return;
+            if (node.matches && node.matches('table.tabela-ordenavel')) preparar(node);
+            if (node.querySelectorAll) node.querySelectorAll('table.tabela-ordenavel').forEach(preparar);
+        }
+        function iniciar() {
+            document.querySelectorAll('table.tabela-ordenavel').forEach(preparar);
+            new MutationObserver(function (muts) {
+                muts.forEach(function (m) {
+                    achar(m.target);
+                    m.addedNodes.forEach(achar);
+                });
+            }).observe(document.body, { childList: true, subtree: true });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+        else iniciar();
+    })();
     </script>
 </body>
 

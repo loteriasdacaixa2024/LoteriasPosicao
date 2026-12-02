@@ -356,7 +356,7 @@
     <li class="nav-item" role="presentation">
         <button class="nav-link {% if loop.first %}active{% endif %}" id="tab-m{{ m.id }}" data-bs-toggle="tab"
             data-bs-target="#pane-m{{ m.id }}" type="button" role="tab">
-            {{ m.emoji }} M{{ m.id }} — {{ m.nome }}
+            M{{ m.id }} — {{ m.nome }}
         </button>
     </li>
     {% endfor %}
@@ -379,7 +379,7 @@
             <!-- Cabeçalho colorido -->
             <div class="card-header" style="background: linear-gradient(120deg, {{ m.cor }}, {{ m.cor }}cc);">
                 <div>
-                    <h5>{{ m.emoji }} Modelo {{ m.id }} — {{ m.nome }}</h5>
+                    <h5>Modelo {{ m.id }} — {{ m.nome }}</h5>
                     <p>{{ m.subtitulo }}</p>
                 </div>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -665,7 +665,7 @@
           <div class="bt-modelo-card" style="border-color:${cor.bg}">
             <div class="header" style="background:${cor.bg}">
               <span class="rank-badge ${rankClass}">${m.posicao}</span>
-              <span>${m.modelo_emoji} Modelo ${m.modelo_id} — ${m.modelo_nome}</span>
+              <span>Modelo ${m.modelo_id} — ${m.modelo_nome}</span>
             </div>
             <div class="body">
               <div class="d-flex align-items-center gap-2 mb-2">
@@ -699,6 +699,7 @@
         </div>
         <div class="card-body p-0">
         <div class="table-responsive">
+        <style>.table tbody tr.premio-maximo > td{background:#d8f6df !important}</style>
         <table class="table table-hover mb-0" style="font-size:.83rem;">
           <thead class="table-dark">
             <tr>
@@ -712,10 +713,10 @@
             ranking.forEach(m => {
                 const cor = CORES_MODELO[m.modelo_id];
                 html += `
-            <tr>
+            <tr class="${Number(m.hits_15) > 0 ? 'premio-maximo' : ''}">
               <td class="fw-bold">${['🥇', '🥈', '🥉', '4º', '5º', '6º'][m.posicao - 1] || (m.posicao + 'º')}</td>
               <td>
-                <span class="badge" style="background:${cor.bg}">${m.modelo_emoji} M${m.modelo_id}</span>
+                <span class="badge" style="background:${cor.bg}">M${m.modelo_id}</span>
                 ${m.modelo_nome}
               </td>
               <td><code>${m.estrutura}</code></td>
@@ -736,7 +737,7 @@
             html += `
       <div class="alert mt-3" style="background:${CORES_MODELO[vencedor.modelo_id].light};
            border-left:4px solid ${CORES_MODELO[vencedor.modelo_id].bg};border-radius:10px;">
-        <strong>${vencedor.modelo_emoji} Recomendação:</strong>
+        <strong>Recomendação:</strong>
         O <strong>Modelo ${vencedor.modelo_id} — ${vencedor.modelo_nome}</strong> teve o melhor desempenho histórico
         com <strong>${vencedor.total_premios} prêmios</strong> e score de <strong>${vencedor.score.toLocaleString()} pts</strong>.
         Use-o com mais peso em sua estratégia de apostas.

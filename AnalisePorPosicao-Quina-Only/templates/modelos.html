@@ -254,7 +254,7 @@
         {% for m in modelos %}
         <button class="tab-btn {% if loop.first %}active{% endif %}" id="tab-btn-{{ m.id }}"
             style="{% if loop.first %}background:{{ m.cor }};{% endif %}" onclick="showModelo({{ m.id }})">
-            {{ m.emoji }} M{{ m.id }} — {{ m.nome }}
+            M{{ m.id }} — {{ m.nome }}
         </button>
         {% endfor %}
         <button class="tab-btn" id="tab-btn-bt" onclick="showModelo('bt')" style="background:#1a0a35;color:#fff;">
@@ -265,7 +265,7 @@
     {% for m in modelos %}
     <div class="modelo-panel {% if loop.first %}active{% endif %}" id="pane-{{ m.id }}">
         <div class="modelo-header" style="background:{{ m.cor }};">
-            <div style="font-size:1.8rem;">{{ m.emoji }}</div>
+            
             <div>
                 <strong style="font-size:1.05rem;">Modelo {{ m.id }} — {{ m.nome }}</strong><br>
                 <small style="opacity:.85;">{{ m.subtitulo }}</small>
@@ -400,7 +400,7 @@
                 html += `<div class="col-md-6 col-lg-4"><div class="bt-card">
                 <div class="bt-header" style="background:${cor.bg};">
                     <span class="me-2" style="background:rgba(255,255,255,.25);padding:2px 8px;border-radius:12px;">${m.posicao}</span>
-                    ${m.modelo_emoji} Modelo ${m.modelo_id} — ${m.modelo_nome}
+                    Modelo ${m.modelo_id} — ${m.modelo_nome}
                 </div>
                 <div class="bt-body">
                     <div class="fw-bold mb-1" style="color:${cor.bg};font-size:1rem;">${m.total_premios} prêmios (2+ acertos) ${medalha}</div>
@@ -416,14 +416,14 @@
             </div></div>`;
             });
             html += `</div>`;
-            html += `<div class="card border-0 shadow-sm mt-2">
+            html += `<style>.table tbody tr.premio-maximo > td{background:#d8f6df !important}</style><div class="card border-0 shadow-sm mt-2">
           <div class="card-header fw-bold" style="color:var(--primary);"><i class="fas fa-table me-2"></i>Comparativo Detalhado</div>
           <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0" style="font-size:.78rem;">
             <thead class="table-dark"><tr><th>Pos</th><th>Modelo</th><th>Estrutura</th><th>Quina</th><th>Quadra</th><th>Terno</th><th>Duque</th><th>Total</th><th>Score</th></tr></thead>
             <tbody>`;
             ranking.forEach(m => {
                 const cor = CORES[m.modelo_id], medalha = medalhas[m.posicao - 1] || m.posicao + 'º';
-                html += `<tr><td class="fw-bold">${medalha}</td><td><span class="badge" style="background:${cor.bg};">${m.modelo_emoji} M${m.modelo_id}</span> ${m.modelo_nome}</td><td><code>${m.estrutura}</code></td>
+                html += `<tr class="${Number(m.hits_5) > 0 ? 'premio-maximo' : ''}"><td class="fw-bold">${medalha}</td><td><span class="badge" style="background:${cor.bg};">M${m.modelo_id}</span> ${m.modelo_nome}</td><td><code>${m.estrutura}</code></td>
                 <td class="fw-bold text-success">${m.hits_5}</td><td>${m.hits_4}</td><td>${m.hits_3}</td><td class="text-muted">${m.hits_2}</td>
                 <td class="fw-bold">${m.total_premios}</td><td class="fw-bold" style="color:${cor.bg};">${m.score.toLocaleString()}</td></tr>`;
             });

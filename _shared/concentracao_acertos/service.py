@@ -231,13 +231,21 @@ class ConcentracaoAcertosService:
             out["validacao_global"] = filtrado.get("stats")
             if out["quantidade"] == 0:
                 rej = (filtrado.get("stats") or {}).get("rejeitadas") or 0
+                detalhe = []
+                for recusa in filtrado.get("rejeitadas") or []:
+                    nums = recusa.get("chave")
+                    if nums:
+                        detalhe.append({"motivo": recusa.get("motivo"), "dezenas": list(nums)})
                 return {
                     "sucesso": False,
                     "erro": (
                         f"Nenhuma aposta válida após validação global "
                         f"({rej} rejeitada(s)). Aumente a quantidade ou ajuste o pool."
                     ),
-                    "validacao_global": filtrado.get("stats"),
+                    "validacao_global": {
+                        **(filtrado.get("stats") or {}),
+                        "rejeitadas_detalhe": detalhe,
+                    },
                     "pool": pool_ok,
                     "estrategia": estrategia_id,
                 }

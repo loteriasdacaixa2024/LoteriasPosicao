@@ -231,7 +231,76 @@ def api_urls_publicas():
     })
 
 
+_ESTRUTURA_GERADOR = {
+    "gaps": "ATR + RÉGUA",
+    "comportamento": "PA/PR/RT/MO/MS",
+    "construtor": "SOMA + PADRÃO",
+    "concentracao": "CONC",
+    "ciclo": "CICLO",
+    "resumo": "RESUMO",
+    "engine": "ENGINE",
+    "elite": "ELITE",
+    "estatisticas": "FREQ + CICLO",
+    "posicao": "POS",
+    "repeticao": "REP",
+    "digitos": "DÍG + SOMA",
+    "tubular": "ESCOLHA + TUBO",
+    "gc": "PADRÃO",
+    "sniper": "SNIPER",
+}
+
+
+def _analise_geradores(key: str):
+    """Último backtesting: nome da análise, receita e acertos por faixa.
+
+    A coluna 0 conta as vezes sem nenhum acerto. O total soma só as faixas
+    premiadas da modalidade, então no Dia de Sorte o 0 fica de fora.
+    """
+    try:
+        from resumos_modalidade.backtest_auto import _ler_execucao, _ordenar
+        from resumos_modalidade.service import _GERADORES
+        caminhos = {codigo: path for _titulo, path, codigo in _GERADORES}
+        execucao = _ler_execucao(key)
+    except Exception:
+        return []
+    if not execucao:
+        return []
+    linhas = _ordenar(list(execucao.get("linhas") or []), key)
+    saida = []
+    for indice, linha in enumerate(linhas, start=1):
+        hist = linha.get("hist") or {}
+        numeros = set()
+        for chave in hist:
+            try:
+                numeros.add(int(chave))
+            except (TypeError, ValueError):
+                continue
+        numeros.add(0)
+        hits = {}
+        for n in numeros:
+            hits[str(n)] = int(hist.get(n) or hist.get(str(n)) or 0)
+        saida.append({
+            "pos": linha.get("posicao") or indice,
+            "titulo": linha.get("titulo") or "",
+            "estrutura": _ESTRUTURA_GERADOR.get(linha.get("codigo") or "", ""),
+            "href": caminhos.get(linha.get("codigo") or "", ""),
+            "hits": hits,
+            "total": int(linha.get("total_faixas") or 0),
+            "score": int(linha.get("score") or 0),
+        })
+    return saida
+
+
+@app.route("/api/geradores-backtest/<mod_id>")
+def api_geradores_backtest(mod_id):
+    if mod_id not in MODALIDADES:
+        return jsonify({"sucesso": False, "erro": "Modalidade não encontrada"}), 404
+    return jsonify({"sucesso": True, "linhas": _analise_geradores(mod_id)})
+
+
 def _should_boot_modalities() -> bool:
+    if os.environ.get("CENTRAL_SEM_BOOT") == "1":
+        return False
     return os.environ.get("WERKZEUG_RUN_MAIN") != "true"
 
 

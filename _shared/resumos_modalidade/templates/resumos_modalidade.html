@@ -411,6 +411,167 @@
         .rsm-grid, .rsm-grid.topo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .rsm-val { font-size: 1.55rem; }
     }
+    .rsm-bt { --bt: #5c5346; --bt-tinta: #fff; }
+    .rsm-bt h2 { color: var(--bt); }
+    .rsm-bt-grade {
+        display: grid;
+        grid-template-columns: minmax(15rem, 18rem) repeat(4, minmax(6.2rem, 8rem));
+        gap: .85rem 1rem;
+        justify-content: center;
+        align-items: end;
+        margin: .85rem auto .2rem;
+    }
+    .rsm-bt-grade label, .rsm-bt-acoes, .rsm-bt-ultimo { font-size: .78rem; font-weight: 700; }
+    .rsm-bt-grade label, .rsm-bt-ultimo, .rsm-bt-checks label, .rsm-bt .rsm-rank-nota { color: var(--bt); }
+    .rsm-bt-grade label {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        margin: 0;
+        text-align: center;
+    }
+    .rsm-bt select,
+    .rsm-bt input[type="number"] {
+        color: var(--bt);
+        border-color: var(--bt);
+        caret-color: var(--bt);
+        font-weight: 700;
+    }
+    .rsm-bt select option { font-weight: 650; }
+    .rsm-bt-grade select, .rsm-bt-grade input[type="number"] {
+        display: block;
+        width: 100%;
+        height: 2.05rem;
+        margin-top: .3rem;
+        padding: 0 .45rem;
+        text-align: center;
+        background: #fff;
+        border: 1px solid var(--bt);
+        border-radius: .4rem;
+    }
+    .rsm-bt-grade select:focus, .rsm-bt-grade input[type="number"]:focus {
+        outline: 2px solid var(--bt);
+        outline-offset: 1px;
+    }
+    .rsm-bt-mod { position: relative; }
+    #bt-mod {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .rsm-bt-mod-btn:focus {
+        outline: 2px solid var(--bt);
+        outline-offset: 1px;
+    }
+    .rsm-bt-mod-btn,
+    .rsm-bt-mod-lista button {
+        display: grid;
+        grid-template-columns: 8.6rem 1rem 1.5rem auto;
+        column-gap: .35rem;
+        align-items: baseline;
+        width: 100%;
+        font-weight: 700;
+        text-align: left;
+    }
+    .rsm-bt-mod-btn {
+        height: 2.05rem;
+        margin-top: .3rem;
+        padding: 0 .55rem;
+        color: var(--bt);
+        background: #fff;
+        border: 1px solid var(--bt);
+        border-radius: .4rem;
+        align-items: center;
+    }
+    .rsm-bt-mod-btn span,
+    .rsm-bt-mod-lista button span { white-space: nowrap; }
+    .rsm-bt-mod-btn .rsm-bt-qtd,
+    .rsm-bt-mod-lista .rsm-bt-qtd { text-align: right; }
+    .rsm-bt-mod-lista {
+        position: absolute;
+        z-index: 40;
+        top: calc(100% - .15rem);
+        left: 0;
+        right: 0;
+        margin: 0;
+        padding: .15rem 0;
+        background: #fff;
+        border: 1px solid #cfc8bc;
+        border-radius: .35rem;
+        box-shadow: 0 .35rem .9rem rgba(40, 32, 20, .16);
+    }
+    .rsm-bt-mod-lista button {
+        border: 0;
+        background: #fff;
+        padding: .28rem .55rem;
+        cursor: pointer;
+    }
+    .rsm-bt-mod-lista button:hover,
+    .rsm-bt-mod-lista button[aria-selected="true"] { background: #eceae6; }
+    .rsm-bt input[type="checkbox"] { accent-color: var(--bt); }
+    table.rsm-tabela tr.rsm-bt-maximo td { background: #d8f6df !important; }
+    table.rsm-bt-hist { min-width: 78rem; font-size: .78rem; }
+    table.rsm-bt-hist th, table.rsm-bt-hist td { padding: .28rem .32rem; }
+    table.rsm-bt-hist th.rsm-bt-faixa,
+    table.rsm-bt-hist td.rsm-bt-faixa {
+        background: color-mix(in srgb, var(--bt) 14%, #fff);
+    }
+    table.rsm-bt-hist tr.rsm-bt-maximo td.rsm-bt-faixa { background: #d8f6df !important; }
+    .rsm-bt-acoes .btn {
+        color: var(--bt);
+        border-color: var(--bt);
+        background: #fff;
+    }
+    .rsm-bt-acoes #bt-rodar {
+        background: var(--bt);
+        border-color: var(--bt);
+        color: var(--bt-tinta);
+    }
+    .rsm-bt-ultimo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: .45rem;
+        margin: .35rem 0 .75rem;
+    }
+    .rsm-bt-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-bottom: .6rem; }
+    .rsm-bt-checks { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem .9rem; margin-bottom: .6rem; }
+    @media (max-width: 900px) {
+        .rsm-bt-grade { grid-template-columns: repeat(2, minmax(8rem, 1fr)); }
+    }
+    .rsm-bt-checks label { font-weight: 600; font-size: .84rem; }
+    .rsm-bt-nota {
+        margin: .15rem 0 .7rem;
+        max-width: 68rem;
+        font-size: .68rem;
+        line-height: 1.45;
+        font-weight: 500;
+        color: #a39c92;
+    }
+    #rsm-bt [data-tip] { cursor: help; }
+    #rsm-bt-tip {
+        position: fixed;
+        z-index: 80;
+        max-width: 18rem;
+        padding: .45rem .6rem;
+        background: #fff;
+        color: #3a342c;
+        border: 1px solid var(--bt, #c08b00);
+        border-radius: .4rem;
+        font-size: .74rem;
+        font-weight: 500;
+        line-height: 1.4;
+        text-align: left;
+        text-transform: none;
+        letter-spacing: 0;
+        box-shadow: 0 .35rem .9rem rgba(40, 32, 20, .16);
+        pointer-events: none;
+    }
+    #rsm-bt-tip[hidden] { display: none; }
 </style>
 
 <div class="container-fluid py-3" id="rsm-root">
@@ -425,7 +586,9 @@
         <span class="sep" aria-hidden="true">|</span>
         <a href="#rsm-gerais">Informações Gerais</a>
         <span class="sep" aria-hidden="true">|</span>
-        <a href="#rsm-geradores">Geradores</a>
+        <a href="#rsm-geradores">Geradores — Manuais</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="#rsm-geradores-auto">Automáticos</a>
     </nav>
 
     {% for bloco in blocos %}
@@ -640,7 +803,7 @@
 
     <section class="rsm-tabela-wrap" id="rsm-geradores">
         <div class="rsm-secao-topo">
-            <h2>Geradores</h2>
+            <h2>Geradores Manuais</h2>
             <a class="rsm-voltar" href="#rsm-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i class="fas fa-chevron-up" aria-hidden="true"></i></a>
         </div>
         <p class="rsm-rank-nota">Repetição da Lotofácil não entra: a página responde erro.</p>
@@ -684,6 +847,54 @@
                 {% endfor %}
             </tbody>
         </table>
+    </section>
+
+    <section class="rsm-tabela-wrap" id="rsm-geradores-auto">
+        <div class="rsm-bt" id="rsm-bt">
+        <div class="rsm-secao-topo">
+            <h2>Geradores Automáticos (Backtesting)</h2>
+            <a class="rsm-voltar" href="#rsm-topo" aria-label="Voltar ao topo" title="Voltar ao topo"><i class="fas fa-chevron-up" aria-hidden="true"></i></a>
+        </div>
+        <p class="rsm-bt-nota">A geração usa o histórico completo gravado agora, inclusive concursos posteriores ao intervalo. A comparação usa só os concursos escolhidos. Concurso ausente nesse intervalo entra na conta e não vira acerto zero. Cada execução fica em instance/geradores_backtest.db da modalidade, sem apagar as anteriores. Desempenho passado não indica resultado futuro.</p>
+        <div class="rsm-bt-grade">
+            <label class="rsm-bt-mod">Modalidade
+                <select id="bt-mod"></select>
+                <button type="button" class="rsm-bt-mod-btn" id="bt-mod-btn" aria-haspopup="listbox" aria-expanded="false"></button>
+                <div class="rsm-bt-mod-lista" id="bt-mod-lista" role="listbox" hidden></div>
+            </label>
+            <label>Apostas por gerador
+                <select id="bt-qtd">
+                    <option>10</option><option>20</option><option>30</option><option>50</option>
+                    <option>100</option><option>500</option><option>1000</option><option>2000</option>
+                    <option value="outra">Outra</option>
+                </select>
+            </label>
+            <label id="bt-qtd-outra-caixa" hidden>Quantidade
+                <input id="bt-qtd-outra" type="number" min="1" max="2000" value="10">
+            </label>
+            <label>Dezenas
+                <input id="bt-dez" type="number" min="1" max="50">
+            </label>
+            <label>Concurso inicial
+                <input id="bt-ini" type="number" min="1" value="1">
+            </label>
+            <label>Concurso final
+                <input id="bt-fim" type="number" min="1">
+            </label>
+        </div>
+        <label class="rsm-bt-ultimo"><input id="bt-ultimo" type="checkbox"> Até o último concurso do banco</label>
+        <div class="rsm-bt-acoes">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="bt-todos">Todos</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="bt-nenhum">Nenhum</button>
+            <button type="button" class="btn btn-sm btn-primary" id="bt-rodar">Executar backtesting</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" id="bt-parar" disabled>Interromper</button>
+        </div>
+        <div id="bt-geradores" class="rsm-bt-checks"></div>
+        <p class="rsm-rank-nota" id="bt-progresso"></p>
+        <div id="bt-resultado"></div>
+        </div>
+        <script type="application/json" id="bt-meta">{{ backtest_meta|default([], true)|tojson }}</script>
+        <script type="application/json" id="bt-atual">{{ backtest_modality|default('', true)|tojson }}</script>
     </section>
     <div class="rsm-folga" aria-hidden="true"></div>
 </div>
@@ -740,6 +951,434 @@
         }
     });
     probe.remove();
+})();
+</script>
+<script>
+(function () {
+    var meta = JSON.parse(document.getElementById('bt-meta').textContent || '[]');
+    var atual = JSON.parse(document.getElementById('bt-atual').textContent || '""');
+    var sel = document.getElementById('bt-mod');
+    var caixa = document.getElementById('bt-geradores');
+    var qtd = document.getElementById('bt-qtd');
+    var qtdOutra = document.getElementById('bt-qtd-outra');
+    var qtdCaixa = document.getElementById('bt-qtd-outra-caixa');
+    var dez = document.getElementById('bt-dez');
+    var ini = document.getElementById('bt-ini');
+    var fim = document.getElementById('bt-fim');
+    var ultimo = document.getElementById('bt-ultimo');
+    var progresso = document.getElementById('bt-progresso');
+    var resultado = document.getElementById('bt-resultado');
+    var job = '';
+    var timer = null;
+    var modalidade = meta.find(function (item) { return item.key === atual; }) || meta[0];
+    var coresModalidade = {
+        diadesorte: '#c08b00', megasena: '#0a6b1a', quina: '#6a0dad',
+        maismilionaria: '#8b6914', lotofacil: '#672666', lotomania: '#c45c00',
+        duplasena: '#8b0000', timemania: '#8b3a00', supersete: '#708e25'
+    };
+    function corDa(item) {
+        return (item && item.cor) || coresModalidade[(item && item.key) || ''] || '#5c5346';
+    }
+
+    function linhaMod(item) {
+        return '<span class="rsm-bt-nome">' + item.nome + '</span>'
+            + '<span>—</span>'
+            + '<span class="rsm-bt-qtd">' + item.geradores.length + '</span>'
+            + '<span>geradores</span>';
+    }
+    var listaMod = document.getElementById('bt-mod-lista');
+    var botaoMod = document.getElementById('bt-mod-btn');
+    meta.forEach(function (item) {
+        var op = document.createElement('option');
+        op.value = item.key;
+        op.textContent = item.nome + ' — ' + item.geradores.length + ' geradores';
+        if (item.key === modalidade.key) op.selected = true;
+        sel.appendChild(op);
+        var linha = document.createElement('button');
+        linha.type = 'button';
+        linha.setAttribute('role', 'option');
+        linha.dataset.key = item.key;
+        linha.style.color = corDa(item);
+        linha.innerHTML = linhaMod(item);
+        linha.addEventListener('click', function () {
+            sel.value = item.key;
+            sel.dispatchEvent(new Event('change'));
+            listaMod.hidden = true;
+            botaoMod.setAttribute('aria-expanded', 'false');
+        });
+        listaMod.appendChild(linha);
+    });
+    function pintarMod() {
+        var item = modAtual();
+        botaoMod.innerHTML = linhaMod(item);
+        botaoMod.style.color = corDa(item);
+        Array.prototype.forEach.call(listaMod.children, function (linha) {
+            linha.setAttribute('aria-selected', linha.dataset.key === item.key ? 'true' : 'false');
+        });
+    }
+    botaoMod.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        listaMod.hidden = !listaMod.hidden;
+        botaoMod.setAttribute('aria-expanded', listaMod.hidden ? 'false' : 'true');
+    });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Escape') return;
+        listaMod.hidden = true;
+        botaoMod.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('click', function (ev) {
+        if (botaoMod.contains(ev.target) || listaMod.contains(ev.target)) return;
+        listaMod.hidden = true;
+        botaoMod.setAttribute('aria-expanded', 'false');
+    });
+
+    function modAtual() {
+        return meta.find(function (item) { return item.key === sel.value; }) || meta[0];
+    }
+    function quantidade() {
+        if (qtd.value === 'outra') return parseInt(qtdOutra.value, 10);
+        return parseInt(qtd.value, 10);
+    }
+    function tintaDa(cor) {
+        var h = String(cor || '').replace('#', '');
+        if (h.length < 6) return '#ffffff';
+        var r = parseInt(h.slice(0, 2), 16);
+        var g = parseInt(h.slice(2, 4), 16);
+        var b = parseInt(h.slice(4, 6), 16);
+        var luz = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return luz > 0.55 ? '#1a1a1a' : '#ffffff';
+    }
+    function desenharGeradores() {
+        var item = modAtual();
+        var cor = corDa(item);
+        var bloco = document.getElementById('rsm-bt');
+        bloco.style.setProperty('--bt', cor);
+        bloco.style.setProperty('--bt-tinta', tintaDa(cor));
+        pintarMod();
+        Array.prototype.forEach.call(qtd.options, function (op) { op.style.color = cor; });
+        if (qtdOutra) qtdOutra.style.color = cor;
+        dez.min = item.dezenas_min;
+        dez.max = item.dezenas_max;
+        dez.value = item.dezenas_padrao;
+        var artigo = {
+            diadesorte: 'do', megasena: 'da', quina: 'da', maismilionaria: 'da',
+            lotofacil: 'da', lotomania: 'da', duplasena: 'da', timemania: 'da',
+            supersete: 'do'
+        };
+        var dicasControle = {
+            'bt-qtd': 'Quantas apostas cada gerador tenta produzir nesta execução.',
+            'bt-dez': 'Dezenas de cada aposta. Se o gerador não produzir nada, a tabela mostra 0.',
+            'bt-ini': 'Primeiro concurso da comparação. A geração continua vendo o histórico inteiro.',
+            'bt-fim': 'Último concurso da comparação.',
+            'bt-ultimo': 'Leva o concurso final até o último gravado no banco.',
+            'bt-todos': 'Marca todos os geradores ' + (artigo[item.key] || 'de') + ' ' + item.nome + '.',
+            'bt-nenhum': 'Desmarca todos os geradores.',
+            'bt-rodar': 'Gera as apostas marcadas com o histórico de agora e conta cada aposta uma vez em cada concurso do intervalo. Grava uma execução nova, sem apagar as anteriores. Desempenho passado não indica resultado futuro.',
+            'bt-parar': 'Para no gerador atual. O que já foi contado fica gravado.'
+        };
+        ['bt-qtd', 'bt-dez', 'bt-ini', 'bt-fim', 'bt-ultimo', 'bt-todos', 'bt-nenhum', 'bt-rodar', 'bt-parar'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var alvo = el.closest('label') || el;
+            alvo.setAttribute('data-tip', dicasControle[id]);
+        });
+        caixa.innerHTML = '';
+        item.geradores.forEach(function (ger) {
+            var label = document.createElement('label');
+            label.innerHTML = '<input type="checkbox" value="' + ger.codigo + '" checked> ' + ger.titulo;
+            caixa.appendChild(label);
+        });
+    }
+    function selecionados() {
+        return Array.prototype.map.call(
+            caixa.querySelectorAll('input:checked'),
+            function (el) { return el.value; }
+        );
+    }
+    function pct(valor) {
+        if (valor === null || valor === undefined || valor === '') return '—';
+        return (Number(valor) * 100).toFixed(1).replace('.', ',') + '%';
+    }
+    var premioMaximo = {
+        diadesorte: 7, megasena: 6, quina: 5, maismilionaria: 6,
+        lotofacil: 15, lotomania: 20, duplasena: 6, timemania: 7, supersete: 7
+    };
+    function maximoDa(item) {
+        return Number((item && item.premio_maximo) || premioMaximo[(item && item.key) || ''] || 0);
+    }
+    function textoOuTraco(valor) {
+        if (valor === null || valor === undefined || valor === '') return '—';
+        return String(valor);
+    }
+    function pintar(dados) {
+        var linhas = ((dados && dados.linhas) || []).slice();
+        var html = '';
+        if (dados && dados.criado) {
+            html += '<p class="rsm-rank-nota">Execução ' + dados.criado
+                + ' · concursos ' + (dados.inicio || '') + '–' + (dados.fim || dados.concursos || '')
+                + ' · avaliados ' + (dados.concursos || '—')
+                + ' · ausentes no intervalo ' + (dados.ausentes || 0)
+                + ', sem virar acerto zero.</p>';
+        }
+        var item = modAtual();
+        var cor = corDa(item);
+        var maximo = maximoDa(item);
+        var ordemGerador = [
+            'Comportamento', 'Repetição', 'Sniper', 'Ciclo', 'Estatísticas', 'Gaps e Régua',
+            'Resumo Geral', 'Por Posição', 'Concentração', 'Escolha/Tubular', 'Engine Final',
+            'Pro / GC', 'Elite', 'Dígitos', 'Construtor'
+        ];
+        function indiceGerador(titulo) {
+            var i = ordemGerador.indexOf(titulo);
+            return i < 0 ? 999 : i;
+        }
+        function faixa(hist, n) {
+            if (!hist) return 0;
+            var v = hist[n];
+            if (v === undefined || v === null) v = hist[String(n)];
+            return Number(v) || 0;
+        }
+        var faixasPadrao = {
+            diadesorte: [7, 6, 5, 4],
+            megasena: [6, 5, 4],
+            quina: [5, 4, 3, 2],
+            lotofacil: [15, 14, 13, 12, 11],
+            timemania: [7, 6, 5, 4, 3],
+            duplasena: [6, 5, 4, 3],
+            maismilionaria: [6, 5, 4, 3, 2],
+            supersete: [7, 6, 5, 4, 3],
+            lotomania: [20, 19, 18, 17, 16, 15, 0]
+        };
+        function faixasDa(alvo) {
+            if (alvo && alvo.faixas && alvo.faixas.length) {
+                return alvo.faixas.map(function (n) { return Number(n); });
+            }
+            return (alvo && faixasPadrao[alvo.key]) || [];
+        }
+        function scoreDe(hist, faixas) {
+            return faixas.reduce(function (soma, n) { return soma + faixa(hist, n) * n; }, 0);
+        }
+        function milhar(n) {
+            return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        var faixas = faixasDa(item);
+        if (faixas.length) {
+            linhas.sort(function (a, b) {
+                var i, diff;
+                for (i = 0; i < faixas.length; i++) {
+                    diff = faixa(b.hist, faixas[i]) - faixa(a.hist, faixas[i]);
+                    if (diff) return diff;
+                }
+                diff = scoreDe(b.hist, faixas) - scoreDe(a.hist, faixas);
+                if (diff) return diff;
+                return indiceGerador(a.titulo) - indiceGerador(b.titulo);
+            });
+        } else {
+            linhas.sort(function (a, b) { return indiceGerador(a.titulo) - indiceGerador(b.titulo); });
+        }
+        html += '<table class="rsm-tabela tabela-ordenavel' + (faixas.length ? ' rsm-bt-hist' : '') + '" style="min-width:' + Math.max(78, 62 + faixas.length * 4) + 'rem"><thead><tr>';
+        var titulos = ['Posição', 'Gerador', 'Apostas', 'Qt. Dezenas', 'Data Premiação', 'N. Concurso', 'Melhor', 'Situação'];
+        faixas.forEach(function (n) { titulos.push(String(n)); });
+        if (faixas.length) titulos = titulos.concat(['Total', 'Score']);
+        function juntarFaixas(lista) {
+            if (lista.length < 2) return lista.join('');
+            return lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1];
+        }
+        var nomesFaixa = juntarFaixas(faixas.map(String));
+        var dicasColuna = {};
+        faixas.forEach(function (n, i) {
+            var frase = n === 0
+                ? 'Vezes com 0 acertos. A Lotomania também premia quem não acerta nenhuma dezena.'
+                : 'Vezes com ' + n + ' acertos.';
+            if (i === 0) frase += ' Quem tem mais aqui fica na frente.';
+            else if (i === 1) frase += ' Desempata quem empatou em ' + faixas[0] + '.';
+            else frase += ' Desempata depois do ' + faixas[i - 1] + '.';
+            dicasColuna[String(n)] = frase;
+        });
+        if (faixas.length) {
+            dicasColuna.Total = 'Soma das vezes em ' + nomesFaixa + '. Não é a quantidade de apostas.';
+            dicasColuna.Score = 'Soma de faixa × quantidade. Só desempataria se ' + nomesFaixa + ' fossem iguais.';
+        }
+        titulos.forEach(function (titulo, i) {
+            var faixaCol = faixas.length && i >= 8;
+            var dica = dicasColuna[titulo] ? ' data-tip="' + dicasColuna[titulo] + '"' : '';
+            html += '<th' + (faixaCol ? ' class="rsm-bt-faixa"' : '') + dica + ' style="color:' + cor + '">' + titulo + '</th>';
+        });
+        html += '</tr></thead><tbody>';
+        linhas.forEach(function (linha, indice) {
+            var melhor = linha.melhor === null || linha.melhor === undefined ? null : Number(linha.melhor);
+            var topo = faixas.length ? faixas[0] : maximo;
+            var maxima = (topo > 0 && faixa(linha.hist, topo) > 0)
+                || (maximo > 0 && melhor !== null && !isNaN(melhor) && melhor >= maximo);
+            var totalFaixas = 0;
+            html += '<tr' + (maxima ? ' class="rsm-bt-maximo"' : '') + '><td>' + (indice + 1) + '</td>'
+                + '<td style="color:' + cor + '">' + linha.titulo + '</td><td>'
+                + (linha.apostas || 0) + '</td><td>' + ((linha.apostas || 0) > 0 ? textoOuTraco(dados.dezenas || linha.qtd_dezenas) : '0') + '</td><td>'
+                + textoOuTraco(linha.premio_data) + '</td><td>' + textoOuTraco(linha.premio_concurso)
+                + '</td><td>' + (melhor === null || isNaN(melhor) ? '—' : melhor)
+                + '</td><td>' + (linha.erro ? '—' : 'ok') + '</td>';
+            faixas.forEach(function (n) {
+                var qtd = faixa(linha.hist, n);
+                totalFaixas += qtd;
+                html += '<td class="rsm-bt-faixa">' + milhar(qtd) + '</td>';
+            });
+            if (faixas.length) {
+                html += '<td class="rsm-bt-faixa">' + milhar(totalFaixas) + '</td><td class="rsm-bt-faixa">'
+                    + milhar(scoreDe(linha.hist, faixas)) + '</td>';
+            }
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        if (faixas.length) {
+            html += '<p class="rsm-bt-nota">' + faixas.join(', ')
+                + ' contam cada aposta em cada concurso do intervalo, uma vez. Total soma só essas faixas. Score = soma de (faixa × quantidade). A posição segue da faixa mais alta para a mais baixa e, por último, o score.</p>';
+        }
+        resultado.innerHTML = html;
+    }
+    function carregarPainel() {
+        fetch('/analise/resumos-modalidade/api/backtest/painel?modality=' + encodeURIComponent(sel.value))
+            .then(function (r) { return r.json(); })
+            .then(function (dados) {
+                if (!dados.sucesso) {
+                    progresso.textContent = dados.erro || 'Não foi possível ler o histórico.';
+                    return;
+                }
+                if (!fim.value || document.activeElement !== fim) fim.value = dados.ultimo || '';
+                if (dados.execucao) pintar(dados.execucao);
+                else resultado.innerHTML = '<p class="rsm-rank-nota">Nenhuma execução gravada para esta modalidade.</p>';
+            })
+            .catch(function () { progresso.textContent = 'Falha ao consultar o painel.'; });
+    }
+    function acompanhar() {
+        if (!job) return;
+        fetch('/analise/resumos-modalidade/api/backtest/status/' + job + '?modality=' + encodeURIComponent(sel.value))
+            .then(function (r) { return r.json(); })
+            .then(function (dados) {
+                if (!dados.sucesso) {
+                    progresso.textContent = dados.erro || 'Falha ao acompanhar.';
+                    return;
+                }
+                var pctFeito = dados.total ? Math.round(100 * dados.feitos / dados.total) : 0;
+                progresso.textContent = (dados.status === 'rodando'
+                    ? 'Rodando ' + (dados.gerador || '') + ' · ' + pctFeito + '% dos geradores.'
+                    : 'Situação: ' + dados.status + (dados.erro ? ' · ' + dados.erro : ''));
+                if (dados.status === 'rodando') timer = setTimeout(acompanhar, 1500);
+                else {
+                    document.getElementById('bt-rodar').disabled = false;
+                    document.getElementById('bt-parar').disabled = true;
+                    if (dados.linhas && dados.linhas.length) {
+                        pintar({
+                            linhas: dados.linhas,
+                            criado: dados.criado,
+                            concursos: dados.concursos,
+                            ausentes: dados.ausentes,
+                            dezenas: dados.dezenas,
+                            inicio: ini.value,
+                            fim: fim.value
+                        });
+                    }
+                }
+            })
+            .catch(function () {
+                timer = setTimeout(acompanhar, 2500);
+            });
+    }
+    qtd.addEventListener('change', function () { qtdCaixa.hidden = qtd.value !== 'outra'; });
+    sel.addEventListener('change', function () { desenharGeradores(); carregarPainel(); });
+    ultimo.addEventListener('change', function () {
+        if (!ultimo.checked) return;
+        fetch('/analise/resumos-modalidade/api/backtest/painel?modality=' + encodeURIComponent(sel.value))
+            .then(function (r) { return r.json(); })
+            .then(function (dados) { if (dados.ultimo) fim.value = dados.ultimo; });
+    });
+    document.getElementById('bt-todos').addEventListener('click', function () {
+        caixa.querySelectorAll('input').forEach(function (el) { el.checked = true; });
+    });
+    document.getElementById('bt-nenhum').addEventListener('click', function () {
+        caixa.querySelectorAll('input').forEach(function (el) { el.checked = false; });
+    });
+    document.getElementById('bt-rodar').addEventListener('click', function () {
+        var corpo = {
+            modality: sel.value,
+            geradores: selecionados(),
+            quantidade: quantidade(),
+            dezenas: parseInt(dez.value, 10),
+            inicio: parseInt(ini.value, 10),
+            fim: parseInt(fim.value, 10)
+        };
+        document.getElementById('bt-rodar').disabled = true;
+        progresso.textContent = 'Enviando…';
+        fetch('/analise/resumos-modalidade/api/backtest/executar', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(corpo)
+        }).then(function (r) {
+            return r.text().then(function (txt) {
+                try { return JSON.parse(txt); }
+                catch (e) {
+                    return {sucesso: false, erro: 'O servidor dessa modalidade não respondeu ao backtesting.'};
+                }
+            });
+        }).then(function (dados) {
+            if (!dados.sucesso) {
+                progresso.textContent = dados.erro || 'Não iniciou.';
+                document.getElementById('bt-rodar').disabled = false;
+                return;
+            }
+            job = dados.job_id;
+            document.getElementById('bt-parar').disabled = false;
+            acompanhar();
+        }).catch(function () {
+            progresso.textContent = 'Falha ao iniciar.';
+            document.getElementById('bt-rodar').disabled = false;
+        });
+    });
+    document.getElementById('bt-parar').addEventListener('click', function () {
+        if (!job) return;
+        fetch('/analise/resumos-modalidade/api/backtest/cancelar/' + job, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({modality: sel.value})
+        });
+    });
+    var dicaEl = document.createElement('div');
+    dicaEl.id = 'rsm-bt-tip';
+    dicaEl.hidden = true;
+    document.body.appendChild(dicaEl);
+    function esconderDica() { dicaEl.hidden = true; }
+    function mostrarDica(alvo) {
+        var texto = alvo && alvo.getAttribute('data-tip');
+        if (!texto) { esconderDica(); return; }
+        dicaEl.textContent = texto;
+        dicaEl.style.borderColor = getComputedStyle(document.getElementById('rsm-bt')).getPropertyValue('--bt') || '#c08b00';
+        dicaEl.hidden = false;
+        var caixa = alvo.getBoundingClientRect();
+        var esquerda = caixa.left + (caixa.width - dicaEl.offsetWidth) / 2;
+        esquerda = Math.max(8, Math.min(esquerda, window.innerWidth - dicaEl.offsetWidth - 8));
+        var abaixo = caixa.bottom + 8;
+        var acima = caixa.top - dicaEl.offsetHeight - 8;
+        var topo = abaixo + dicaEl.offsetHeight < window.innerHeight - 8 ? abaixo : Math.max(8, acima);
+        dicaEl.style.left = esquerda + 'px';
+        dicaEl.style.top = topo + 'px';
+    }
+    document.getElementById('rsm-bt').addEventListener('mouseover', function (ev) {
+        var alvo = ev.target.closest('[data-tip]');
+        if (alvo) mostrarDica(alvo);
+    });
+    document.getElementById('rsm-bt').addEventListener('mouseout', function (ev) {
+        var alvo = ev.target.closest('[data-tip]');
+        if (!alvo) return;
+        var proximo = ev.relatedTarget && ev.relatedTarget.closest ? ev.relatedTarget.closest('[data-tip]') : null;
+        if (proximo !== alvo) esconderDica();
+    });
+    document.getElementById('rsm-bt').addEventListener('focusin', function (ev) {
+        var alvo = ev.target.closest('[data-tip]');
+        if (alvo) mostrarDica(alvo);
+    });
+    document.getElementById('rsm-bt').addEventListener('focusout', esconderDica);
+    window.addEventListener('scroll', esconderDica, true);
+    desenharGeradores();
+    carregarPainel();
 })();
 </script>
 {% endblock %}
