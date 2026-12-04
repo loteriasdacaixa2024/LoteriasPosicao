@@ -1,11 +1,16 @@
 <div id="dl-aba-geracao" hidden>
     <div class="gp-concurso">
-        <span>Concurso</span>
+        <label class="small mb-0" for="gpConcursoSel">Concurso</label>
+        <select id="gpConcursoSel" class="form-select form-select-sm gp-concurso-sel" title="Do concurso atual até o 1. O número é o último sorteio já saído."></select>
+        <label class="small mb-0" id="gpGeracaoWrap" for="gpGeracaoSel" hidden>Geração
+            <select id="gpGeracaoSel" class="form-select form-select-sm gp-concurso-sel" title="Gerações gravadas deste concurso, da mais nova para a mais antiga."></select>
+        </label>
         <strong id="gpConcurso" class="concurso-destaque">--</strong>
         <span id="gpConcursoData" class="text-muted small"></span>
         <span id="gpConcursoMes" class="gp-mes" hidden></span>
         <span class="gp-concurso-bloco"><span class="gp-concurso-rot">Dezenas</span><span id="gpConcursoDezenas" class="gp-sorteio"></span></span>
         <span class="gp-concurso-bloco"><span class="gp-concurso-rot">Padrão</span><span id="gpConcursoPadrao" class="gp-padrao-usado"></span></span>
+        <p class="gp-concurso-nota" id="gpConcursoNota">O número é o último sorteio já saído. Os jogos valem para o seguinte, e o comparativo usa o resultado oficial desse seguinte.</p>
     </div>
     <p class="gp-nota" id="gpNota">
         A geração concentra as mesmas dezenas em apostas diferentes. A aposta inteira não se repete.
@@ -73,6 +78,7 @@
             </div>
             <div id="gpAvisos" class="gp-avisos"></div>
             <div id="gpSaida" class="mt-3"></div>
+            <div id="gpConferir"></div>
         </div>
     </div>
 </div>

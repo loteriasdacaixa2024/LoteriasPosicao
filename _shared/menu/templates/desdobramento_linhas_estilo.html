@@ -360,12 +360,11 @@
     .gp-config td.c-rep,
     .gp-config td.c-pad { text-align: center; }
     .gp-config .gp-num { display: inline-block; text-align: center; font-variant-numeric: tabular-nums; }
-    .gp-config select.gp-sel,
     .gp-config input[type="number"] {
         display: inline-block;
-        width: 3.2rem;
+        width: 4.6rem;
         margin: 0 auto;
-        padding: .15rem 0;
+        padding: .15rem .2rem;
         border: 1px solid #ccc;
         border-radius: 4px;
         background: #fff;
@@ -374,13 +373,17 @@
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         text-align: center;
-        text-align-last: center;
-        appearance: none;
-        -webkit-appearance: none;
+        appearance: auto;
+        -webkit-appearance: auto;
+        -moz-appearance: number-input;
     }
-    .gp-config select.gp-sel { cursor: pointer; }
     .gp-config input[type="number"]::-webkit-inner-spin-button,
-    .gp-config input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .gp-config input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: inner-spin-button;
+        opacity: 1;
+        margin: 0;
+        cursor: pointer;
+    }
     @media (max-width: 900px) {
         .gp-nota { column-count: 1; }
         .gp-miolo, .gp-uso-lista, .gp-linhas { grid-template-columns: 1fr; }

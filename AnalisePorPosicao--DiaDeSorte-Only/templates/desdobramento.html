@@ -927,12 +927,11 @@
     .gp-config td.c-rep,
     .gp-config td.c-pad { text-align: center; }
     .gp-config .gp-num { display: inline-block; text-align: center; font-variant-numeric: tabular-nums; }
-    .gp-config select.gp-sel,
     .gp-config input[type="number"] {
         display: inline-block;
-        width: 3.2rem;
+        width: 4.6rem;
         margin: 0 auto;
-        padding: .15rem 0;
+        padding: .15rem .2rem;
         border: 1px solid #ccc;
         border-radius: 4px;
         background: #fff;
@@ -941,13 +940,17 @@
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         text-align: center;
-        text-align-last: center;
-        appearance: none;
-        -webkit-appearance: none;
+        appearance: auto;
+        -webkit-appearance: auto;
+        -moz-appearance: number-input;
     }
-    .gp-config select.gp-sel { cursor: pointer; }
     .gp-config input[type="number"]::-webkit-inner-spin-button,
-    .gp-config input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .gp-config input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: inner-spin-button;
+        opacity: 1;
+        margin: 0;
+        cursor: pointer;
+    }
     @media (max-width: 900px) {
         .gp-nota { column-count: 1; }
         .gp-miolo, .gp-uso-lista, .gp-linhas { grid-template-columns: 1fr; }
@@ -1018,6 +1021,30 @@
     .gp-tabela .c-dig .num-dir { min-width: 8rem; }
     .gp-grupo { margin: 1.1rem 0 .4rem; font-size: 1rem; }
     .gp-avisos { font-size: .78rem; color: #8a5a00; }
+    .gp-concurso-sel { width: auto; min-width: 7rem; display: inline-block; }
+    .gp-concurso-nota {
+        flex-basis: 100%;
+        margin: 0;
+        text-align: center;
+        font-size: .72rem;
+        line-height: 1.35;
+        color: #8a8175;
+    }
+    .gp-confere-qtd {
+        display: inline-block;
+        min-width: 1.2rem;
+        margin-right: .35rem;
+        font-size: .75rem;
+        font-weight: 800;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+    .dl-chip.is-acerto.is-repetida {
+        background: #b45309;
+        color: #fff;
+        box-shadow: inset 0 0 0 2px #fde68a;
+    }
+    .gp-confere-legenda { font-size: .72rem; color: #8a8175; }
 
 </style>
 

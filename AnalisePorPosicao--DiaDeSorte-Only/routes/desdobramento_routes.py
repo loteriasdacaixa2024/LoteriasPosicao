@@ -117,6 +117,28 @@ def api_geracao_padrao():
         return jsonify({"status": "error", "message": str(e)}), 500
 
 
+@desdobramento_bp.route('/api/geracao-padrao/historico', methods=['GET', 'POST'])
+def api_geracao_padrao_historico():
+    from services.geracao_padrao_historico import gravar, ler, listar
+
+    try:
+        if request.method == 'GET':
+            concurso = request.args.get('concurso', type=int)
+            if not concurso:
+                return jsonify({"status": "error", "message": "Informe o concurso."}), 400
+            return jsonify({
+                "status": "success",
+                "concurso": concurso,
+                "itens": listar(concurso),
+                "registro": ler(concurso, request.args.get('id')),
+            })
+        corpo = request.get_json(silent=True) or {}
+        salvo = gravar(corpo)
+        return jsonify({"status": "success", **salvo})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
 @desdobramento_bp.route('/api/desdobramento/<int:id>', methods=['DELETE'])
 def api_deletar_desdobramento(id):
     try:

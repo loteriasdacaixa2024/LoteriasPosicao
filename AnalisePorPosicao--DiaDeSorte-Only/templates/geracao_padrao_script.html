@@ -3,6 +3,12 @@
     var raiz = document.getElementById('dl-aba-geracao');
     if (!raiz) return;
     var ctx = null;
+    var ctxAoVivo = null;
+    var estadoAoVivo = null;
+    var modoHistorico = false;
+    var preenchendo = false;
+    var preenchendoGeracao = false;
+    var consulta = 0;
     var linhas = [
         {n: 4, qtd: 2}, {n: 7, qtd: 2}, {n: 8, qtd: 1},
         {n: 10, qtd: 1}, {n: 13, qtd: 2}, {n: 14, qtd: 2}
@@ -39,37 +45,39 @@
     }
     function selectPadrao(n) {
         var lista = (ctx && ctx.padroes) || [];
-        if (!lista.length) {
-            return '<input class="gp-sel" type="text" inputmode="numeric" maxlength="2" data-campo="n" value="' + pad(n) + '" title="Número do padrão">';
-        }
-        var tem = lista.some(function (p) { return Number(p.n) === Number(n); });
-        var html = tem ? '' : '<option value="">—</option>';
-        html += lista.map(function (p) {
-            var sel = Number(p.n) === Number(n) ? ' selected' : '';
-            return '<option value="' + pad(p.n) + '"' + sel + '>' + pad(p.n) + '</option>';
-        }).join('');
-        return '<select class="gp-sel" data-campo="n" title="Só padrões que já saíram. O que acabou de sair não entra.">' + html + '</select>';
+        var max = lista.reduce(function (m, p) { return Math.max(m, Number(p.n) || 0); }, 85);
+        var valor = Number(n);
+        if (!valor) valor = 1;
+        return '<input class="gp-sel" type="number" min="1" max="' + max + '" step="1" data-campo="n" value="' + valor + '" title="Número do padrão. As setas aumentam ou diminuem.">';
     }
     function desenharLinhas() {
         corpo.innerHTML = linhas.map(function (item, i) {
             return '<tr draggable="true" data-i="' + i + '">'
                 + '<td class="gp-pega" title="Arraste para reordenar">⋮⋮</td>'
                 + '<td class="c-np"><span class="gp-num">' + selectPadrao(item.n) + '</span></td>'
-                + '<td class="c-rep"><span class="gp-num"><input type="number" min="0" max="20" step="1" data-campo="qtd" value="' + item.qtd + '" title="Quantas vezes este padrão entra em cada grupo"></span></td>'
+                + '<td class="c-rep"><span class="gp-num"><input type="number" min="0" max="20" step="1" data-campo="qtd" value="' + item.qtd + '" title="Repetição. As setas aumentam ou diminuem quantas vezes este padrão entra em cada grupo."></span></td>'
                 + '<td class="c-pad gp-padrao"><span class="gp-num">' + esc(padraoDe(item.n)) + '</span></td>'
                 + '</tr>';
         }).join('');
         var total = linhas.reduce(function (s, item) { return s + (Number(item.qtd) || 0); }, 0);
         document.getElementById('gpTotal').textContent = String(total);
     }
-    function desenharContexto() {
-        if (ctx.sugestao && ctx.sugestao.length) {
+    function desenharContexto(opcoes) {
+        opcoes = opcoes || {};
+        if (opcoes.linhas) {
+            linhas = opcoes.linhas.map(function (p) {
+                return {n: Number(p.n), qtd: Number(p.qtd) || 0};
+            });
+        } else if (ctx.sugestao && ctx.sugestao.length) {
             linhas = ctx.sugestao.map(function (p) {
                 return {n: Number(p.n), qtd: Number(p.qtd) || 1};
             });
         } else {
             linhas = [];
         }
+        var usarMarca = Array.isArray(opcoes.repetidas);
+        var marcaRep = {};
+        if (usarMarca) opcoes.repetidas.forEach(function (n) { marcaRep[Number(n)] = true; });
         document.getElementById('gpConcurso').textContent = ctx.concurso || '--';
         document.getElementById('gpConcursoData').textContent = ctx.data || '';
         var mesEl = document.getElementById('gpConcursoMes');
@@ -125,7 +133,7 @@
                     + '</span>';
             }
             return '<label class="gp-uso" title="Marque para o grupo A repetir esta dezena">'
-                + '<input type="checkbox" value="' + n + '" checked>'
+                + '<input type="checkbox" value="' + n + '"' + (usarMarca ? (marcaRep[n] ? ' checked' : '') : ' checked') + '>'
                 + bola(n, 'gp-bola-uso') + dados + '</label>';
         }).join('');
         document.getElementById('gpReps').innerHTML = faixas
@@ -136,21 +144,34 @@
             : 'Nenhum padrão liberado. O único padrão desta modalidade é o que acabou de sair.';
     }
     function carregar() {
-        if (ctx) return Promise.resolve(ctx);
+        if (ctxAoVivo) return Promise.resolve(ctxAoVivo);
         document.getElementById('gpNota').insertAdjacentHTML('beforeend', ' <span id="gpEspera">Lendo o resumo e os 85 padrões…</span>');
         return fetch('/desdobramento/api/geracao-padrao').then(function (r) { return r.json(); }).then(function (dados) {
             var espera = document.getElementById('gpEspera');
             if (espera) espera.remove();
             if (!dados || dados.status !== 'success') throw new Error((dados && dados.message) || 'Falha ao ler o contexto.');
+            ctxAoVivo = dados;
             ctx = dados;
             desenharContexto();
-            return ctx;
+            return fetch('/analise/api/resumo-geral/concurso').then(function (r) { return r.json(); }).catch(function () { return null; });
+        }).then(function (resumo) {
+            if (!ctxAoVivo) return;
+            var lista = (resumo && resumo.concursos) || [ctxAoVivo.concurso];
+            var sel = document.getElementById('gpConcursoSel');
+            preenchendo = true;
+            sel.innerHTML = lista.slice().reverse().map(function (n) {
+                return '<option value="' + n + '">' + n + '</option>';
+            }).join('');
+            sel.value = String(ctxAoVivo.concurso);
+            preenchendo = false;
+            return ctxAoVivo;
         }).catch(function (erro) {
             var espera = document.getElementById('gpEspera');
             if (espera) espera.textContent = erro.message || 'Não foi possível ler a análise.';
         });
     }
     function aoEditar(ev) {
+        if (modoHistorico) return;
         var campo = ev.target.getAttribute('data-campo');
         if (!campo) return;
         lerLinhas();
@@ -183,6 +204,7 @@
     corpo.addEventListener('input', aoEditar);
     corpo.addEventListener('change', aoEditar);
     corpo.addEventListener('dragstart', function (ev) {
+        if (modoHistorico) { ev.preventDefault(); return; }
         var tr = ev.target.closest('tr');
         if (!tr) return;
         arraste = tr;
@@ -260,7 +282,7 @@
                         var sel = Number(m.num) === Number(aposta.mes_num) ? ' selected' : '';
                         return '<option value="' + m.num + '"' + sel + '>' + esc(m.mes) + '</option>';
                     }).join('');
-                    return '<td class="c-mes"><select class="gp-mes" data-grupo="' + chave + '" data-ordem="' + aposta.ordem + '">' + html + '</select></td>';
+                    return '<td class="c-mes"><select class="gp-mes" data-grupo="' + chave + '" data-ordem="' + aposta.ordem + '"' + (modoHistorico ? ' disabled' : '') + '>' + html + '</select></td>';
                 }
                 return '<td class="' + col[1] + '"><span class="num-dir">' + esc(aposta[col[0]]) + '</span></td>';
             }).join('') + '</tr>';
@@ -418,6 +440,218 @@
         }).join(' | ');
     });
 
+    function repetidasMarcadas() {
+        return [].map.call(document.querySelectorAll('#gpReps input:checked'), function (el) { return Number(el.value); });
+    }
+    function travarEdicao(travar) {
+        [].forEach.call(raiz.querySelectorAll('#gpLinhas input, #gpLinhas select, #gpReps input'), function (el) {
+            el.disabled = !!travar;
+        });
+        [].forEach.call(raiz.querySelectorAll('#gpLinhas tr'), function (tr) {
+            tr.draggable = !travar;
+        });
+    }
+    function guardarAoVivo() {
+        if (modoHistorico || !ctxAoVivo) return;
+        lerLinhas();
+        estadoAoVivo = {
+            linhas: linhas.map(function (item) { return {n: item.n, qtd: item.qtd}; }),
+            repetidas: repetidasMarcadas(),
+            saida: JSON.parse(JSON.stringify(saida)),
+            avisos: document.getElementById('gpAvisos').textContent,
+            badge: document.getElementById('gpBadge').textContent
+        };
+    }
+    function preencherGeracoes(itens, idAtual) {
+        var wrap = document.getElementById('gpGeracaoWrap');
+        var sel = document.getElementById('gpGeracaoSel');
+        if (!itens || itens.length < 2) {
+            wrap.hidden = true;
+            sel.innerHTML = '';
+            return;
+        }
+        wrap.hidden = false;
+        preenchendoGeracao = true;
+        sel.innerHTML = itens.map(function (item, i) {
+            var quando = String(item.gravado_em || '').replace('T', ' ').slice(0, 16);
+            return '<option value="' + esc(item.id) + '">' + (itens.length - i) + (quando ? ' · ' + quando : '') + '</option>';
+        }).join('');
+        if (idAtual) sel.value = idAtual;
+        preenchendoGeracao = false;
+    }
+    function aplicarJogos(dados) {
+        var repetidasTxt = (dados.repetidas || []).map(pad).join(' e ') || 'nenhuma';
+        saida.A.titulo = 'Grupo A: ' + (dados.grupo_a || []).length + ' apostas com as repetidas ' + repetidasTxt;
+        saida.A.lista = dados.grupo_a || [];
+        saida.A.campo = 'ordem';
+        saida.A.dir = 1;
+        saida.B.titulo = 'Grupo B: ' + (dados.grupo_b || []).length + ' apostas sem repetir dezena do concurso';
+        saida.B.lista = dados.grupo_b || [];
+        saida.B.campo = 'ordem';
+        saida.B.dir = 1;
+        pintarSaida();
+        var total = saida.A.lista.length + saida.B.lista.length;
+        if (document.getElementById('gpBadge')) {
+            document.getElementById('gpBadge').textContent = total ? (total + ' apostas') : 'Sem jogos';
+        }
+        setAcoes(!!total);
+        return total;
+    }
+    function chipsDe(nums, marca, nucleo) {
+        return nums.map(function (n) {
+            var classe = 'dl-chip';
+            if (marca[n]) classe += ' is-acerto';
+            if (marca[n] && nucleo[n]) classe += ' is-repetida';
+            return '<span class="' + classe + '">' + pad(n) + '</span>';
+        }).join('');
+    }
+    function blocoConferir(rotulo, lista, marca, nucleo) {
+        var contagem = [];
+        var linhasHtml = (lista || []).map(function (ap) {
+            var nums = (ap.dezenas || []).map(Number);
+            var ac = nums.filter(function (n) { return !!marca[n]; }).length;
+            contagem[ac] = (contagem[ac] || 0) + 1;
+            return {
+                ac: ac,
+                ordem: ap.ordem,
+                html: '<div class="dl-confere-aposta"><span class="gp-confere-qtd">' + ac + '</span>' + chipsDe(nums, marca, nucleo) + '</div>'
+            };
+        }).sort(function (a, b) { return b.ac - a.ac || a.ordem - b.ordem; });
+        var faixas = [];
+        for (var i = 7; i >= 0; i--) {
+            if (!contagem[i]) continue;
+            faixas.push(contagem[i] + ' com ' + i + (i === 1 ? ' acerto' : ' acertos'));
+        }
+        return '<h3 class="gp-grupo">' + esc(rotulo) + '</h3>'
+            + '<p class="dl-confere-faixa">' + (faixas.join(' · ') || 'Nenhuma aposta.') + '</p>'
+            + linhasHtml.map(function (item) { return item.html; }).join('');
+    }
+    function conferirSalvo(concursoBase, geracao) {
+        var painel = document.getElementById('gpConferir');
+        var jogos = ((geracao && geracao.grupo_a) || []).length + ((geracao && geracao.grupo_b) || []).length;
+        if (!painel || !jogos) {
+            if (painel) painel.innerHTML = '';
+            return;
+        }
+        var alvo = Number(concursoBase) + 1;
+        fetch('/analise/api/resumo-geral/concurso?concurso=' + encodeURIComponent(alvo)).then(function (r) { return r.json(); }).then(function (data) {
+            if (!data || !data.sucesso) {
+                painel.innerHTML = '<div class="dl-confere"><p>O concurso ' + alvo + ' ainda não saiu. Os jogos foram feitos a partir do ' + concursoBase + '.</p></div>';
+                return;
+            }
+            var oficiais = String(data.resultado_crescente || '').match(/\d{1,2}/g) || [];
+            oficiais = oficiais.map(Number);
+            var marca = {};
+            oficiais.forEach(function (n) { marca[n] = true; });
+            var nucleo = {};
+            ((geracao && geracao.repetidas) || []).forEach(function (n) { nucleo[Number(n)] = true; });
+            var sairam = Object.keys(nucleo).map(Number).filter(function (n) { return marca[n]; }).sort(function (a, b) { return a - b; });
+            painel.innerHTML = '<div class="dl-confere">'
+                + '<p>Concurso <strong>' + alvo + '</strong>, o seguinte ao ' + concursoBase + '.</p>'
+                + '<div class="dl-confere-sorteio">' + chipsDe(oficiais, marca, nucleo) + '</div>'
+                + '<p class="dl-confere-faixa">Repetidas do núcleo que saíram: ' + (sairam.length ? sairam.map(pad).join(' ') : 'nenhuma') + '.</p>'
+                + '<p class="gp-confere-legenda">Verde: dezena acertada. Dourado: repetida do núcleo que também saiu. O número à esquerda é a quantidade de acertos do jogo.</p>'
+                + blocoConferir('Grupo A', geracao.grupo_a, marca, nucleo)
+                + blocoConferir('Grupo B', geracao.grupo_b, marca, nucleo)
+                + '</div>';
+        }).catch(function () {
+            painel.innerHTML = '<div class="dl-confere"><p>Não foi possível ler o concurso ' + alvo + '.</p></div>';
+        });
+    }
+    function aplicarRegistro(registro) {
+        modoHistorico = true;
+        ctx = registro.contexto || {};
+        if (registro.geracao && registro.geracao.meses) ctx.meses = registro.geracao.meses;
+        desenharContexto({
+            linhas: (registro.pedido && registro.pedido.linhas) || [],
+            repetidas: (registro.pedido && registro.pedido.repetidas) || (registro.geracao && registro.geracao.repetidas) || []
+        });
+        travarEdicao(true);
+        document.getElementById('gpAvisos').textContent = '';
+        document.getElementById('gpConcurso').textContent = registro.concurso || '--';
+        aplicarJogos(registro.geracao || {});
+        document.getElementById('gpGerar').disabled = true;
+        conferirSalvo(registro.concurso, registro.geracao || {});
+    }
+    function semRegistro(concurso) {
+        modoHistorico = true;
+        ctx = {concurso: concurso, padroes: [], linhas: [], leitura: {}, dezenas: [], sugestao: []};
+        desenharContexto({linhas: [], repetidas: []});
+        travarEdicao(true);
+        saida.A.lista = [];
+        saida.B.lista = [];
+        saida.A.titulo = '';
+        saida.B.titulo = '';
+        pintarSaida();
+        setAcoes(false);
+        document.getElementById('gpGerar').disabled = true;
+        document.getElementById('gpConcurso').textContent = concurso;
+        document.getElementById('gpAvisos').textContent = 'Não há geração gravada para o concurso ' + concurso + '.';
+        document.getElementById('gpBadge').textContent = 'Sem registro';
+        document.getElementById('gpConferir').innerHTML = '';
+    }
+    function carregarHistorico(concurso, id) {
+        var minha = ++consulta;
+        var url = '/desdobramento/api/geracao-padrao/historico?concurso=' + encodeURIComponent(concurso);
+        if (id) url += '&id=' + encodeURIComponent(id);
+        fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+            if (minha !== consulta) return;
+            if (Number(document.getElementById('gpConcursoSel').value) !== Number(concurso)) return;
+            preencherGeracoes((data && data.itens) || [], data && data.registro && data.registro.id);
+            if (!data || data.status !== 'success' || !data.registro) {
+                semRegistro(concurso);
+                return;
+            }
+            aplicarRegistro(data.registro);
+        }).catch(function () {
+            if (minha !== consulta) return;
+            semRegistro(concurso);
+        });
+    }
+    function restaurarAoVivo() {
+        consulta += 1;
+        modoHistorico = false;
+        ctx = ctxAoVivo;
+        document.getElementById('gpGeracaoWrap').hidden = true;
+        if (estadoAoVivo) {
+            desenharContexto({linhas: estadoAoVivo.linhas, repetidas: estadoAoVivo.repetidas});
+            saida = estadoAoVivo.saida;
+            pintarSaida();
+            var total = saida.A.lista.length + saida.B.lista.length;
+            setAcoes(!!total);
+            document.getElementById('gpAvisos').textContent = estadoAoVivo.avisos || '';
+            document.getElementById('gpBadge').textContent = estadoAoVivo.badge || 'Aguardando';
+            if (total) conferirSalvo(ctx.concurso, {grupo_a: saida.A.lista, grupo_b: saida.B.lista, repetidas: estadoAoVivo.repetidas});
+            else document.getElementById('gpConferir').innerHTML = '';
+        } else {
+            desenharContexto();
+            saida.A.lista = [];
+            saida.B.lista = [];
+            pintarSaida();
+            setAcoes(false);
+            document.getElementById('gpAvisos').textContent = '';
+            document.getElementById('gpBadge').textContent = 'Aguardando';
+            document.getElementById('gpConferir').innerHTML = '';
+        }
+        travarEdicao(false);
+        document.getElementById('gpGerar').disabled = false;
+    }
+    document.getElementById('gpConcursoSel').addEventListener('change', function () {
+        if (preenchendo || !ctxAoVivo) return;
+        var n = Number(this.value);
+        if (n === Number(ctxAoVivo.concurso)) {
+            restaurarAoVivo();
+            return;
+        }
+        if (!modoHistorico) guardarAoVivo();
+        carregarHistorico(n);
+    });
+    document.getElementById('gpGeracaoSel').addEventListener('change', function () {
+        if (preenchendoGeracao) return;
+        var concurso = Number(document.getElementById('gpConcursoSel').value);
+        carregarHistorico(concurso, this.value);
+    });
+
     document.getElementById('gpGerar').addEventListener('click', function () {
         var botao = document.getElementById('gpGerar');
         var badge = document.getElementById('gpBadge');
@@ -427,11 +661,12 @@
         document.getElementById('gpAvisos').textContent = '';
         document.getElementById('gpSaida').innerHTML = '';
         setAcoes(false);
-        var repetidas = [].map.call(document.querySelectorAll('#gpReps input:checked'), function (el) { return Number(el.value); });
+        var repetidas = repetidasMarcadas();
+        var pedido = {linhas: linhas, repetidas: repetidas};
         fetch('/desdobramento/api/geracao-padrao', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({linhas: linhas, repetidas: repetidas})
+            body: JSON.stringify(pedido)
         }).then(function (r) { return r.json(); }).then(function (dados) {
             botao.disabled = false;
             if (dados && dados.meses && ctx) ctx.meses = dados.meses;
@@ -448,19 +683,24 @@
                 return;
             }
             document.getElementById('gpAvisos').textContent = '';
-            var repetidasTxt = (dados.repetidas || []).map(pad).join(' e ') || 'nenhuma';
-            saida.A.titulo = 'Grupo A: ' + (dados.grupo_a || []).length + ' apostas com as repetidas ' + repetidasTxt;
-            saida.A.lista = dados.grupo_a || [];
-            saida.A.campo = 'ordem';
-            saida.A.dir = 1;
-            saida.B.titulo = 'Grupo B: ' + (dados.grupo_b || []).length + ' apostas sem repetir dezena do concurso';
-            saida.B.lista = dados.grupo_b || [];
-            saida.B.campo = 'ordem';
-            saida.B.dir = 1;
-            pintarSaida();
-            var total = saida.A.lista.length + saida.B.lista.length;
-            if (badge) badge.textContent = total ? (total + ' apostas') : 'Sem jogos';
-            setAcoes(!!total);
+            aplicarJogos(dados);
+            conferirSalvo(dados.concurso || (ctx && ctx.concurso), dados);
+            fetch('/desdobramento/api/geracao-padrao/historico', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    concurso: dados.concurso || (ctx && ctx.concurso),
+                    pedido: pedido,
+                    contexto: ctx,
+                    geracao: dados
+                })
+            }).then(function (r) { return r.json(); }).then(function (salvo) {
+                if (!salvo || salvo.status !== 'success') {
+                    document.getElementById('gpAvisos').textContent = 'Os jogos foram gerados, mas o histórico não foi gravado.';
+                }
+            }).catch(function () {
+                document.getElementById('gpAvisos').textContent = 'Os jogos foram gerados, mas o histórico não foi gravado.';
+            });
         }).catch(function () {
             botao.disabled = false;
             if (badge) badge.textContent = 'Erro';
