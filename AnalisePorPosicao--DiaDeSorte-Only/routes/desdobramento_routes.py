@@ -126,11 +126,30 @@ def api_geracao_padrao_historico():
             concurso = request.args.get('concurso', type=int)
             if not concurso:
                 return jsonify({"status": "error", "message": "Informe o concurso."}), 400
+            from services.geracao_padrao_historico import ler_apostas_arquivo, montar_registro_apostas
+
+            registro = ler(concurso, request.args.get('id'))
+            if registro is None and not request.args.get('id'):
+                apostas = ler_apostas_arquivo(concurso)
+                if apostas:
+                    from models.sorteio_diadesorte import SorteioDiaDeSorte
+
+                    sorteio = SorteioDiaDeSorte.query.get(int(concurso))
+                    registro = montar_registro_apostas(
+                        concurso,
+                        apostas,
+                        {
+                            "dezenas": sorteio.dezenas_lista() if sorteio else [],
+                            "data": sorteio.data if sorteio else "",
+                            "mes": sorteio.mes_abrev() if sorteio else "",
+                            "mes_num": sorteio.mes_num if sorteio else None,
+                        },
+                    )
             return jsonify({
                 "status": "success",
                 "concurso": concurso,
                 "itens": listar(concurso),
-                "registro": ler(concurso, request.args.get('id')),
+                "registro": registro,
             })
         corpo = request.get_json(silent=True) or {}
         salvo = gravar(corpo)

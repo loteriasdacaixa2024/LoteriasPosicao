@@ -50,6 +50,21 @@ class HistoricoGeracaoTeste(unittest.TestCase):
         self.assertIsNone(historico.ler(10, "../segredo"))
         self.assertEqual(historico.listar(10), [])
 
+    def test_pasta_do_concurso_1362_vira_registro(self):
+        apostas = historico.ler_apostas_arquivo(1362)
+        self.assertIsNotNone(apostas)
+        self.assertEqual(len(apostas), 20)
+        registro = historico.montar_registro_apostas(1362, apostas, {
+            "dezenas": [4, 7, 11, 12, 23, 24, 29],
+            "data": "02/12/2026",
+            "mes": "Fev",
+        })
+        self.assertEqual(registro["origem"], "conferencia_apostas")
+        self.assertEqual(len(registro["geracao"]["grupo_a"]), 20)
+        self.assertEqual(registro["geracao"]["grupo_b"], [])
+        self.assertEqual(registro["pedido"]["repetidas"], [29])
+        self.assertEqual(registro["contexto"]["dezenas"], [4, 7, 11, 12, 23, 24, 29])
+
     def test_arquivo_e_json_valido(self):
         salvo = historico.gravar(self._corpo(7))
         caminho = os.path.join(self.tmp.name, "1363", salvo["id"] + ".json")

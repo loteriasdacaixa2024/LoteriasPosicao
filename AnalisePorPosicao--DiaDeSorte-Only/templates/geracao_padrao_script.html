@@ -505,24 +505,64 @@
             return '<span class="' + classe + '">' + pad(n) + '</span>';
         }).join('');
     }
-    function blocoConferir(rotulo, lista, marca, nucleo) {
+    function classeAcerto(qtd) {
+        if (qtd === 7) return ' is-premio';
+        if (qtd === 6) return ' is-destaque';
+        return '';
+    }
+    function seloAcerto(qtd) {
+        if (qtd === 7) return '<span class="gp-confere-selo">Prêmio máximo</span>';
+        if (qtd === 6) return '<span class="gp-confere-selo">6 pontos</span>';
+        return '';
+    }
+    function gradeAcertos(lista, marca, nucleo) {
+        var contagem = [];
+        var cards = (lista || []).map(function (ap) {
+            var nums = (ap.dezenas || []).map(Number);
+            var acertos = nums.filter(function (n) { return !!marca[n]; });
+            var qtd = acertos.length;
+            contagem[qtd] = (contagem[qtd] || 0) + 1;
+            if (!qtd) return null;
+            return {
+                ac: qtd,
+                ordem: ap.ordem,
+                html: '<article class="gp-confere-card' + classeAcerto(qtd) + '">' + seloAcerto(qtd) + '<strong class="gp-confere-qtd">' + qtd + '</strong><div class="gp-confere-bolas">' + chipsDe(acertos, marca, nucleo) + '</div></article>'
+            };
+        }).filter(Boolean).sort(function (a, b) { return b.ac - a.ac || a.ordem - b.ordem; });
+        var faixas = [];
+        for (var i = 7; i >= 1; i--) {
+            if (!contagem[i]) continue;
+            faixas.push('<span class="gp-faixa' + classeAcerto(i) + '">' + contagem[i] + ' com ' + i + (i === 1 ? ' acerto' : ' acertos') + '</span>');
+        }
+        return {
+            faixas: faixas.join(' · '),
+            premio: contagem[7] || 0,
+            destaque: contagem[6] || 0,
+            html: '<div class="gp-confere-grade">' + cards.map(function (item) { return item.html; }).join('') + '</div>'
+        };
+    }
+    function blocoConferir(rotulo, lista, marca, nucleo, soAcertos) {
         var contagem = [];
         var linhasHtml = (lista || []).map(function (ap) {
             var nums = (ap.dezenas || []).map(Number);
-            var ac = nums.filter(function (n) { return !!marca[n]; }).length;
+            var acertos = nums.filter(function (n) { return !!marca[n]; });
+            var ac = acertos.length;
             contagem[ac] = (contagem[ac] || 0) + 1;
+            if (soAcertos && !ac) return null;
             return {
                 ac: ac,
                 ordem: ap.ordem,
-                html: '<div class="dl-confere-aposta"><span class="gp-confere-qtd">' + ac + '</span>' + chipsDe(nums, marca, nucleo) + '</div>'
+                html: '<div class="dl-confere-aposta' + classeAcerto(ac) + '"><span class="gp-confere-qtd">' + ac + '</span>' + chipsDe(soAcertos ? acertos : nums, marca, nucleo) + '</div>'
             };
-        }).sort(function (a, b) { return b.ac - a.ac || a.ordem - b.ordem; });
+        }).filter(Boolean).sort(function (a, b) { return b.ac - a.ac || a.ordem - b.ordem; });
         var faixas = [];
-        for (var i = 7; i >= 0; i--) {
+        for (var i = 7; i >= (soAcertos ? 1 : 0); i--) {
             if (!contagem[i]) continue;
             faixas.push(contagem[i] + ' com ' + i + (i === 1 ? ' acerto' : ' acertos'));
         }
-        return '<h3 class="gp-grupo">' + esc(rotulo) + '</h3>'
+        if (soAcertos && !linhasHtml.length) return '';
+        var titulo = rotulo ? '<h3 class="gp-grupo">' + esc(rotulo) + '</h3>' : '';
+        return titulo
             + '<p class="dl-confere-faixa">' + (faixas.join(' · ') || 'Nenhuma aposta.') + '</p>'
             + linhasHtml.map(function (item) { return item.html; }).join('');
     }
@@ -546,28 +586,100 @@
             var nucleo = {};
             ((geracao && geracao.repetidas) || []).forEach(function (n) { nucleo[Number(n)] = true; });
             var sairam = Object.keys(nucleo).map(Number).filter(function (n) { return marca[n]; }).sort(function (a, b) { return a - b; });
+            var visto = {};
+            var acertados = [];
+            [(geracao.grupo_a || []), (geracao.grupo_b || [])].forEach(function (lista) {
+                lista.forEach(function (ap) {
+                    (ap.dezenas || []).forEach(function (n) {
+                        n = Number(n);
+                        if (marca[n] && !visto[n]) {
+                            visto[n] = true;
+                            acertados.push(n);
+                        }
+                    });
+                });
+            });
+            acertados.sort(function (a, b) { return a - b; });
+            if (modoHistorico) {
+                var grade = gradeAcertos((geracao.grupo_a || []).concat(geracao.grupo_b || []), marca, nucleo);
+                var festa = grade.premio
+                    ? '<p class="gp-confere-festa">7 acertos: prêmio máximo.</p>'
+                    : '';
+                painel.innerHTML = '<div class="gp-confere-painel">'
+                    + '<section class="gp-confere-topo' + (grade.premio ? ' is-premio' : '') + '">'
+                    + '<p>Concurso <strong>' + alvo + '</strong>, o seguinte ao ' + concursoBase + '. Só os números que saíram nesse sorteio.</p>'
+                    + festa
+                    + '<div class="dl-confere-sorteio">' + (acertados.length ? chipsDe(acertados, marca, nucleo) : '<span class="gp-leitura-vazio">Nenhum número acertado.</span>') + '</div>'
+                    + (sairam.length ? '<p>Repetida do núcleo entre eles: ' + sairam.map(pad).join(' ') + '.</p>' : '')
+                    + '<p class="dl-confere-faixa">' + (grade.faixas || 'Nenhum acerto.') + '</p>'
+                    + '<p class="gp-confere-legenda">O número grande é quantos acertos o jogo teve. Dourado: repetida do núcleo.</p>'
+                    + '</section>'
+                    + grade.html
+                    + '</div>';
+                return;
+            }
             painel.innerHTML = '<div class="dl-confere">'
                 + '<p>Concurso <strong>' + alvo + '</strong>, o seguinte ao ' + concursoBase + '.</p>'
                 + '<div class="dl-confere-sorteio">' + chipsDe(oficiais, marca, nucleo) + '</div>'
                 + '<p class="dl-confere-faixa">Repetidas do núcleo que saíram: ' + (sairam.length ? sairam.map(pad).join(' ') : 'nenhuma') + '.</p>'
                 + '<p class="gp-confere-legenda">Verde: dezena acertada. Dourado: repetida do núcleo que também saiu. O número à esquerda é a quantidade de acertos do jogo.</p>'
-                + blocoConferir('Grupo A', geracao.grupo_a, marca, nucleo)
-                + blocoConferir('Grupo B', geracao.grupo_b, marca, nucleo)
+                + blocoConferir('Grupo A', geracao.grupo_a, marca, nucleo, false)
+                + blocoConferir('Grupo B', geracao.grupo_b, marca, nucleo, false)
                 + '</div>';
         }).catch(function () {
             painel.innerHTML = '<div class="dl-confere"><p>Não foi possível ler o concurso ' + alvo + '.</p></div>';
         });
     }
+    function completarConferencia(registro) {
+        var ger = registro.geracao || {};
+        var catalogo = (ctxAoVivo && ctxAoVivo.padroes) || [];
+        function numeroDe(texto) {
+            var achou = catalogo.filter(function (p) { return String(p.padrao).trim() === String(texto || '').trim(); })[0];
+            return achou ? Number(achou.n) : 0;
+        }
+        ['grupo_a', 'grupo_b'].forEach(function (chave) {
+            (ger[chave] || []).forEach(function (ap) {
+                if (!ap.n) ap.n = numeroDe(ap.padrao_inicial);
+            });
+        });
+        function contar(lista) {
+            var ordem = [];
+            var cont = {};
+            (lista || []).forEach(function (ap) {
+                if (!ap.n) return;
+                if (!cont[ap.n]) ordem.push(ap.n);
+                cont[ap.n] = (cont[ap.n] || 0) + 1;
+            });
+            return {ordem: ordem, cont: cont};
+        }
+        var grupoA = contar(ger.grupo_a);
+        var grupoB = contar(ger.grupo_b);
+        var visto = {};
+        registro.pedido = registro.pedido || {};
+        registro.pedido.linhas = grupoA.ordem.concat(grupoB.ordem).filter(function (n) {
+            if (visto[n]) return false;
+            visto[n] = true;
+            return true;
+        }).map(function (n) {
+            return {n: n, qtd: Math.max(grupoA.cont[n] || 0, grupoB.cont[n] || 0)};
+        });
+        if (catalogo.length) registro.contexto.padroes = catalogo;
+    }
+    function cenarioHistorico(ligado) {
+        raiz.classList.toggle('gp-historico', !!ligado);
+    }
     function aplicarRegistro(registro) {
         modoHistorico = true;
+        cenarioHistorico(true);
         ctx = registro.contexto || {};
+        if (registro.origem === 'conferencia_apostas') completarConferencia(registro);
         if (registro.geracao && registro.geracao.meses) ctx.meses = registro.geracao.meses;
         desenharContexto({
             linhas: (registro.pedido && registro.pedido.linhas) || [],
             repetidas: (registro.pedido && registro.pedido.repetidas) || (registro.geracao && registro.geracao.repetidas) || []
         });
         travarEdicao(true);
-        document.getElementById('gpAvisos').textContent = '';
+        document.getElementById('gpAvisos').textContent = registro.aviso || '';
         document.getElementById('gpConcurso').textContent = registro.concurso || '--';
         aplicarJogos(registro.geracao || {});
         document.getElementById('gpGerar').disabled = true;
@@ -575,6 +687,7 @@
     }
     function semRegistro(concurso) {
         modoHistorico = true;
+        cenarioHistorico(true);
         ctx = {concurso: concurso, padroes: [], linhas: [], leitura: {}, dezenas: [], sugestao: []};
         desenharContexto({linhas: [], repetidas: []});
         travarEdicao(true);
@@ -611,6 +724,7 @@
     function restaurarAoVivo() {
         consulta += 1;
         modoHistorico = false;
+        cenarioHistorico(false);
         ctx = ctxAoVivo;
         document.getElementById('gpGeracaoWrap').hidden = true;
         if (estadoAoVivo) {

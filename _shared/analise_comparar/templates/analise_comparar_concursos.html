@@ -102,6 +102,7 @@
     }
     .dez-ball.rep-v { box-shadow: 0 0 0 3px #198754; }
     .dez-ball.rep-p { box-shadow: 0 0 0 3px #0d6efd; }
+    .dez-ball.rep-v.rep-p { box-shadow: 0 0 0 3px #198754, 0 0 0 6px #0d6efd; }
     .legenda-comp { font-size: .75rem; color: #666; }
     .legenda-comp span {
         display: inline-block; width: 14px; height: 14px; border-radius: 3px;
@@ -1189,17 +1190,29 @@
             : rv.dezenas;
         document.getElementById('resumoBolas').innerHTML = bolas.map(n => {
             let cls = 'dez-ball';
-            if (repV.has(n)) cls += ' rep-v';
-            if (repP.has(n)) cls += ' rep-p';
+            const noVolante = repV.has(n);
+            const naPosicao = repP.has(n);
+            if (modoAtual === 'volante' && noVolante) cls += ' rep-v';
+            else if (modoAtual === 'posicional' && naPosicao) cls += ' rep-p';
+            else if (modoAtual === 'hibrido' || data.layout === 'colunas') {
+                if (noVolante) cls += ' rep-v';
+                if (naPosicao) cls += ' rep-p';
+            }
             return `<span class="${cls}">${pad(n)}</span>`;
         }).join('') || '<span class="text-muted">Nenhuma</span>';
 
+        const pares = bolas.filter(n => n % 2 === 0).length;
+        const grupo = modoAtual === 'posicional' ? 'posição' : 'volante';
         document.getElementById('resumoParImpar').innerHTML = data.layout === 'grid'
-            ? `Pares: <strong>${rv.pares}</strong> · Ímpares: <strong>${rv.impares}</strong> (grupo volante)`
+            ? `Pares: <strong>${pares}</strong> · Ímpares: <strong>${bolas.length - pares}</strong> (${grupo})`
             : '';
+        const nPos = rp.quantidade;
+        const rotuloPos = data.layout === 'colunas'
+            ? (nPos === 1 ? 'coluna igual' : 'colunas iguais')
+            : (nPos === 1 ? 'posição igual' : 'posições iguais');
         document.getElementById('resumoPosicional').innerHTML =
             (modoAtual !== 'volante' || data.layout === 'colunas')
-                ? `Posicional: <strong>${rp.quantidade}</strong> ${data.layout === 'colunas' ? 'colunas iguais' : 'posições iguais'}`
+                ? `Posicional: <strong>${nPos}</strong> ${rotuloPos}`
                 : '';
 
         renderExtra(data);
