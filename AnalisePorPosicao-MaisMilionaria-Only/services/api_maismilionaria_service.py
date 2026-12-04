@@ -15,11 +15,15 @@ class ApiMaisMilionariaService:
 
     @staticmethod
     def _get(url: str, timeout: int = 30):
-        kwargs = {"headers": ApiMaisMilionariaService.get_headers(), "timeout": timeout}
-        try:
-            return requests.get(url, verify=certifi.where(), **kwargs)
-        except requests.exceptions.SSLError:
-            return requests.get(url, verify=False, **kwargs)
+        headers = ApiMaisMilionariaService.get_headers()
+        ultimo_erro = None
+        for verify in (certifi.where(), False):
+            try:
+                return requests.get(url, headers=headers, timeout=timeout, verify=verify)
+            except requests.exceptions.RequestException as exc:
+                ultimo_erro = exc
+        if ultimo_erro:
+            raise ultimo_erro
 
     @staticmethod
     def buscar_ultimo_concurso(timeout: int = 30) -> int:
@@ -58,7 +62,7 @@ class ApiMaisMilionariaService:
         total = SorteioMaisMilionaria.query.count()
         min_local = db.session.query(db.func.min(SorteioMaisMilionaria.concurso)).scalar()
         max_local = db.session.query(db.func.max(SorteioMaisMilionaria.concurso)).scalar()
-        ultimo_api = ApiMaisMilionariaService.buscar_ultimo_concurso(timeout=8)
+        ultimo_api = ApiMaisMilionariaService.buscar_ultimo_concurso(timeout=20)
         alvo = ultimo_api or max_local or 0
         faltantes = 0
         if alvo:

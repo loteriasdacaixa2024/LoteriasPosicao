@@ -18,17 +18,22 @@ class ApiDiaDeSorteService:
 
     @staticmethod
     def _get(url: str, timeout: int = 30):
-        kwargs = {"headers": ApiDiaDeSorteService.get_headers(), "timeout": timeout}
-        try:
-            return requests.get(url, verify=certifi.where(), **kwargs)
-        except requests.exceptions.SSLError:
-            return requests.get(url, verify=False, **kwargs)
+        headers = ApiDiaDeSorteService.get_headers()
+        ultimo_erro = None
+        for verify in (certifi.where(), False):
+            try:
+                return requests.get(url, headers=headers, timeout=timeout, verify=verify)
+            except requests.exceptions.RequestException as exc:
+                ultimo_erro = exc
+        if ultimo_erro:
+            raise ultimo_erro
 
     @staticmethod
     def buscar_ultimo_concurso(timeout: int = 30) -> int:
         try:
             r = ApiDiaDeSorteService._get(BASE_URL, timeout=timeout)
             if r.status_code != 200:
+                print(f"[API Caixa] HTTP {r.status_code} ao buscar o último concurso")
                 return 0
             d = r.json()
             return int(d.get("numero") or d.get("numeroConcurso") or 0)
@@ -134,7 +139,7 @@ class ApiDiaDeSorteService:
         total = SorteioDiaDeSorte.query.count()
         min_local = db.session.query(db.func.min(SorteioDiaDeSorte.concurso)).scalar()
         max_local = db.session.query(db.func.max(SorteioDiaDeSorte.concurso)).scalar()
-        ultimo_api = ApiDiaDeSorteService.buscar_ultimo_concurso(timeout=8)
+        ultimo_api = ApiDiaDeSorteService.buscar_ultimo_concurso(timeout=20)
         alvo = ultimo_api or max_local or 0
         faltantes = 0
         if alvo:
@@ -145,10 +150,10 @@ class ApiDiaDeSorteService:
         api_offline = ultimo_api == 0 and (max_local or 0) > 0
         completo = faltantes == 0 and total > 0 and (min_local or 0) == 1 and ultimo_api > 0
         return {
+            **ApiDiaDeSorteService.status_ganhadores(),
             "total_registros": total, "concurso_minimo": min_local or 0, "concurso_maximo": max_local or 0,
             "ultimo_concurso_api": ultimo_api, "alvo_sincronizacao": alvo, "concursos_faltantes": faltantes,
             "api_offline": api_offline, "completo": completo, "precisa_sincronizar": faltantes > 0 or total == 0,
-            **ApiDiaDeSorteService.status_ganhadores(),
         }
 
     @staticmethod

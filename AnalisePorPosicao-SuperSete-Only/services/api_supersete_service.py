@@ -1,3 +1,4 @@
+import certifi
 import requests
 from typing import Any, Dict
 
@@ -11,16 +12,30 @@ class ApiSuperSeteService:
     def get_headers(): return {"Accept": "application/json", "User-Agent": "Mozilla/5.0"}
 
     @staticmethod
-    def buscar_ultimo_concurso(timeout: int = 10) -> int:
+    def _get(url: str, timeout: int = 30):
+        headers = ApiSuperSeteService.get_headers()
+        ultimo_erro = None
+        for verify in (certifi.where(), False):
+            try:
+                return requests.get(url, headers=headers, timeout=timeout, verify=verify)
+            except requests.exceptions.RequestException as exc:
+                ultimo_erro = exc
+        if ultimo_erro:
+            raise ultimo_erro
+
+    @staticmethod
+    def buscar_ultimo_concurso(timeout: int = 20) -> int:
         try:
-            r = requests.get(BASE_URL, headers=ApiSuperSeteService.get_headers(), timeout=timeout)
+            r = ApiSuperSeteService._get(BASE_URL, timeout=timeout)
             if r.status_code == 200:
                 j = r.json()
                 for key in ("numero", "numeroConcurso", "numeroConcursoUltimo", "concurso"):
                     if j.get(key):
                         return int(j[key])
-        except Exception:
-            pass
+            else:
+                print(f"[API Caixa] HTTP {r.status_code} ao buscar o último concurso")
+        except Exception as exc:
+            print(f"[API Caixa] Erro: {exc}")
         return 0
 
     @staticmethod
@@ -28,7 +43,7 @@ class ApiSuperSeteService:
         total = SorteioSuperSete.query.count()
         min_local = db.session.query(db.func.min(SorteioSuperSete.concurso)).scalar()
         max_local = db.session.query(db.func.max(SorteioSuperSete.concurso)).scalar()
-        ultimo_api = ApiSuperSeteService.buscar_ultimo_concurso(timeout=8)
+        ultimo_api = ApiSuperSeteService.buscar_ultimo_concurso(timeout=20)
         alvo = ultimo_api or max_local or 0
         faltantes = 0
         api_offline = ultimo_api == 0 and (max_local or 0) > 0
@@ -55,7 +70,7 @@ class ApiSuperSeteService:
     @staticmethod
     def buscar_concurso_especifico(numero):
         try:
-            r = requests.get(f"{BASE_URL}{numero}", headers=ApiSuperSeteService.get_headers(), timeout=10)
+            r = ApiSuperSeteService._get(f"{BASE_URL}{numero}", timeout=20)
             if r.status_code == 200: return r.json()
         except: pass
         return None

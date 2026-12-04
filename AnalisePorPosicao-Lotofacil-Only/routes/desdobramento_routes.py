@@ -119,3 +119,11 @@ def api_deletar_desdobramento(id):
         return jsonify({"status": "success", "sucesso": True})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
+
+import os as _gp_os
+import sys as _gp_sys
+_GP_SHARED = _gp_os.path.abspath(_gp_os.path.join(_gp_os.path.dirname(__file__), "..", "..", "_shared"))
+if _GP_SHARED not in _gp_sys.path:
+    _gp_sys.path.insert(0, _GP_SHARED)
+from geracao_padrao.rota import registrar_geracao_padrao
+registrar_geracao_padrao(desdobramento_bp, 'lotofacil')

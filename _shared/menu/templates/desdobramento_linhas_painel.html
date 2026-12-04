@@ -33,15 +33,15 @@
         </label>
     </div>
     <div class="dl-card">
-        <h3>Padrões que cabem nestas dezenas <span class="dl-soma" id="dlSomaPadroes"></span></h3>
+        <h3>Padrões que cabem nestas dezenas <span class="dl-soma" id="dlSomaPadroes"></span> <i class="fas fa-info-circle" title="Cada padrão diz quantas dezenas vêm de cada linha. Mede vezes, atraso e quantas apostas gera. Clique em Este para abrir as combinações."></i></h3>
         <div class="dl-tabela-wrap">
             <table class="dl-tabela tabela-ordenavel">
                 <thead>
                     <tr>
-                        <th data-tipo="num">Vezes</th>
-                        <th data-tipo="num">Atraso</th>
-                        <th data-tipo="num">Apostas</th>
-                        <th data-tipo="txt">Padrão</th>
+                        <th data-tipo="num" title="Quantas vezes este padrão já saiu. Quanto maior, mais comum no histórico.">Vezes</th>
+                        <th data-tipo="num" title="Concursos desde a última saída deste padrão.">Atraso</th>
+                        <th data-tipo="num" title="Quantas apostas este padrão gera com as dezenas das linhas.">Apostas</th>
+                        <th data-tipo="txt" title="Quantidade de dezenas tirada de cada linha, na ordem das linhas do resumo.">Padrão</th>
                         <th data-ordem="nao">Arquivo</th>
                     </tr>
                 </thead>
@@ -106,24 +106,24 @@
             <button type="button" id="dlConferir" class="dl-conferir" disabled>Conferir no concurso seguinte</button>
         </div>
         <div id="dlUltimo" class="dl-ultimo"></div>
-        <h3 id="dlCombTitulo">Combinações</h3>
+        <h3 id="dlCombTitulo">Combinações <i class="fas fa-info-circle" title="Lista as apostas do padrão. Mede pares, ímpares, soma, sequências, finais e diagonais, e se a soma está na média. Marque as que quiser copiar ou baixar."></i></h3>
         <div class="dl-tabela-wrap">
             <table class="dl-tabela dl-apostas" id="dlApostas">
                 <thead id="dlApostasHead">
                     <tr>
                         <th data-ordem="nao"><input type="checkbox" id="dlChkPagina" title="Marcar ou limpar esta página"></th>
                         <th data-campo="n">#</th>
-                        <th data-campo="padrao">Padrão</th>
-                        <th data-campo="aposta">Aposta</th>
-                        <th data-campo="pares">Pares</th>
-                        <th data-campo="impares">Ímpares</th>
-                        <th data-campo="seq">Sequências</th>
-                        <th data-campo="finais">Finais iguais</th>
-                        <th data-campo="diag">Diagonais</th>
-                        <th data-campo="soma">Soma</th>
-                        <th data-campo="digitos">Dígitos</th>
-                        <th data-campo="qtd">Qtd</th>
-                        <th data-campo="status">Status</th>
+                        <th data-campo="padrao" title="Distribuição de linhas desta aposta.">Padrão</th>
+                        <th data-campo="aposta" title="Dezenas do jogo, em ordem.">Aposta</th>
+                        <th data-campo="pares" title="Quantas dezenas pares a aposta tem.">Pares</th>
+                        <th data-campo="impares" title="Quantas dezenas ímpares a aposta tem.">Ímpares</th>
+                        <th data-campo="seq" title="Dezenas seguidas dentro da aposta.">Sequências</th>
+                        <th data-campo="finais" title="Dezenas que terminam com o mesmo algarismo.">Finais iguais</th>
+                        <th data-campo="diag" title="Pares ligados na diagonal do volante.">Diagonais</th>
+                        <th data-campo="soma" title="Soma das dezenas, comparada com a média histórica do mesmo padrão.">Soma</th>
+                        <th data-campo="digitos" title="Dígitos distintos que aparecem nas dezenas.">Dígitos</th>
+                        <th data-campo="qtd" title="Quantidade de dezenas da aposta.">Qtd</th>
+                        <th data-campo="status" title="Dentro da média, próxima ou fora da faixa da soma. O filtro de cima usa esta medida.">Status</th>
                         <th data-ordem="nao">Ações</th>
                     </tr>
                 </thead>
@@ -134,7 +134,7 @@
         <div id="dlConferirOut"></div>
     </div>
     <div class="dl-card">
-        <h3>Arquivo</h3>
+        <h3>Arquivo <i class="fas fa-info-circle" title="Prepara o texto das apostas. Apague as linhas que não quiser e só então baixe TXT ou CSV."></i></h3>
         <div class="dl-acoes">
             <button type="button" id="dlPrepararTodos">Preparar todos</button>
             <button type="button" id="dlPreparar">Preparar este padrão</button>

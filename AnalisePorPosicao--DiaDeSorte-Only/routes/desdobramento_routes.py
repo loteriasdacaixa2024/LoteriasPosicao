@@ -4,6 +4,7 @@ from flask import Blueprint, jsonify, render_template, request
 
 from services.ciclo_service import CicloDiaDeSorteService
 from services.desdobramento_service import DesdobramentoDiaDeSorteService
+from services.geracao_padrao_service import GeracaoPadraoService
 
 desdobramento_bp = Blueprint('desdobramento', __name__)
 MAX_DEZENA = 31
@@ -101,6 +102,17 @@ def api_buscar_desdobramento(id):
         if not detalhes:
             return jsonify({"status": "error", "message": "Desdobramento não encontrado."}), 404
         return jsonify({"status": "success", "desdobramento": detalhes})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@desdobramento_bp.route('/api/geracao-padrao', methods=['GET', 'POST'])
+def api_geracao_padrao():
+    try:
+        if request.method == 'GET':
+            return jsonify(GeracaoPadraoService.contexto())
+        pedido = request.get_json(silent=True) or {}
+        return jsonify(GeracaoPadraoService.gerar(pedido))
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 

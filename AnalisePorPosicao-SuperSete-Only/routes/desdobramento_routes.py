@@ -27,3 +27,11 @@ def api_gerar():
     if len(apostas) > 2187:
         return jsonify({"status": "error", "message": "Combinações acima do limite (2187 = 3^7). Reduza os dígitos por coluna."}), 400
     return jsonify({"status": "success", "total": len(apostas), "apostas": apostas})
+
+import os as _gp_os
+import sys as _gp_sys
+_GP_SHARED = _gp_os.path.abspath(_gp_os.path.join(_gp_os.path.dirname(__file__), "..", "..", "_shared"))
+if _GP_SHARED not in _gp_sys.path:
+    _gp_sys.path.insert(0, _GP_SHARED)
+from geracao_padrao.rota import registrar_geracao_padrao
+registrar_geracao_padrao(desdobramento_bp, 'supersete')

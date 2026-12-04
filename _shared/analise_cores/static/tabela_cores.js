@@ -7,7 +7,7 @@
     var dados = null;
     var modelo = "crescente";
     var ORDEM = {
-        principal: { key: "concurso", dir: "asc" },
+        principal: { key: "concurso", dir: "desc" },
         intervalos: { key: "ordem", dir: "asc" },
         meses: { key: "ordem", dir: "asc" },
         aposta: { key: "ordem", dir: "asc" }
@@ -335,6 +335,6 @@
         desenhar();
     });
 
-    marcarJanela(10);
-    carregar(null, null);
+    marcarJanela(0);
+    carregar(1, 999999);
 })();

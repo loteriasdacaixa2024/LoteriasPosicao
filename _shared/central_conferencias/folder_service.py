@@ -135,6 +135,84 @@ def _mes_num(valor) -> Optional[int]:
     return _MESES.get(txt)
 
 
+_MES_ABREV = ("", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez")
+
+
+def _json_e_copia(nome: str) -> bool:
+    """apostas_.json e apostas__.json são rascunhos; o anual e os demais JSON entram na varredura."""
+    baixo = nome.lower()
+    if not baixo.endswith(".json"):
+        return True
+    if "copia" in baixo or "cópia" in baixo:
+        return True
+    return re.fullmatch(r"apostas_+\.json", baixo) is not None
+
+
+_HEAP_SEQ = 0
+
+
+def _guardar_heap(heap: list, limite: int, chave: Tuple, item: Dict[str, Any]) -> None:
+    global _HEAP_SEQ
+    _HEAP_SEQ += 1
+    pacote = (chave, _HEAP_SEQ, item)
+    if len(heap) < limite:
+        heapq.heappush(heap, pacote)
+    elif chave > heap[0][0]:
+        heapq.heapreplace(heap, pacote)
+
+
+def _bits_mascara(mask: int, dmin: int) -> List[int]:
+    saida: List[int] = []
+    while mask:
+        bit = (mask & -mask).bit_length() - 1
+        saida.append(bit + dmin)
+        mask &= mask - 1
+    return saida
+
+
+def _texto_acerto(acertos: int, mes_ok: bool) -> Optional[str]:
+    if not acertos:
+        return "mês" if mes_ok else None
+    texto = f"{int(acertos)} dezenas"
+    if mes_ok:
+        texto += " + mês"
+    return texto
+
+
+def _medir_acertos(masks: List[int], draws: List[Tuple[int, int, Optional[int]]], concurso_origem: int, combo: int):
+    """Compara um lote de apostas com todos os sorteios. Máscaras cabem em 64 bits."""
+    import numpy as np
+
+    quantidade = len(masks)
+    n = len(draws)
+    dmasks = np.fromiter((int(d[1]) for d in draws), dtype=np.uint64, count=n)
+    concursos = np.fromiter((int(d[0]) for d in draws), dtype=np.int32, count=n)
+    meses = np.fromiter((int(d[2] or 0) for d in draws), dtype=np.int16, count=n)
+    idx_proprio = -1
+    for i, concurso in enumerate(concursos.tolist()):
+        if int(concurso) == int(concurso_origem):
+            idx_proprio = i
+            break
+    apostas = np.asarray(masks, dtype=np.uint64)
+    melhor = np.empty(quantidade, dtype=np.uint8)
+    vezes = np.empty(quantidade, dtype=np.int16)
+    pos = np.empty(quantidade, dtype=np.int32)
+    proprio = np.full(quantidade, -1, dtype=np.int16)
+    eventos = np.zeros(combo + 1, dtype=np.int64)
+    for start in range(0, quantidade, 8192):
+        end = min(start + 8192, quantidade)
+        hits = np.bitwise_count(apostas[start:end, None] & dmasks)
+        hits = np.minimum(hits, combo).astype(np.uint8, copy=False)
+        eventos += np.bincount(hits.ravel(), minlength=combo + 1)
+        mel = hits.max(axis=1)
+        melhor[start:end] = mel
+        pos[start:end] = hits.shape[1] - 1 - np.argmax(hits[:, ::-1], axis=1)
+        vezes[start:end] = np.where(mel > 0, (hits == mel[:, None]).sum(axis=1), 0)
+        if idx_proprio >= 0:
+            proprio[start:end] = hits[:, idx_proprio]
+    return melhor, vezes, pos, proprio, eventos, idx_proprio, dmasks, concursos, meses
+
+
 _PRECO_VOLANTE_CACHE: Dict[Tuple[str, int], float] = {}
 _ABS_PASTA_CACHE: Dict[str, Dict[str, Any]] = {}
 _ABS_PASTA_LOCK = threading.Lock()
@@ -1410,7 +1488,356 @@ class ConferenciaApostasFolderService:
             apostas = []
         return apostas if isinstance(apostas, list) else []
 
+    def _varredura_direta(self) -> bool:
+        if _scoring_positional(self.cfg):
+            return False
+        if self.cfg.get("dois_sorteios") or self.cfg.get("has_trevos"):
+            return False
+        return True
+
+    def _min_faixa(self) -> int:
+        menor = None
+        for minimo, _rotulo in self.cfg.get("faixas") or []:
+            if not minimo:
+                continue
+            minimo = int(minimo)
+            menor = minimo if menor is None else min(menor, minimo)
+        return menor if menor is not None else int(self.combo)
+
+    def _rotulo_faixa(self, acertos: int, mes_ok: bool) -> Optional[str]:
+        _minimo, label = _faixa_combo(acertos, bool(mes_ok), self.cfg)
+        if not label:
+            return None
+        if mes_ok and label != "Mês" and self.cfg.get("has_mes"):
+            return f"{label} + mês"
+        return label
+
+    def _faixas_payload(self) -> List[Dict[str, Any]]:
+        vistos = set()
+        faixas = []
+        for minimo, rotulo in self.cfg.get("faixas") or []:
+            if not minimo or int(minimo) in vistos:
+                continue
+            vistos.add(int(minimo))
+            faixas.append({"minimo": int(minimo), "rotulo": rotulo})
+        faixas.sort(key=lambda item: -item["minimo"])
+        return faixas
+
+    def _listar_jsons_varredura(self) -> List[Tuple[str, int, str, str]]:
+        """(origem, concurso da pasta, caminho, nome do arquivo)."""
+        base = self.pasta_base()
+        if not os.path.isdir(base):
+            return []
+        achados: List[Tuple[str, int, str, str]] = []
+
+        def visitar(pasta: str, origem: str, numero: int) -> None:
+            try:
+                nomes = os.listdir(pasta)
+            except OSError:
+                return
+            jsons = [nome for nome in nomes if nome.lower().endswith(".json") and not _json_e_copia(nome)]
+            jsons.sort(key=lambda nome: (0 if nome.lower() == "apostas.json" else 1, nome.lower()))
+            for nome in jsons:
+                achados.append((origem, numero, os.path.join(pasta, nome), nome))
+            for filho in nomes:
+                if not filho.isdigit():
+                    continue
+                sub = os.path.join(pasta, filho)
+                if os.path.isdir(sub):
+                    visitar(sub, f"{origem}/{filho}", numero)
+
+        try:
+            raizes = os.listdir(base)
+        except OSError:
+            return []
+        for nome in raizes:
+            pasta = os.path.join(base, nome)
+            if not os.path.isdir(pasta):
+                continue
+            try:
+                numero = int(nome)
+            except ValueError:
+                continue
+            visitar(pasta, str(numero), numero)
+        achados.sort(key=lambda item: (-item[1], item[0], item[3].lower()))
+        return achados
+
+    def _caminho_json_origem(self, origem: str, arquivo: Optional[str]):
+        if not re.fullmatch(r"\d+(?:/\d+)?", origem or ""):
+            return None, "Origem inválida.", None
+        concurso_origem = int(origem.split("/")[0])
+        pasta = os.path.join(self.pasta_base(), *origem.split("/"))
+        if not os.path.isdir(pasta):
+            return None, f"Pasta {origem} não encontrada.", concurso_origem
+        if arquivo:
+            nome = os.path.basename(str(arquivo))
+            if nome != arquivo or not nome.lower().endswith(".json"):
+                return None, "Arquivo inválido.", concurso_origem
+            caminho = os.path.join(pasta, nome)
+            if not os.path.isfile(caminho):
+                return None, f"{nome} não encontrado em {origem}.", concurso_origem
+            return caminho, None, concurso_origem
+        caminho = _arquivo_json(pasta)
+        if not caminho:
+            return None, f"JSON não encontrado em {origem}.", concurso_origem
+        return caminho, None, concurso_origem
+
     def analise_retroativa(self) -> Dict[str, Any]:
+        if self._varredura_direta() and (int(self.dmax) - int(self.dmin)) < 64:
+            return self._analise_retroativa_varredura()
+        return self._analise_retroativa_classica()
+
+    def _analise_retroativa_varredura(self) -> Dict[str, Any]:
+        """Lê cada JSON das pastas e confere as apostas do concurso 1 até o último sorteio."""
+        import time
+
+        inicio = time.perf_counter()
+        cache = self._cache_sorteios_retro()
+        if not cache:
+            return {"sucesso": False, "mensagem": "Nenhum sorteio no banco. Sincronize na página inicial."}
+        arquivos = self._listar_jsons_varredura()
+        if not arquivos:
+            return {
+                "sucesso": False,
+                "mensagem": "Nenhum JSON de apostas encontrado nas pastas desta modalidade.",
+            }
+
+        dmin = int(self.dmin)
+        min_d = int(self.min_d)
+        max_d = int(self.max_d)
+        combo = int(self.combo)
+        tem_mes = bool(self.cfg.get("has_mes"))
+        min_premio = self._min_faixa()
+        bit_count = int.bit_count
+        draws: List[Tuple[int, int, Optional[int]]] = []
+        for draw in cache:
+            mask = 0
+            for n in draw["dezenas"]:
+                mask |= 1 << (int(n) - dmin)
+            draws.append((int(draw["concurso"]), mask, draw.get("mes_num")))
+        if not draws:
+            return {"sucesso": False, "mensagem": "Nenhum sorteio no banco. Sincronize na página inicial."}
+
+        por_melhor = [0] * (combo + 1)
+        eventos = [0] * (combo + 1)
+        total_apostas = 0
+        ignoradas = 0
+        premiadas_total = 0
+        meses_total = 0
+        melhores: list = []
+        pastas: List[Dict[str, Any]] = []
+
+        for origem, concurso_origem, caminho, nome in arquivos:
+            try:
+                apostas = self._ler_apostas_origem(caminho)
+            except (OSError, json.JSONDecodeError) as exc:
+                pastas.append({
+                    "origem": origem,
+                    "arquivo": nome,
+                    "concurso": concurso_origem,
+                    "apostas": 0,
+                    "erro": str(exc),
+                    "melhor": 0,
+                    "quantas": 0,
+                    "onde": None,
+                    "proprio_disponivel": False,
+                    "proprio_melhor": None,
+                    "premiadas": 0,
+                    "meses": 0,
+                    "por_melhor": {},
+                    "destaques": [],
+                    "no_concurso": [],
+                })
+                ignoradas += 1
+                continue
+
+            por_pasta = [0] * (combo + 1)
+            heap_pasta: list = []
+            heap_proprio: list = []
+            melhor_pasta = 0
+            quantas_pasta = 0
+            onde_pasta = None
+            proprio_disponivel = False
+            proprio_melhor = None
+            premiadas = 0
+            meses = 0
+            validas = 0
+
+            masks: List[int] = []
+            metas: List[Tuple[int, Optional[int]]] = []
+            for idx, aposta in enumerate(apostas, 1):
+                if not isinstance(aposta, dict):
+                    ignoradas += 1
+                    continue
+                numeros = aposta.get("numeros", [])
+                partes = re.findall(r"\d+", numeros) if isinstance(numeros, str) else numeros
+                mask = 0
+                invalida = False
+                for bruto in partes:
+                    try:
+                        valor = int(bruto)
+                    except (TypeError, ValueError):
+                        invalida = True
+                        break
+                    if valor < dmin or valor > self.dmax:
+                        invalida = True
+                        break
+                    mask |= 1 << (valor - dmin)
+                if invalida:
+                    ignoradas += 1
+                    continue
+                qtd = bit_count(mask)
+                if qtd < min_d or qtd > max_d:
+                    ignoradas += 1
+                    continue
+                numero = aposta.get("numero", idx)
+                try:
+                    numero = int(numero)
+                except (TypeError, ValueError):
+                    numero = idx
+                masks.append(mask)
+                metas.append((numero, _mes_num(aposta.get("mes")) if tem_mes else None))
+
+            validas = len(masks)
+            total_apostas += validas
+            if validas:
+                melhor_arr, vezes_arr, pos_arr, proprio_arr, ev_arr, idx_proprio, dmasks, concursos_arr, meses_arr = _medir_acertos(
+                    masks, draws, concurso_origem, combo,
+                )
+                import numpy as np
+                contagem = np.bincount(melhor_arr, minlength=combo + 1)
+                for nivel in range(min_premio, combo + 1):
+                    eventos[nivel] += int(ev_arr[nivel])
+                for nivel in range(combo + 1):
+                    por_pasta[nivel] = int(contagem[nivel])
+                    por_melhor[nivel] += por_pasta[nivel]
+                melhor_pasta = int(melhor_arr.max())
+                if melhor_pasta > 0:
+                    escolhidos = melhor_arr == melhor_pasta
+                    quantas_pasta = int(escolhidos.sum())
+                    onde_pasta = int(concursos_arr[pos_arr[escolhidos]].max())
+                proprio_disponivel = idx_proprio >= 0
+                mes_ok_proprio = None
+                if proprio_disponivel:
+                    proprio_melhor = int(proprio_arr.max())
+                    mes_sorte = int(meses_arr[idx_proprio])
+                    if mes_sorte:
+                        mes_ok_proprio = [
+                            meta[1] is not None and meta[1] == mes_sorte for meta in metas
+                        ]
+                        meses = sum(1 for ok in mes_ok_proprio if ok)
+                    premiadas = int((proprio_arr >= min_premio).sum())
+                for i, (numero, mes_aposta) in enumerate(metas):
+                    melhor = int(melhor_arr[i])
+                    vezes = int(vezes_arr[i])
+                    pos = int(pos_arr[i])
+                    concurso_melhor = int(concursos_arr[pos]) if melhor else None
+                    proprio_ac = int(proprio_arr[i])
+                    proprio_ac = None if proprio_ac < 0 else proprio_ac
+                    mes_melhor = mes_aposta is not None and int(meses_arr[pos]) == mes_aposta
+                    proprio_mes = bool(mes_ok_proprio[i]) if mes_ok_proprio is not None else False
+                    chave = (melhor, vezes, concurso_melhor or 0, -numero)
+                    guarda_pasta = len(heap_pasta) < 20 or chave > heap_pasta[0][0]
+                    guarda_global = melhor >= min_premio and (len(melhores) < 150 or chave > melhores[0][0])
+                    chave_propria = (proprio_ac or 0, 1 if proprio_mes else 0, -numero)
+                    guarda_proprio = proprio_ac is not None and proprio_ac >= min_premio and (
+                        len(heap_proprio) < 15 or chave_propria > heap_proprio[0][0]
+                    )
+                    if not guarda_pasta and not guarda_global and not guarda_proprio:
+                        continue
+                    mask = masks[i]
+                    numeros_item = _bits_mascara(mask, dmin)
+                    mes_txt = _MES_ABREV[mes_aposta] if mes_aposta else None
+                    faixa_propria = _texto_acerto(proprio_ac or 0, proprio_mes) if proprio_ac is not None else None
+                    if guarda_pasta or guarda_global:
+                        item = {
+                            "origem": origem,
+                            "arquivo": nome,
+                            "numero": numero,
+                            "numeros": numeros_item,
+                            "mes": mes_txt,
+                            "melhor": melhor,
+                            "vezes": vezes,
+                            "concurso": concurso_melhor,
+                            "coincidiram": _bits_mascara(mask & int(dmasks[pos]), dmin) if melhor else [],
+                            "mes_ok": mes_melhor,
+                            "faixa": _texto_acerto(melhor, mes_melhor),
+                            "proprio": proprio_ac,
+                            "proprio_mes": proprio_mes if proprio_ac is not None else None,
+                            "proprio_faixa": faixa_propria,
+                        }
+                        if guarda_pasta:
+                            _guardar_heap(heap_pasta, 20, chave, item)
+                        if guarda_global:
+                            _guardar_heap(melhores, 150, chave, item)
+                    if guarda_proprio:
+                        _guardar_heap(heap_proprio, 15, chave_propria, {
+                            "origem": origem,
+                            "arquivo": nome,
+                            "numero": numero,
+                            "numeros": numeros_item,
+                            "mes": mes_txt,
+                            "acertos": proprio_ac,
+                            "coincidiram": _bits_mascara(mask & int(dmasks[idx_proprio]), dmin),
+                            "mes_ok": proprio_mes,
+                            "faixa": _texto_acerto(proprio_ac, proprio_mes),
+                        })
+
+            premiadas_total += premiadas
+            meses_total += meses
+            destaques = [item for _chave, _seq, item in heap_pasta]
+            destaques.sort(key=lambda it: (-it["melhor"], -it["vezes"], -(it["concurso"] or 0), it["numero"]))
+            no_concurso = [item for _chave, _seq, item in heap_proprio]
+            no_concurso.sort(key=lambda it: (-it["acertos"], it["numero"]))
+            pastas.append({
+                "origem": origem,
+                "arquivo": nome,
+                "concurso": concurso_origem,
+                "apostas": validas,
+                "melhor": melhor_pasta,
+                "quantas": quantas_pasta,
+                "onde": onde_pasta,
+                "proprio_disponivel": proprio_disponivel,
+                "proprio_melhor": proprio_melhor,
+                "premiadas": premiadas,
+                "meses": meses,
+                "por_melhor": {str(i): por_pasta[i] for i in range(combo + 1) if por_pasta[i]},
+                "destaques": destaques,
+                "no_concurso": no_concurso,
+            })
+
+        maiores = [item for _chave, _seq, item in melhores]
+        maiores.sort(key=lambda it: (-it["melhor"], -it["vezes"], -(it["concurso"] or 0), it["numero"]))
+        pastas.sort(key=lambda pasta: (-pasta["melhor"], -pasta["premiadas"], -pasta["concurso"], pasta["origem"]))
+        chegaram = sum(por_melhor[i] for i in range(min_premio, combo + 1))
+        return {
+            "sucesso": True,
+            "modo": "varredura",
+            "modalidade": self.cfg["nome"],
+            "combo": combo,
+            "min_premio": min_premio,
+            "faixas": self._faixas_payload(),
+            "resumo": {
+                "total_apostas": total_apostas,
+                "ignoradas": ignoradas,
+                "arquivos": len(arquivos),
+                "pastas": len({item[0] for item in arquivos}),
+                "concurso_inicial": draws[0][0],
+                "concurso_atual": draws[-1][0],
+                "sorteios_banco": len(draws),
+                "premiadas_proprio": premiadas_total,
+                "meses_proprio": meses_total,
+                "chegaram": chegaram,
+                "por_melhor": {str(i): por_melhor[i] for i in range(combo + 1) if por_melhor[i]},
+                "eventos": {str(i): eventos[i] for i in range(combo + 1) if eventos[i]},
+                "maiores_total": chegaram,
+                "segundos": round(time.perf_counter() - inicio, 2),
+            },
+            "pastas": pastas,
+            "maiores": maiores,
+        }
+
+    def _analise_retroativa_classica(self) -> Dict[str, Any]:
         """Compara cada aposta salva só com concursos anteriores da mesma modalidade."""
         import time
 
@@ -1524,14 +1951,11 @@ class ConferenciaApostasFolderService:
             "ranking": ranking,
         }
 
-    def detalhe_retroativo(self, origem: str, numero_aposta: int) -> Dict[str, Any]:
-        if not re.fullmatch(r"\d+(?:/\d+)?", origem or ""):
-            return {"sucesso": False, "mensagem": "Origem inválida."}
-        concurso_origem = int(origem.split("/")[0])
-        pasta = os.path.join(self.pasta_base(), *origem.split("/"))
-        arquivo = _arquivo_json(pasta) if os.path.isdir(pasta) else None
-        if not arquivo:
-            return {"sucesso": False, "mensagem": f"apostas.json não encontrado em {origem}."}
+    def detalhe_retroativo(self, origem: str, numero_aposta: int, arquivo: Optional[str] = None) -> Dict[str, Any]:
+        caminho, erro, concurso_origem = self._caminho_json_origem(origem, arquivo)
+        if erro:
+            return {"sucesso": False, "mensagem": erro}
+        arquivo = caminho
         try:
             apostas = self._ler_apostas_origem(arquivo)
         except (OSError, json.JSONDecodeError) as e:
@@ -1551,25 +1975,41 @@ class ConferenciaApostasFolderService:
             return {"sucesso": False, "mensagem": "Aposta fora do volante desta modalidade."}
         cache = self._cache_sorteios_retro()
         fmt = (lambda n: str(n)) if self.cfg["key"] == "supersete" else (lambda n: f"{int(n):02d}")
+        direta = self._varredura_direta()
+        min_premio = self._min_faixa()
         real = None
         linhas = []
         for draw in cache:
             concurso = draw["concurso"]
-            if concurso > concurso_origem:
+            if not direta and concurso > concurso_origem:
                 break
             ac, hits = self._acertos_retro(preparado, draw, True)
+            mes_ok = False
+            if self.cfg.get("has_mes"):
+                mes_aposta = _mes_num(escolhida.get("mes"))
+                mes_ok = mes_aposta is not None and draw.get("mes_num") == mes_aposta
             linha = {
                 "concurso": concurso,
-                "data": draw.get("data"),
+                "data": _fmt_data_sorteio(draw.get("data")),
                 "acertos": ac,
                 "coincidiram": [fmt(n) for n in hits],
                 "sorteadas": [fmt(n) for n in draw["dezenas"]],
+                "mes_ok": mes_ok,
+                "faixa": _texto_acerto(ac, mes_ok),
             }
             if concurso == concurso_origem:
                 real = linha
-            else:
-                linhas.append(linha)
+                continue
+            if direta and ac < min_premio:
+                continue
+            linhas.append(linha)
         linhas.sort(key=lambda row: (-row["acertos"], -row["concurso"]))
+        aviso = None
+        if direta and len(linhas) > 300:
+            aviso = f"Mostrando 300 de {len(linhas)} concursos com {min_premio} dezenas ou mais."
+            linhas = linhas[:300]
+        elif direta:
+            aviso = f"Concursos em que esta aposta fez {min_premio} dezenas ou mais, do {cache[0]['concurso'] if cache else 1} ao atual."
         return {
             "sucesso": True,
             "modalidade": self.cfg["nome"],
@@ -1578,6 +2018,9 @@ class ConferenciaApostasFolderService:
             "numero": int(numero_aposta),
             "numeros": [fmt(n) for n in preparado[1]],
             "mes": escolhida.get("mes"),
+            "arquivo": os.path.basename(arquivo) if arquivo else None,
+            "min_acertos": min_premio if direta else None,
+            "aviso": aviso,
             "real": real,
             "comparacoes": linhas,
         }

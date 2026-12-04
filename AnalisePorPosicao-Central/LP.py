@@ -251,51 +251,62 @@ _ESTRUTURA_GERADOR = {
 
 
 def _analise_geradores(key: str):
-    """Último backtesting: nome da análise, receita e acertos por faixa.
+    """Último backtesting, com a contagem de cada faixa premiada.
 
-    A coluna 0 conta as vezes sem nenhum acerto. O total soma só as faixas
-    premiadas da modalidade, então no Dia de Sorte o 0 fica de fora.
+    O total e os pontos somam só essas faixas. Quem não gerou aposta volta
+    com o erro gravado, sem entrar na conta como zero.
     """
     try:
-        from resumos_modalidade.backtest_auto import _ler_execucao, _ordenar
+        from resumos_modalidade.backtest_auto import _ler_execucao
         from resumos_modalidade.service import _GERADORES
         caminhos = {codigo: path for _titulo, path, codigo in _GERADORES}
         execucao = _ler_execucao(key)
     except Exception:
-        return []
+        return {"linhas": [], "faixas": [], "concursos": 0}
     if not execucao:
-        return []
-    linhas = _ordenar(list(execucao.get("linhas") or []), key)
+        return {"linhas": [], "faixas": [], "concursos": 0}
     saida = []
-    for indice, linha in enumerate(linhas, start=1):
-        hist = linha.get("hist") or {}
-        numeros = set()
-        for chave in hist:
-            try:
-                numeros.add(int(chave))
-            except (TypeError, ValueError):
-                continue
-        numeros.add(0)
-        hits = {}
-        for n in numeros:
-            hits[str(n)] = int(hist.get(n) or hist.get(str(n)) or 0)
+    faixas = []
+    for linha in list(execucao.get("linhas") or []):
+        faixas = list(linha.get("faixas") or faixas)
+        contagem = [int(n) for n in (linha.get("contagem") or [])]
+        apostas = int(linha.get("apostas") or 0)
+        score = int(linha.get("score") or 0)
+        hits = {
+            str(faixa): int(qtd)
+            for faixa, qtd in zip(faixas, contagem)
+        }
         saida.append({
-            "pos": linha.get("posicao") or indice,
             "titulo": linha.get("titulo") or "",
+            "codigo": linha.get("codigo") or "",
             "estrutura": _ESTRUTURA_GERADOR.get(linha.get("codigo") or "", ""),
             "href": caminhos.get(linha.get("codigo") or "", ""),
+            "erro": (linha.get("erro") or "").strip(),
+            "apostas": apostas,
+            "media": linha.get("media"),
+            "melhor": linha.get("melhor"),
+            "faixas": faixas,
+            "contagem": contagem,
             "hits": hits,
             "total": int(linha.get("total_faixas") or 0),
-            "score": int(linha.get("score") or 0),
+            "score": score,
+            "por_aposta": round(score / apostas, 4) if apostas else 0,
         })
-    return saida
+    return {
+        "linhas": saida,
+        "faixas": faixas,
+        "concursos": int(execucao.get("concursos") or 0),
+        "inicio": execucao.get("inicio"),
+        "fim": execucao.get("fim"),
+    }
 
 
 @app.route("/api/geradores-backtest/<mod_id>")
 def api_geradores_backtest(mod_id):
     if mod_id not in MODALIDADES:
         return jsonify({"sucesso": False, "erro": "Modalidade não encontrada"}), 404
-    return jsonify({"sucesso": True, "linhas": _analise_geradores(mod_id)})
+    pacote = _analise_geradores(mod_id)
+    return jsonify({"sucesso": True, **pacote})
 
 
 def _should_boot_modalities() -> bool:

@@ -1,0 +1,487 @@
+<script>
+(function () {
+    var raiz = document.getElementById('dl-aba-geracao');
+    if (!raiz) return;
+    var ctx = null;
+    var linhas = [
+        {n: 4, qtd: 2}, {n: 7, qtd: 2}, {n: 8, qtd: 1},
+        {n: 10, qtd: 1}, {n: 13, qtd: 2}, {n: 14, qtd: 2}
+    ];
+    var corpo = document.getElementById('gpLinhas');
+    var arraste = null;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function tinta(hex) {
+        var h = String(hex || '').replace('#', '');
+        if (h.length < 6) return '#1a0a00';
+        var r = parseInt(h.slice(0, 2), 16);
+        var g = parseInt(h.slice(2, 4), 16);
+        var b = parseInt(h.slice(4, 6), 16);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? '#1a0a00' : '#fff';
+    }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c];
+        });
+    }
+    function padraoDe(n) {
+        if (!ctx) return '…';
+        var achou = (ctx.padroes || []).filter(function (p) { return Number(p.n) === Number(n); })[0];
+        return achou ? achou.padrao : 'escolha';
+    }
+    function lerLinhas() {
+        linhas = [].map.call(corpo.querySelectorAll('tr'), function (tr) {
+            return {
+                n: Number(tr.querySelector('[data-campo="n"]').value),
+                qtd: Number(tr.querySelector('[data-campo="qtd"]').value)
+            };
+        });
+    }
+    function selectPadrao(n) {
+        var lista = (ctx && ctx.padroes) || [];
+        if (!lista.length) {
+            return '<input class="gp-sel" type="text" inputmode="numeric" maxlength="2" data-campo="n" value="' + pad(n) + '" title="Número do padrão">';
+        }
+        var tem = lista.some(function (p) { return Number(p.n) === Number(n); });
+        var html = tem ? '' : '<option value="">—</option>';
+        html += lista.map(function (p) {
+            var sel = Number(p.n) === Number(n) ? ' selected' : '';
+            return '<option value="' + pad(p.n) + '"' + sel + '>' + pad(p.n) + '</option>';
+        }).join('');
+        return '<select class="gp-sel" data-campo="n" title="Só padrões que já saíram. O que acabou de sair não entra.">' + html + '</select>';
+    }
+    function desenharLinhas() {
+        corpo.innerHTML = linhas.map(function (item, i) {
+            return '<tr draggable="true" data-i="' + i + '">'
+                + '<td class="gp-pega" title="Arraste para reordenar">⋮⋮</td>'
+                + '<td class="c-np"><span class="gp-num">' + selectPadrao(item.n) + '</span></td>'
+                + '<td class="c-rep"><span class="gp-num"><input type="number" min="0" max="20" step="1" data-campo="qtd" value="' + item.qtd + '" title="Quantas vezes este padrão entra em cada grupo"></span></td>'
+                + '<td class="c-pad gp-padrao"><span class="gp-num">' + esc(padraoDe(item.n)) + '</span></td>'
+                + '</tr>';
+        }).join('');
+        var total = linhas.reduce(function (s, item) { return s + (Number(item.qtd) || 0); }, 0);
+        document.getElementById('gpTotal').textContent = String(total);
+    }
+    function desenharContexto() {
+        if (ctx.sugestao && ctx.sugestao.length) {
+            linhas = ctx.sugestao.map(function (p) {
+                return {n: Number(p.n), qtd: Number(p.qtd) || 1};
+            });
+        } else {
+            linhas = [];
+        }
+        document.getElementById('gpConcurso').textContent = ctx.concurso || '--';
+        document.getElementById('gpConcursoData').textContent = ctx.data || '';
+        var mesEl = document.getElementById('gpConcursoMes');
+        if (ctx.mes) {
+            var cor = ctx.mes_cor || '#6c757d';
+            mesEl.hidden = false;
+            mesEl.textContent = ctx.mes;
+            mesEl.style.background = cor;
+            mesEl.style.color = tinta(cor);
+        } else {
+            mesEl.hidden = true;
+            mesEl.textContent = '';
+        }
+        document.getElementById('gpConcursoDezenas').textContent = (ctx.dezenas || []).map(pad).join(' ');
+        document.getElementById('gpConcursoPadrao').textContent = ctx.padrao_atual || '';
+        document.getElementById('gpPools').innerHTML = (ctx.linhas || []).map(function (linha) {
+            return '<div class="gp-linha"><strong>' + esc(linha.rotulo) + ' · ' + linha.qtd + '</strong>' + esc(linha.txt) + '</div>';
+        }).join('');
+        var leitura = ctx.leitura || {};
+        var candidatas = leitura.candidatas || [];
+        var rank = {};
+        (ctx.ranking || []).forEach(function (item) { rank[item.n] = item; });
+        var pares = {};
+        (leitura.pares || []).forEach(function (n) { pares[n] = true; });
+        function bola(n, classe) {
+            return '<span class="gp-bola ' + classe + '">' + pad(n) + '</span>';
+        }
+        function faixa(rotulo, nums, classeDe) {
+            var bolas = nums.length
+                ? nums.map(function (n) { return bola(n, classeDe(n)); }).join('')
+                : '<span class="gp-leitura-vazio">nenhuma</span>';
+            return '<div class="gp-leitura-item"><span class="gp-leitura-rotulo">' + rotulo + '</span>'
+                + '<span class="gp-leitura-bolas">' + bolas + '</span></div>';
+        }
+        var ant = ctx.anterior_concurso || 'anterior';
+        var faixas = faixa('Repetidas do ' + ant, leitura.repetidos || [], function () { return 'gp-bola-fora'; })
+            + '<div class="gp-leitura-item"><span class="gp-leitura-rotulo">Sobram</span>'
+            + '<span class="gp-leitura-bolas">' + ((leitura.pode || []).length
+                ? (leitura.pode || []).map(function (n) { return bola(n, pares[n] ? 'gp-bola-par' : 'gp-bola-ok'); }).join('')
+                : '<span class="gp-leitura-vazio">nenhuma</span>') + '</span>'
+            + '<span class="gp-leitura-nota">Os pares deste resultado saem da escolha.</span></div>';
+        var usos = candidatas.map(function (n) {
+            var info = rank[n];
+            var dados = '';
+            if (info) {
+                var quando = info.atraso == null
+                    ? 'sem repetição no histórico'
+                    : (info.atraso === 0 ? 'repetiu neste concurso' : 'última há ' + info.atraso + (info.atraso === 1 ? ' concurso' : ' concursos'));
+                dados = '<span class="gp-uso-dados">'
+                    + '<span class="gp-uso-vezes"><strong>' + info.vezes + '</strong> vezes em ' + info.em + '</span>'
+                    + '<span class="gp-uso-quando">' + esc(quando) + '</span>'
+                    + '<span class="gp-uso-tipo ' + (info.par ? 'par' : 'impar') + '">' + (info.par ? 'par' : 'ímpar') + '</span>'
+                    + '</span>';
+            }
+            return '<label class="gp-uso" title="Marque para o grupo A repetir esta dezena">'
+                + '<input type="checkbox" value="' + n + '" checked>'
+                + bola(n, 'gp-bola-uso') + dados + '</label>';
+        }).join('');
+        document.getElementById('gpReps').innerHTML = faixas
+            + '<div class="gp-uso-lista">' + (usos || '<span class="gp-leitura-vazio">Nenhuma dezena ímpar sobrou para repetir.</span>') + '</div>';
+        desenharLinhas();
+        document.getElementById('gpAvisos').textContent = linhas.length
+            ? ''
+            : 'Nenhum padrão liberado. O único padrão desta modalidade é o que acabou de sair.';
+    }
+    function carregar() {
+        if (ctx) return Promise.resolve(ctx);
+        document.getElementById('gpNota').insertAdjacentHTML('beforeend', ' <span id="gpEspera">Lendo o resumo e os 85 padrões…</span>');
+        return fetch('/desdobramento/api/geracao-padrao').then(function (r) { return r.json(); }).then(function (dados) {
+            var espera = document.getElementById('gpEspera');
+            if (espera) espera.remove();
+            if (!dados || dados.status !== 'success') throw new Error((dados && dados.message) || 'Falha ao ler o contexto.');
+            ctx = dados;
+            desenharContexto();
+            return ctx;
+        }).catch(function (erro) {
+            var espera = document.getElementById('gpEspera');
+            if (espera) espera.textContent = erro.message || 'Não foi possível ler a análise.';
+        });
+    }
+    function aoEditar(ev) {
+        var campo = ev.target.getAttribute('data-campo');
+        if (!campo) return;
+        lerLinhas();
+        if (campo === 'n') ev.target.closest('tr').querySelector('.gp-padrao').textContent = padraoDe(ev.target.value);
+        document.getElementById('gpTotal').textContent = String(linhas.reduce(function (s, item) { return s + (Number(item.qtd) || 0); }, 0));
+    }
+    var ordemCfg = {campo: '', dir: 1};
+    function marcarSeta() {
+        [].forEach.call(document.querySelectorAll('.gp-config th[data-campo]'), function (th) {
+            var seta = th.getAttribute('data-campo') === ordemCfg.campo ? (ordemCfg.dir > 0 ? ' ▲' : ' ▼') : '';
+            th.querySelector('.gp-ord').textContent = th.getAttribute('data-rotulo') + seta;
+        });
+    }
+    document.querySelector('.gp-config').addEventListener('click', function (ev) {
+        var th = ev.target.closest('th[data-campo]');
+        if (!th) return;
+        var campo = th.getAttribute('data-campo');
+        ordemCfg.dir = ordemCfg.campo === campo ? -ordemCfg.dir : 1;
+        ordemCfg.campo = campo;
+        lerLinhas();
+        linhas.sort(function (a, b) {
+            var va = campo === 'padrao' ? padraoDe(a.n) : Number(a[campo]) || 0;
+            var vb = campo === 'padrao' ? padraoDe(b.n) : Number(b[campo]) || 0;
+            if (typeof va === 'number') return (va - vb) * ordemCfg.dir;
+            return String(va).localeCompare(String(vb), 'pt-BR', {numeric: true, sensitivity: 'base'}) * ordemCfg.dir;
+        });
+        desenharLinhas();
+        marcarSeta();
+    });
+    corpo.addEventListener('input', aoEditar);
+    corpo.addEventListener('change', aoEditar);
+    corpo.addEventListener('dragstart', function (ev) {
+        var tr = ev.target.closest('tr');
+        if (!tr) return;
+        arraste = tr;
+        tr.classList.add('gp-arrastando');
+    });
+    corpo.addEventListener('dragend', function () {
+        if (arraste) arraste.classList.remove('gp-arrastando');
+        arraste = null;
+        lerLinhas();
+    });
+    corpo.addEventListener('dragover', function (ev) {
+        ev.preventDefault();
+        var tr = ev.target.closest('tr');
+        if (!tr || tr === arraste) return;
+        var meio = tr.getBoundingClientRect().top + tr.getBoundingClientRect().height / 2;
+        corpo.insertBefore(arraste, ev.clientY < meio ? tr : tr.nextSibling);
+    });
+
+    var COLUNAS = [
+        ['ordem', 'c-n', 'Nº'],
+        ['n', 'c-pad', 'Padrão'],
+        ['dezenas_txt', 'c-dez', 'Dezenas'],
+        ['mes', 'c-mes', 'Mês'],
+        ['qtd_pares', 'c-par', 'Pares'],
+        ['qtd_impares', 'c-par', 'Ímpares'],
+        ['sequencia', 'c-seq', 'Sequência'],
+        ['finais', 'c-fin', 'Finais iguais'],
+        ['padrao_inicial', 'c-pi', 'Padrão inicial'],
+        ['padrao_final', 'c-pf', 'Padrão final'],
+        ['diagonais', 'c-diag', 'Diagonais'],
+        ['gaps', 'c-gaps', 'Gaps'],
+        ['soma', 'c-soma', 'Soma']
+    ];
+    var CORES = ['#f6e7b2', '#d9ead3', '#fce5cd', '#d0e2f3', '#ead1dc', '#fff2cc', '#d9d2e9', '#cfe2f3', '#f4cccc', '#e6f4ea'];
+    function corPadrao(n) { return CORES[(Number(n) || 0) % CORES.length]; }
+    var DICAS = {
+        'Nº': 'Ordem da aposta no grupo. A caixa marca o que entra em Copiar, TXT, Manual e Já saiu.',
+        'Padrão': 'Número do padrão em Análises Inteligentes. A mesma cor marca o mesmo padrão.',
+        'Dezenas': 'As 7 dezenas, em ordem.',
+        'Mês': 'Mês da Sorte. A lista não traz o mês do concurso em destaque e começa pelos mais comuns.',
+        'Pares': 'Quantidade de dezenas pares. O conjunto não repete o do concurso em destaque.',
+        'Ímpares': 'Quantidade de dezenas ímpares.',
+        'Sequência': 'Dezenas seguidas.',
+        'Finais iguais': 'Dezenas com o mesmo algarismo final.',
+        'Padrão final': 'Último dígito de cada dezena. Vem da coluna Padrão Final de Análises Inteligentes.',
+        'Diagonais': 'Ligações na diagonal do volante.',
+        'Padrão inicial': 'Linha de cada dezena, a que foi escolhida na lista.',
+        'Gaps': 'Intervalo entre as dezenas em ordem crescente. Não repete o gap do concurso em destaque.',
+        'Soma': 'Soma das dezenas. Não repete a soma do concurso em destaque.'
+    };
+
+    var saida = {A: {titulo: '', lista: [], campo: 'ordem', dir: 1}, B: {titulo: '', lista: [], campo: 'ordem', dir: 1}};
+
+    function htmlGrupo(chave) {
+        var bloco = saida[chave];
+        var itens = bloco.lista.slice().sort(function (a, b) {
+            return String(a[bloco.campo]).localeCompare(String(b[bloco.campo]), 'pt-BR', {numeric: true, sensitivity: 'base'}) * bloco.dir;
+        });
+        var cab = COLUNAS.map(function (col) {
+            var seta = bloco.campo === col[0] ? (bloco.dir > 0 ? ' ▲' : ' ▼') : '';
+            return '<th class="' + col[1] + '" data-grupo="' + chave + '" data-campo="' + col[0] + '" title="' + esc(DICAS[col[2]] || '') + '"><span class="num-dir">' + col[2] + seta + '</span></th>';
+        }).join('');
+        var corpoHtml = itens.map(function (aposta) {
+            return '<tr>' + COLUNAS.map(function (col) {
+                if (col[0] === 'ordem') {
+                    return '<td class="c-n"><label class="mb-0"><input type="checkbox" class="gp-pick" data-grupo="'
+                        + chave + '" data-ordem="' + aposta.ordem + '" checked> <span class="num-dir">' + aposta.ordem + '</span></label></td>';
+                }
+                if (col[0] === 'n') {
+                    return '<td class="c-pad" style="background:' + corPadrao(aposta.n) + '"><span class="num-dir">' + pad(aposta.n) + '</span></td>';
+                }
+                if (col[0] === 'mes') {
+                    var ops = (ctx && ctx.meses) || [];
+                    var html = ops.map(function (m) {
+                        var sel = Number(m.num) === Number(aposta.mes_num) ? ' selected' : '';
+                        return '<option value="' + m.num + '"' + sel + '>' + esc(m.mes) + '</option>';
+                    }).join('');
+                    return '<td class="c-mes"><select class="gp-mes" data-grupo="' + chave + '" data-ordem="' + aposta.ordem + '">' + html + '</select></td>';
+                }
+                return '<td class="' + col[1] + '"><span class="num-dir">' + esc(aposta[col[0]]) + '</span></td>';
+            }).join('') + '</tr>';
+        }).join('');
+        return '<h3 class="gp-grupo">' + esc(bloco.titulo) + '</h3>'
+            + '<div class="gp-tabela-wrap"><table class="gp-tabela"><thead><tr>' + cab + '</tr></thead><tbody>'
+            + (corpoHtml || '<tr><td colspan="13">Nenhuma aposta.</td></tr>')
+            + '</tbody></table></div>';
+    }
+    function apostasMarcadas() {
+        var marcas = {};
+        [].forEach.call(document.querySelectorAll('#gpSaida .gp-pick:checked'), function (el) {
+            marcas[el.getAttribute('data-grupo') + '-' + el.getAttribute('data-ordem')] = true;
+        });
+        var lista = [];
+        ['A', 'B'].forEach(function (chave) {
+            saida[chave].lista.forEach(function (ap) {
+                if (marcas[chave + '-' + ap.ordem]) lista.push(ap);
+            });
+        });
+        return lista;
+    }
+    function syncTodas() {
+        var boxes = [].slice.call(document.querySelectorAll('#gpSaida .gp-pick'));
+        var n = boxes.filter(function (b) { return b.checked; }).length;
+        var todas = document.getElementById('gpTodas');
+        var info = document.getElementById('gpSelInfo');
+        if (todas) {
+            todas.checked = boxes.length > 0 && n === boxes.length;
+            todas.indeterminate = n > 0 && n < boxes.length;
+        }
+        if (info) info.textContent = boxes.length ? (n + ' de ' + boxes.length) : '';
+    }
+    function setAcoes(on) {
+        ['gpCopiar', 'gpTxt', 'gpManual', 'gpVolantes', 'gpJaSaiu'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.disabled = !on;
+        });
+        var wrap = document.getElementById('gpTodasWrap');
+        if (wrap) wrap.hidden = !on;
+        if (on) syncTodas();
+    }
+    function textoDe(lista) {
+        return lista.map(function (ap) {
+            return ((ap.dezenas_txt || '') + (ap.mes ? ' ' + ap.mes : '')).trim();
+        }).join('\n');
+    }
+    function exigirSelecao() {
+        var escolhidas = apostasMarcadas();
+        if (!escolhidas.length) {
+            document.getElementById('gpAvisos').textContent = 'Marque ao menos uma aposta.';
+            return null;
+        }
+        return escolhidas;
+    }
+    function pintarSaida() {
+        document.getElementById('gpSaida').innerHTML = htmlGrupo('A') + htmlGrupo('B');
+    }
+
+    var painelSaida = document.getElementById('gpSaida');
+    painelSaida.addEventListener('click', function (ev) {
+        var th = ev.target.closest('th');
+        if (!th) return;
+        var bloco = saida[th.getAttribute('data-grupo')];
+        if (!bloco) return;
+        var campo = th.getAttribute('data-campo');
+        bloco.dir = bloco.campo === campo ? -bloco.dir : 1;
+        bloco.campo = campo;
+        pintarSaida();
+        syncTodas();
+    });
+    painelSaida.addEventListener('change', function (ev) {
+        var sel = ev.target.closest ? ev.target.closest('.gp-mes') : null;
+        if (sel) {
+            var bloco = saida[sel.getAttribute('data-grupo')];
+            var ordem = Number(sel.getAttribute('data-ordem'));
+            var ap = (bloco ? bloco.lista : []).filter(function (item) { return item.ordem === ordem; })[0];
+            var op = ((ctx && ctx.meses) || []).filter(function (m) { return Number(m.num) === Number(sel.value); })[0];
+            if (ap && op) {
+                ap.mes_num = op.num;
+                ap.mes = op.mes;
+                ap.mes_nome = op.mes_nome;
+            }
+            return;
+        }
+        if (ev.target.classList && ev.target.classList.contains('gp-pick')) syncTodas();
+    });
+    document.getElementById('gpTodas').addEventListener('change', function () {
+        var marcado = !!document.getElementById('gpTodas').checked;
+        [].forEach.call(document.querySelectorAll('#gpSaida .gp-pick'), function (el) { el.checked = marcado; });
+        syncTodas();
+    });
+    document.getElementById('gpCopiar').addEventListener('click', function () {
+        var escolhidas = exigirSelecao();
+        if (!escolhidas) return;
+        var corpoTxt = textoDe(escolhidas);
+        var aviso = document.getElementById('gpAvisos');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(corpoTxt).then(function () {
+                aviso.textContent = 'Apostas copiadas.';
+            }).catch(function () {
+                aviso.textContent = 'Não foi possível copiar automaticamente. Use Exportar TXT.';
+            });
+        } else {
+            aviso.textContent = 'Não foi possível copiar automaticamente. Use Exportar TXT.';
+        }
+    });
+    document.getElementById('gpTxt').addEventListener('click', function () {
+        var escolhidas = exigirSelecao();
+        if (!escolhidas) return;
+        var blob = new Blob([textoDe(escolhidas)], {type: 'text/plain;charset=utf-8'});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'geracao-padrao.txt';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    });
+    function enviar(abrirVolantes) {
+        var escolhidas = exigirSelecao();
+        if (!escolhidas) return;
+        var jogos = escolhidas.map(function (ap) {
+            return {dezenas: (ap.dezenas || []).map(Number), mes_num: ap.mes_num || 0, mes_nome: ap.mes_nome || ''};
+        }).filter(function (j) { return j.dezenas.length; });
+        try {
+            sessionStorage.setItem('tb_manual10_import', JSON.stringify({
+                origem: 'geracao_padrao',
+                replace: false,
+                jogos: jogos,
+                abrir_volantes: !!abrirVolantes,
+                aviso: 'Importado de Geração por padrão (' + jogos.length + ' apostas).'
+            }));
+        } catch (err) {
+            document.getElementById('gpAvisos').textContent = 'Não foi possível preparar o envio.';
+            return;
+        }
+        var url = abrirVolantes
+            ? '/geradores-elite/escolha-tubular-apostas/?aba=volantes'
+            : '/geradores-elite/escolha-tubular-apostas/?aba=manual';
+        var w = window.open(url, '_blank');
+        if (!w) window.location.href = url;
+    }
+    document.getElementById('gpManual').addEventListener('click', function () { enviar(false); });
+    document.getElementById('gpVolantes').addEventListener('click', function () { enviar(true); });
+    document.getElementById('gpJaSaiu').addEventListener('click', function () {
+        var base = exigirSelecao();
+        if (!base) return;
+        var aviso = document.getElementById('gpAvisos');
+        var hits = base.filter(function (a) { return a.ja_sorteada; });
+        if (!hits.length) {
+            aviso.textContent = 'Nenhuma destas apostas saiu no histórico oficial (concurso 1 até o atual).';
+            return;
+        }
+        aviso.textContent = hits.length + ' aposta(s) já saiu no histórico oficial. ' + hits.map(function (a) {
+            return (a.dezenas_txt || '') + ' · conc. ' + (a.concurso_historico || '?') + (a.data_historico ? ' · ' + a.data_historico : '');
+        }).join(' | ');
+    });
+
+    document.getElementById('gpGerar').addEventListener('click', function () {
+        var botao = document.getElementById('gpGerar');
+        var badge = document.getElementById('gpBadge');
+        lerLinhas();
+        botao.disabled = true;
+        if (badge) badge.textContent = 'Gerando…';
+        document.getElementById('gpAvisos').textContent = '';
+        document.getElementById('gpSaida').innerHTML = '';
+        setAcoes(false);
+        var repetidas = [].map.call(document.querySelectorAll('#gpReps input:checked'), function (el) { return Number(el.value); });
+        fetch('/desdobramento/api/geracao-padrao', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({linhas: linhas, repetidas: repetidas})
+        }).then(function (r) { return r.json(); }).then(function (dados) {
+            botao.disabled = false;
+            if (dados && dados.meses && ctx) ctx.meses = dados.meses;
+            if (!dados || dados.status === 'incompativel') {
+                saida.A.lista = [];
+                saida.B.lista = [];
+                document.getElementById('gpAvisos').textContent = ((dados && dados.avisos) || []).join(' ') || 'A quantidade pedida não fechou.';
+                if (badge) badge.textContent = 'Incompatível';
+                return;
+            }
+            if (dados.status !== 'success') {
+                document.getElementById('gpAvisos').textContent = dados.message || 'Não foi possível gerar.';
+                if (badge) badge.textContent = 'Erro';
+                return;
+            }
+            document.getElementById('gpAvisos').textContent = '';
+            var repetidasTxt = (dados.repetidas || []).map(pad).join(' e ') || 'nenhuma';
+            saida.A.titulo = 'Grupo A: ' + (dados.grupo_a || []).length + ' apostas com as repetidas ' + repetidasTxt;
+            saida.A.lista = dados.grupo_a || [];
+            saida.A.campo = 'ordem';
+            saida.A.dir = 1;
+            saida.B.titulo = 'Grupo B: ' + (dados.grupo_b || []).length + ' apostas sem repetir dezena do concurso';
+            saida.B.lista = dados.grupo_b || [];
+            saida.B.campo = 'ordem';
+            saida.B.dir = 1;
+            pintarSaida();
+            var total = saida.A.lista.length + saida.B.lista.length;
+            if (badge) badge.textContent = total ? (total + ' apostas') : 'Sem jogos';
+            setAcoes(!!total);
+        }).catch(function () {
+            botao.disabled = false;
+            if (badge) badge.textContent = 'Erro';
+            document.getElementById('gpAvisos').textContent = 'Falha ao gerar as apostas.';
+        });
+    });
+
+    var abasEl = document.querySelector('.dl-abas');
+    if (abasEl) abasEl.addEventListener('click', function (ev) {
+        var botao = ev.target.closest('[data-dl-aba="geracao"]');
+        if (!botao) return;
+        raiz.hidden = false;
+        carregar();
+    });
+    desenharLinhas();
+    var pedida = new URLSearchParams(location.search).get('aba');
+    var abrir = document.querySelector('.dl-aba[data-dl-aba="geracao"]');
+    if (pedida === 'geracao' && abrir) abrir.click();
+    else if (!document.getElementById('dl-aba-linhas')) {
+        raiz.hidden = false;
+        carregar();
+    }
+})();
+</script>

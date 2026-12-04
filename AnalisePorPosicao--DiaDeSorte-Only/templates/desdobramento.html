@@ -739,6 +739,286 @@
     .hit-badge-aposta.n-6 { background: #eab308; color: #000; }
     .hit-badge-aposta.hit-simples { background: #e2e8f0; color: #475569; }
 
+    .concurso-destaque {
+        display: inline-block;
+        margin: 0 .15rem;
+        padding: .08rem .55rem .12rem;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--primary-dark, #3a2a00);
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+        line-height: 1.15;
+        box-shadow: 0 2px 8px rgba(40, 32, 20, .16);
+        vertical-align: middle;
+    }
+
+    #dl-aba-geracao { margin-top: .25rem; }
+    .gp-concurso {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: .4rem .7rem;
+        margin: 0 0 1rem;
+    }
+    .gp-mes {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: .12rem .55rem;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .02em;
+    }
+    .gp-concurso-bloco { display: inline-flex; align-items: baseline; gap: .35rem; }
+    .gp-concurso-rot {
+        color: #8a8175;
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+    .gp-sorteio, .gp-padrao-usado {
+        font-weight: 700;
+        letter-spacing: .04em;
+        font-variant-numeric: tabular-nums;
+    }
+    .gp-padrao-usado { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .gp-nota {
+        margin: 0 0 1rem;
+        font-size: .78rem;
+        line-height: 1.45;
+        color: #6b645b;
+        text-align: left;
+        column-count: 2;
+        column-gap: 2rem;
+    }
+    .gp-miolo {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(20rem, .9fr);
+        gap: 1rem 1.5rem;
+        align-items: start;
+        margin-bottom: .4rem;
+    }
+    .gp-linhas { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin-bottom: .7rem; }
+    .gp-linha {
+        background: #fff;
+        border: 1px solid #e7e1d6;
+        border-radius: 10px;
+        padding: .35rem .55rem;
+        font-size: .75rem;
+    }
+    .gp-linha strong { display: block; color: var(--primary-xdark, #664a00); }
+    .gp-reps {
+        display: grid;
+        gap: .55rem;
+        margin: 0;
+        justify-items: stretch;
+    }
+    .gp-leitura-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: .35rem .5rem;
+    }
+    .gp-leitura-rotulo {
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: var(--primary-xdark, #664a00);
+    }
+    .gp-leitura-bolas { display: inline-flex; flex-wrap: wrap; gap: .28rem; justify-content: center; }
+    .gp-bola {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font-weight: 800;
+        font-size: .75rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .gp-bola-fora { background: #efeae2; color: #8a8175; }
+    .gp-bola-par { background: #fff; color: #a33; border: 1.5px dashed #c0392b; }
+    .gp-bola-ok, .gp-bola-uso {
+        background: var(--accent, #ffd700);
+        color: #2d2d00;
+        box-shadow: 0 2px 5px rgba(230, 168, 0, .35);
+    }
+    .gp-leitura-nota { font-size: .72rem; font-weight: 650; color: #c0392b; }
+    .gp-leitura-vazio { font-size: .78rem; color: #6b645b; }
+    .gp-uso-lista { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .gp-uso {
+        display: flex;
+        align-items: center;
+        gap: .45rem;
+        margin: 0;
+        padding: .4rem .65rem .4rem .45rem;
+        background: #fff;
+        border: 1px solid #e7d7a4;
+        border-radius: 12px;
+        box-shadow: 0 1px 4px rgba(80, 60, 10, .06);
+        cursor: pointer;
+    }
+    .gp-uso-dados {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: .06rem;
+        min-width: 9.2rem;
+        font-size: .72rem;
+        line-height: 1.25;
+        color: #4a433a;
+    }
+    .gp-uso-vezes strong { font-size: .95rem; color: var(--primary-xdark, #664a00); }
+    .gp-uso-quando { color: #6b645b; }
+    .gp-uso-tipo {
+        font-size: .62rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        padding: .04rem .38rem;
+        border-radius: 999px;
+    }
+    .gp-uso-tipo.impar { background: #fff4d0; color: #664a00; }
+    .gp-uso-tipo.par { background: #f8e8e8; color: #8a3030; }
+    .gp-vol-aviso {
+        display: inline;
+        margin-right: .45rem;
+        font-size: .72rem;
+        line-height: 1.3;
+        font-weight: 650;
+        color: #c0392b;
+        animation: gpVolPulso 1.6s ease-in-out infinite;
+    }
+    @keyframes gpVolPulso {
+        0%, 100% { opacity: 1; }
+        50% { opacity: .28; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .gp-vol-aviso { animation: none; }
+    }
+    .gp-total {
+        display: inline-block;
+        margin-left: .35rem;
+        font-size: .78rem;
+        font-weight: 500;
+        line-height: 1.2;
+        color: #8a8175;
+        vertical-align: baseline;
+    }
+    .gp-total strong {
+        margin-left: .2rem;
+        font-size: 1.45rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--primary-xdark, #664a00);
+        font-variant-numeric: tabular-nums;
+        vertical-align: -0.08em;
+    }
+    .gp-config { width: 100%; margin: 0 0 .55rem; border-collapse: separate; border-spacing: 0; }
+    .gp-config th, .gp-config td { text-align: center; padding: .35rem .4rem; }
+    .gp-config td.c-np,
+    .gp-config td.c-rep,
+    .gp-config td.c-pad { text-align: center; }
+    .gp-config .gp-num { display: inline-block; text-align: center; font-variant-numeric: tabular-nums; }
+    .gp-config select.gp-sel,
+    .gp-config input[type="number"] {
+        display: inline-block;
+        width: 3.2rem;
+        margin: 0 auto;
+        padding: .15rem 0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: #fff;
+        color: #1a1a1a;
+        font: inherit;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        text-align-last: center;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+    .gp-config select.gp-sel { cursor: pointer; }
+    .gp-config input[type="number"]::-webkit-inner-spin-button,
+    .gp-config input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    @media (max-width: 900px) {
+        .gp-nota { column-count: 1; }
+        .gp-miolo, .gp-uso-lista, .gp-linhas { grid-template-columns: 1fr; }
+    }
+    #dl-aba-geracao .gp-config thead th {
+        position: static;
+        top: auto;
+        background-color: var(--primary, #c08b00);
+        color: #fff;
+        padding: 0;
+    }
+    #dl-aba-geracao .gp-config thead th[data-campo] { cursor: pointer; }
+    #dl-aba-geracao .gp-config thead button.gp-ord {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: .5rem .4rem;
+        border: 0;
+        background: transparent;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+        cursor: pointer;
+    }
+    #dl-aba-geracao .gp-config thead button.gp-ord:hover { background: rgba(0, 0, 0, .12); }
+    #dl-aba-geracao .gp-config thead th.gp-pega-th { cursor: default; padding: .5rem .4rem; }
+    .gp-config td { background: #fff; border-bottom: 1px solid #eee; }
+    .gp-config tr.gp-arrastando { opacity: .45; }
+    .gp-pega { cursor: grab; color: #8a8175; font-weight: 800; letter-spacing: -.12em; }
+    .gp-padrao { font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .12em; }
+    .gp-tabela-wrap { overflow: auto; max-height: 70vh; border: 1px solid #e7e1d6; border-radius: 12px; background: #fff; }
+    .gp-gerador { border: 0; border-top: 4px solid var(--accent, #e6c200) !important; margin-top: .35rem; }
+    .gp-gerador-titulo {
+        background: linear-gradient(135deg, var(--primary, #c08b00) 0%, var(--primary-xdark, #887211) 100%);
+        color: #fff;
+    }
+    .gp-acoes { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: flex-start; margin: 0; }
+    .gp-tabela { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .75rem; }
+    .gp-tabela select.gp-mes { width: 4.2rem; text-align: right; }
+    .gp-tabela .gp-pick { margin-right: .2rem; }
+    .gp-tabela th, .gp-tabela td { text-align: center; padding: .32rem .45rem; vertical-align: middle; }
+    .gp-tabela th {
+        position: sticky;
+        top: 0;
+        background: var(--primary, #c08b00);
+        color: #fff;
+        z-index: 2;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .gp-tabela td { border-bottom: 1px solid #eee; background: #fff; }
+    .gp-tabela tbody tr:nth-child(even) td { background: #faf7f2; }
+    .gp-tabela .num-dir { display: inline-block; text-align: right; }
+    .gp-tabela .c-n .num-dir { min-width: 1.6rem; }
+    .gp-tabela .c-pad .num-dir { min-width: 1.8rem; }
+    .gp-tabela .c-dez .num-dir { min-width: 12.5rem; }
+    .gp-tabela .c-mes .num-dir { min-width: 2.4rem; }
+    .gp-tabela .c-soma .num-dir { min-width: 2.6rem; }
+    .gp-tabela .c-gaps .num-dir { min-width: 9rem; }
+    .gp-tabela .c-par .num-dir { min-width: 1.4rem; }
+    .gp-tabela .c-seq .num-dir { min-width: 7rem; }
+    .gp-tabela .c-fin .num-dir { min-width: 6rem; }
+    .gp-tabela .c-pf .num-dir { min-width: 7rem; }
+    .gp-tabela .c-diag .num-dir { min-width: 7rem; }
+    .gp-tabela .c-pi .num-dir { min-width: 7rem; }
+    .gp-tabela .c-dig .num-dir { min-width: 8rem; }
+    .gp-grupo { margin: 1.1rem 0 .4rem; font-size: 1rem; }
+    .gp-avisos { font-size: .78rem; color: #8a5a00; }
+
 </style>
 
 {% include 'desdobramento_linhas_estilo.html' %}
@@ -747,7 +1027,7 @@
 <div class="page-header text-center">
     <div class="d-flex flex-column align-items-center">
         <div style="font-size:3rem">✨</div>
-        <h2 class="mb-1 fw-extrabold text-uppercase letter-spacing-1">Desdobramento Inteligente</h2>
+        <h2 class="mb-1 fw-extrabold text-uppercase letter-spacing-1">Desdobramento Inteligente <i class="fas fa-info-circle" title="Fecha 16 dezenas, 4 por coluna, em apostas de 6. Mede a cobertura da garantia escolhida. Marque o volante, escolha Bronze a Diamante e gere."></i></h2>
         <p class="mb-0 text-muted-light" style="opacity:.9; font-size:.95rem; max-width: 600px;">
             Fechamento matemático avançado de 16 dezenas em 4 grupos de 4 colunas (apostas de 6).
             Um único desdobramento vale para o 1º e o 2º sorteio do mesmo concurso.
@@ -773,8 +1053,8 @@
         <div class="d-flex align-items-center gap-3">
             <span style="font-size:1.8rem;">🏆</span>
             <div>
-                <h5 class="mb-0 fw-bold var(--primary-dark, #1a1a2e)">Último Concurso Sorteado</h5>
-                <small class="text-muted" style="font-size:0.75rem;">Concurso: <strong id="concurso-numero" style="color:var(--primary);">--</strong> | Data: <strong id="concurso-data">--</strong></small>
+                <h5 class="mb-0 fw-bold var(--primary-dark, #1a1a2e)">Último Concurso Sorteado <i class="fas fa-info-circle" title="Mostra o concurso, a data e as dezenas sorteadas. É a referência da conferência. Se vier vazio, use Sincronizar Caixa."></i></h5>
+                <small class="text-muted" style="font-size:0.75rem;">Concurso <strong id="concurso-numero" class="concurso-destaque">--</strong> <span style="margin-left:.35rem;">Data: <strong id="concurso-data">--</strong></span></small>
             </div>
         </div>
         <div class="ultimo-sorteio-dezenas">
@@ -798,6 +1078,7 @@
                 <h5 class="mb-2 text-dark fw-bold d-flex align-items-center gap-2">
                     <i class="fas fa-sync fa-spin text-success" style="font-size:1.1rem;"></i>
                     Ciclo Ativo Atual da Dia de Sorte: nº <span class="badge bg-success text-white fw-extrabold">{{ ciclo.ciclo_num }}</span>
+                    <i class="fas fa-info-circle" title="Mede quantas das 31 dezenas já saíram neste ciclo e quais faltam. Use Selecionar Faltantes para marcá-las no volante."></i>
                 </h5>
                 <p class="mb-2 text-secondary" style="font-size: 0.85rem;">
                     Todas as 31 dezenas do Dia de Sorte são sorteadas até o ciclo fechar. No momento, o ciclo possui <b>{{ ciclo.concursos_no_ciclo }}</b> concurso(s) acumulado(s) desde o início do ciclo.
@@ -834,13 +1115,13 @@
 </div>
 
 <!-- BOX DE COLUNAS SUGERIDAS (NOVA FUNCIONALIDADE) -->
-<h4 class="fw-bold mb-3 text-center" style="color: var(--primary-dark, #1a1a2e);"><i class="fas fa-chart-line me-2 text-success"></i>Sugestões Estratégicas de Colunas</h4>
+<h4 class="fw-bold mb-3 text-center" style="color: var(--primary-dark, #1a1a2e);"><i class="fas fa-chart-line me-2 text-success"></i>Sugestões Estratégicas de Colunas <i class="fas fa-info-circle" title="Indica 4 colunas para as 16 dezenas. Mede frequência (quentes) e atraso. Clique no cartão para aplicar no volante."></i></h4>
 <div class="row g-3 mb-4 justify-content-center">
     <div class="col-md-4">
         <div class="sugestao-card h-100 cursor-pointer" onclick="aplicarSugestao('quentes')">
             <div class="sugestao-icon bg-success-light"><i class="fas fa-fire text-success"></i></div>
             <div class="sugestao-content">
-                <h6 class="mb-1 text-success fw-bold">Colunas Quentes</h6>
+                <h6 class="mb-1 text-success fw-bold">Colunas Quentes <i class="fas fa-info-circle" title="As 4 colunas de maior frequência histórica. Clique para selecionar as dezenas delas."></i></h6>
                 <p class="mb-2 text-muted" style="font-size:0.72rem; line-height: 1.25;">Colunas de maior frequência histórica acumulada nos sorteios. Excelente para dezenas em evidência.</p>
                 <div class="sugestao-badge-row" id="sug-cols-quentes">
                     <span class="col-badge">Col 1</span>
@@ -855,7 +1136,7 @@
         <div class="sugestao-card h-100 cursor-pointer" onclick="aplicarSugestao('atrasadas')">
             <div class="sugestao-icon bg-warning-light"><i class="fas fa-hourglass-half text-warning"></i></div>
             <div class="sugestao-content">
-                <h6 class="mb-1 text-warning fw-bold">Colunas Atrasadas</h6>
+                <h6 class="mb-1 text-warning fw-bold">Colunas Atrasadas <i class="fas fa-info-circle" title="As 4 colunas há mais tempo sem sair. Mede o atraso atual. Clique para montar o volante."></i></h6>
                 <p class="mb-2 text-muted" style="font-size:0.72rem; line-height: 1.25;">Colunas com maiores índices de atraso atual. Uma escolha inteligente para capturar ciclos maduros.</p>
                 <div class="sugestao-badge-row" id="sug-cols-atrasadas">
                     <span class="col-badge">Col 5</span>
@@ -870,7 +1151,7 @@
         <div class="sugestao-card h-100 cursor-pointer" onclick="aplicarSugestao('balanceadas')">
             <div class="sugestao-icon bg-primary-light"><i class="fas fa-balance-scale text-primary"></i></div>
             <div class="sugestao-content">
-                <h6 class="mb-1 text-primary fw-bold">Sugestão Balanceada</h6>
+                <h6 class="mb-1 text-primary fw-bold">Sugestão Balanceada <i class="fas fa-info-circle" title="Mistura 2 colunas quentes e 2 atrasadas. Mede o equilíbrio entre frequência e atraso."></i></h6>
                 <p class="mb-2 text-muted" style="font-size:0.72rem; line-height: 1.25;">Equilíbrio estatístico perfeito: mescla 2 colunas quentes com 2 colunas atrasadas e as melhores dezenas delas.</p>
                 <div class="sugestao-badge-row" id="sug-cols-balanceadas">
                     <span class="col-badge">Col 1</span>
@@ -887,7 +1168,7 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body py-4">
         <div class="max-width-xl mx-auto text-center">
-            <h3 class="fw-bold mb-1">Selecione 16 números no Volante</h3>
+            <h3 class="fw-bold mb-1">Selecione 16 números no Volante <i class="fas fa-info-circle" title="O gerador só libera com 16 dezenas em exatamente 4 colunas, 4 números em cada. O contador abaixo mostra a conta."></i></h3>
             <p class="text-muted small mb-4">Escolha dezenas de exatamente 4 colunas distintas (exatamente 4 em cada coluna) ou use as sugestões acima.</p>
             
             <div class="row justify-content-center mb-4">
@@ -925,7 +1206,7 @@
 <!-- GARANTIA E CONTRATOS -->
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-header fw-bold py-3 text-center border-0" style="background:#e8faea; color:var(--primary-dark, #1a1a2e);">
-        <h4 class="mb-0 fw-bold text-success"><i class="fas fa-shield-alt me-2"></i>Escolha a Garantia de Fechamento</h4>
+        <h4 class="mb-0 fw-bold text-success"><i class="fas fa-shield-alt me-2"></i>Escolha a Garantia de Fechamento <i class="fas fa-info-circle" title="Mede o tamanho do fechamento: Bronze 24, Prata 72, Ouro 96, Diamante 288 apostas. Quanto maior, mais combinações a garantia cobre."></i></h4>
     </div>
     <div class="card-body">
         <div class="row g-3 mb-4">
@@ -1008,7 +1289,7 @@
 <!-- SEÇÃO DE RESULTADOS -->
 <div class="card border-0 shadow-sm mb-4" id="resultados" style="display: none;">
     <div class="card-header fw-bold bg-success text-white py-3 border-0">
-        <h4 class="mb-0"><i class="fas fa-calculator me-2"></i>Resultados Calculados do Fechamento</h4>
+        <h4 class="mb-0"><i class="fas fa-calculator me-2"></i>Resultados Calculados do Fechamento <i class="fas fa-info-circle" title="Mostra grupos, pares e apostas, e conta senas, quinas e quadras no concurso em destaque."></i></h4>
     </div>
     <div class="card-body">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 p-3 border rounded-3 bg-light">
@@ -1039,7 +1320,7 @@
         <div class="passos-desdobramento">
             <!-- Passo 1: Grupos -->
             <div class="passo-bloco">
-                <h3>1️⃣ Divisão em Grupos Virtuais (4 Grupos de 4 Dezenas)</h3>
+                <h3>1️⃣ Divisão em Grupos Virtuais (4 Grupos de 4 Dezenas) <i class="fas fa-info-circle" title="Separa as 16 dezenas em 4 grupos de 4, na ordem das colunas. É a base das uniões seguintes."></i></h3>
                 <p class="text-muted" style="font-size:0.8rem; margin-top:-0.5rem; margin-bottom:1rem;">As 16 dezenas foram organizadas ascendentemente pelas suas respectivas colunas para manter a fidelidade matemática das uniões.</p>
                 <div class="grupos-horizontal-container" id="container-grupos">
                     <!-- JS injects here -->
@@ -1048,7 +1329,7 @@
 
             <!-- Passo 2: Tabela de Pares -->
             <div class="passo-bloco">
-                <h3>2️⃣ Combinações Parciais Internas (Combinações C(4,2) = 6 pares por grupo)</h3>
+                <h3>2️⃣ Combinações Parciais Internas (Combinações C(4,2) = 6 pares por grupo) <i class="fas fa-info-circle" title="Cada grupo vira 6 pares. Cada linha da tabela junta um par de cada grupo."></i></h3>
                 <p class="text-muted" style="font-size:0.8rem; margin-top:-0.5rem; margin-bottom:1rem;">Cada linha virtual representa a fusão de pares de cada um dos grupos correspondentes.</p>
                 <div class="tabela-pares-container">
                     <table class="tabela-pares">
@@ -1070,7 +1351,7 @@
 
             <!-- Passo 3: Apostas Finais -->
             <div class="passo-bloco">
-                <h3>3️⃣ Lançamentos das Apostas Geradas (União de Trios)</h3>
+                <h3>3️⃣ Lançamentos das Apostas Geradas (União de Trios) <i class="fas fa-info-circle" title="Junta os pares em apostas de 6. As cores repetem os grupos. Baixe o TXT para registrar na Caixa."></i></h3>
                 <p class="text-muted" style="font-size:0.8rem; margin-top:-0.5rem; margin-bottom:1rem;">Junção matemática ordenada. As dezenas são agrupadas em blocos coloridos para fácil cópia, mostrando as marcações com destaque visual do sorteio conferido.</p>
                 <div class="blocos-apostas-grid" id="lista-blocos-apostas">
                     <!-- JS injects here -->
@@ -1092,7 +1373,7 @@
 <!-- HISTÓRICO DE DESDOBRAMENTOS -->
 <div class="card border-0 shadow-sm">
     <div class="card-header fw-bold py-3 d-flex align-items-center justify-content-between border-0" style="background:#e8faea;">
-        <h4 class="mb-0 text-success fw-bold"><i class="fas fa-history me-2"></i>Histórico de Fechamentos</h4>
+        <h4 class="mb-0 text-success fw-bold"><i class="fas fa-history me-2"></i>Histórico de Fechamentos <i class="fas fa-info-circle" title="Guarda os fechamentos já gerados. Use o botão de atualizar para reler a lista."></i></h4>
         <div class="d-flex gap-2">
             <button id="btn-toggle-historico" class="btn btn-sm btn-success fw-bold px-3" style="border-radius:8px;">Ocultar</button>
             <button id="btn-atualizar" class="ico-atualizar" type="button" title="Atualizar histórico" aria-label="Atualizar histórico"><i class="fas fa-rotate-right" aria-hidden="true"></i></button>
@@ -1105,6 +1386,7 @@
     </div>
 </div>
 {% include 'desdobramento_linhas_painel.html' %}
+{% include 'geracao_padrao_painel.html' %}
 
 {% endblock %}
 
@@ -1872,5 +2154,6 @@ const MAX_DEZENA = 31;
     }
 </script>
 {% include 'desdobramento_linhas_script.html' %}
+{% include 'geracao_padrao_script.html' %}
 
 {% endblock %}

@@ -1,5 +1,7 @@
 <style>
-    .conf-center-wide { max-width: 1200px; margin: 0 auto; }
+    .conf-center-wide { max-width: none; width: 100%; margin: 0 auto; }
+    body.cc-tela-cheia .page-content { max-width: none; }
+    .conf-conversor-wrap { max-width: none; width: 100%; margin: 0 auto; }
     .conf-tab-container {
         background: #fff; border-radius: 12px; padding: 0.4rem;
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
@@ -17,7 +19,6 @@
         background: linear-gradient(135deg, var(--primary), var(--primary-xdark));
         color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
-    .conf-conversor-wrap { max-width: 1100px; margin: 0 auto; }
     .conv-card {
         background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         padding: 1.25rem 1.5rem; margin-bottom: 1rem; border: 1px solid rgba(0, 0, 0, 0.08);
@@ -500,8 +501,9 @@
         border: 1px solid color-mix(in srgb, var(--primary) 35%, white);
     }
     #panel-retroativa .ar-tabela {
-        width: 100%;
-        table-layout: fixed;
+        width: max-content;
+        min-width: 100%;
+        table-layout: auto;
         border-collapse: separate;
         border-spacing: 0;
         font-variant-numeric: tabular-nums;
@@ -570,7 +572,40 @@
     #panel-retroativa .ar-tabela tbody tr.ar-topo td {
         background: color-mix(in srgb, var(--primary) 24%, white);
     }
+    #panel-retroativa .ar-tabela th,
+    #panel-retroativa .ar-tabela td.ar-cel { white-space: nowrap; }
+    #panel-retroativa .ar-tabela td.ar-cel { text-align: center; vertical-align: middle; }
+    #panel-retroativa .num-dir {
+        display: inline-block;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        max-width: 100%;
+    }
+    #panel-retroativa .ar-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9.2rem, 1fr));
+        gap: .65rem;
+        margin-top: .85rem;
+    }
+    #panel-retroativa .ar-kpi {
+        background: #fff;
+        border: 1px solid color-mix(in srgb, var(--primary) 22%, white);
+        border-radius: 10px;
+        padding: .6rem .75rem;
+    }
+    #panel-retroativa .ar-kpi b {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--primary-dark);
+        font-variant-numeric: tabular-nums;
+    }
+    #panel-retroativa .ar-kpi span { display: block; font-size: .72rem; color: #5c5346; line-height: 1.25; }
+    #panel-retroativa #arTabelaPastas tbody tr,
+    #panel-retroativa #arTabelaAcertos tbody tr,
+    #panel-retroativa #arTabelaProprio tbody tr { cursor: pointer; }
+    #panel-retroativa .ar-nota { font-size: .8rem; color: #5c5346; padding: .45rem .75rem 0; }
 </style>
+<script>document.body.classList.add('cc-tela-cheia');</script>
 
 <div class="conf-center-wide mb-4">
     <div class="page-header" style="background:linear-gradient(135deg,var(--primary),var(--primary-xdark));border-radius:12px;padding:1.25rem 1.5rem;color:#fff;margin-bottom:1rem;">

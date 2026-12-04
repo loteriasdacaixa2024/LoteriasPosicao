@@ -287,8 +287,12 @@ def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[
     digitos = det.get("digitos_unicos") or []
     if colunas:
         padrao = "-".join(_fmt(n, pad) for n in numeros) or "—"
+        padrao_final = ""
     else:
+        from analise_inteligentes_diadesorte.service import padrao_final as _padrao_final
+
         padrao = " ".join(str(int(n) // 10) for n in crescente) or "—"
+        padrao_final = _padrao_final(crescente) or "—"
     geo = _texto_geometria(indicadores_de(numeros if colunas else crescente, layout_de(key)), pad)
 
     nome_mes = (alvo.get("mes_nome") or "").strip()
@@ -338,6 +342,7 @@ def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[
         "gaps_ordem": ordem_gaps.split() if ordem_gaps and ordem_gaps != "—" else [],
         "soma": str(det.get("soma") if det.get("soma") is not None else "—"),
         "padrao": padrao,
+        "padrao_final": padrao_final,
         "situacao": "" if colunas else _texto_situacao(rows, idx),
         "digitos": (
             f"{' '.join(str(d) for d in digitos)} | {len(digitos)}"

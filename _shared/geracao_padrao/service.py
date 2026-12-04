@@ -1,0 +1,813 @@
+# -*- coding: utf-8 -*-
+"""Geração por padrão inicial, por modalidade.
+
+As dezenas saem das linhas do Resumo (o que não saiu no último concurso).
+O grupo A inclui as repetidas escolhidas. O grupo B não leva dezena do concurso atual.
+A aposta de 7 dezenas não se repete. As dezenas se concentram de uma aposta para a outra.
+Os campos medidos (mês, pares, soma, gaps e o restante) não repetem o último concurso
+e, entre as apostas válidas, ficam os valores mais comuns no histórico.
+"""
+from __future__ import annotations
+
+import heapq
+import os
+import random
+import sys
+import time
+from collections import Counter
+from itertools import combinations, product
+from dataclasses import dataclass
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+
+_SHARED = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "_shared"))
+if _SHARED not in sys.path:
+    sys.path.insert(0, _SHARED)
+
+MESES = {
+    1: "Jan", 2: "Fev", 3: "Mar", 4: "Abr", 5: "Mai", 6: "Jun",
+    7: "Jul", 8: "Ago", 9: "Set", 10: "Out", 11: "Nov", 12: "Dez",
+}
+MES_NOME = {
+    1: "Janeiro", 2: "Fevereiro", 3: "Março", 4: "Abril",
+    5: "Maio", 6: "Junho", 7: "Julho", 8: "Agosto",
+    9: "Setembro", 10: "Outubro", 11: "Novembro", 12: "Dezembro",
+}
+PADROES_PADRAO = (
+    {"n": 4, "qtd": 2},
+    {"n": 7, "qtd": 2},
+    {"n": 8, "qtd": 1},
+    {"n": 10, "qtd": 1},
+    {"n": 13, "qtd": 2},
+    {"n": 14, "qtd": 2},
+)
+@dataclass
+class Perfil:
+    key: str = "diadesorte"
+    jogo: int = 7
+    dmin: int = 1
+    dmax: int = 31
+    mes: bool = True
+
+    @property
+    def max_linha(self) -> int:
+        return int(self.dmax) // 10
+
+
+PERFIL = Perfil()
+_CACHE: Dict[str, Dict[str, Any]] = {}
+_CACHE_S = 60.0
+_VARREDURA = 300000
+_AMOSTRA = 80000
+_CURTOS = 400
+
+
+def linha_de(n: int) -> int:
+    return int(n) // 10
+
+
+def fmt(n: int) -> str:
+    return f"{int(n):02d}"
+
+
+def juntar(nums: Sequence[int]) -> str:
+    return " ".join(fmt(n) for n in nums)
+
+
+def qtd_linha(nums: Sequence[int]) -> str:
+    lista = [int(x) for x in nums]
+    if not lista:
+        return "—"
+    return f"{len(lista)} | {juntar(lista)}"
+
+
+def pool_por_linha(ultimo: Sequence[int]) -> Dict[int, List[int]]:
+    """Dezenas que não saíram, na mesma divisão L1–L4 do Resumo (dígito inicial)."""
+    saidos = {int(x) for x in ultimo}
+    pools: Dict[int, List[int]] = {i: [] for i in range(PERFIL.max_linha + 1)}
+    for n in range(PERFIL.dmin, PERFIL.dmax + 1):
+        if n not in saidos:
+            pools[linha_de(n)].append(n)
+    return pools
+
+
+def leitura_repetidas(ultimo: Sequence[int], penultimo: Sequence[int]) -> Dict[str, List[int]]:
+    """Tira as que já repetiram e as que estão nos pares. Sobram as ímpares do resultado."""
+    ult = [int(x) for x in ultimo]
+    ant = {int(x) for x in penultimo}
+    repetidos = sorted(n for n in set(ult) if n in ant)
+    pode = sorted(n for n in set(ult) if n not in ant)
+    pares = sorted(n for n in set(ult) if n % 2 == 0)
+    pares_set = set(pares)
+    candidatas = [n for n in pode if n not in pares_set]
+    return {
+        "repetidos": repetidos,
+        "pode": pode,
+        "pares": pares,
+        "candidatas": candidatas,
+    }
+
+
+def padroes_liberados(padroes: Sequence[Dict[str, Any]], padrao_atual: str) -> List[Dict[str, Any]]:
+    """Só padrões que já saíram, e nunca o padrão inicial do concurso em destaque."""
+    atual = str(padrao_atual or "").strip()
+    livres = []
+    for p in padroes:
+        texto = str(p.get("padrao") or "").strip()
+        if not texto or texto == atual:
+            continue
+        if "ocorrencias" in p and int(p.get("ocorrencias") or 0) <= 0:
+            continue
+        livres.append(p)
+    return livres
+
+
+def need_do_padrao(padrao: str) -> Optional[Dict[int, int]]:
+    toks = [int(x) for x in str(padrao).replace(",", " ").split() if x.strip().isdigit()]
+    linhas_ok = set(range(PERFIL.max_linha + 1))
+    if len(toks) != PERFIL.jogo or any(t not in linhas_ok for t in toks):
+        return None
+    need = {0: 0, 1: 0, 2: 0, 3: 0}
+    for t in toks:
+        need[t] += 1
+    return need
+
+
+def _grupos_seq(nums: Sequence[int]) -> List[List[int]]:
+    ordered = sorted(int(x) for x in nums)
+    grupos: List[List[int]] = []
+    i = 0
+    while i < len(ordered):
+        j = i
+        while j + 1 < len(ordered) and ordered[j + 1] - ordered[j] == 1:
+            j += 1
+        if j > i:
+            grupos.append(ordered[i : j + 1])
+        i = j + 1
+    return grupos
+
+
+def _tem_final_igual(nums: Sequence[int]) -> bool:
+    fins = [int(n) % 10 for n in nums]
+    return len(fins) != len(set(fins))
+
+
+def forma_seq_fin(linhas: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """Mesma leitura de Sequências e Finais iguais do Resumo Geral."""
+    qtd_seq: Counter = Counter()
+    tam_seq: Counter = Counter()
+    com_seq = 0
+    com_fin = 0
+    total = 0
+    for linha in linhas:
+        dz = [int(x) for x in (linha.get("dezenas") or [])]
+        if len(dz) != PERFIL.jogo:
+            continue
+        total += 1
+        grupos = _grupos_seq(dz)
+        if grupos:
+            com_seq += 1
+            qtd_seq[len(grupos)] += 1
+            for grupo in grupos:
+                tam_seq[len(grupo)] += 1
+        if _tem_final_igual(dz):
+            com_fin += 1
+    pct_seq = (100.0 * com_seq / total) if total else 0.0
+    pct_fin = (100.0 * com_fin / total) if total else 0.0
+    return {
+        "exige_seq": pct_seq >= 55,
+        "exige_fin": pct_fin >= 55,
+        "qtd_seq": qtd_seq.most_common(1)[0][0] if qtd_seq else 1,
+        "tam_seq": tam_seq.most_common(1)[0][0] if tam_seq else 2,
+    }
+
+
+def _seq_txt(nums: Sequence[int]) -> str:
+    partes = [" ".join(fmt(n) for n in grupo) for grupo in _grupos_seq(nums)]
+    return " · ".join(partes) if partes else "—"
+
+
+def _fin_txt(nums: Sequence[int]) -> str:
+    by: Dict[int, List[int]] = {}
+    for n in nums:
+        by.setdefault(int(n) % 10, []).append(int(n))
+    partes = [",".join(fmt(n) for n in sorted(g)) for g in by.values() if len(g) > 1]
+    return " · ".join(partes) if partes else "—"
+
+
+def _gaps_txt(nums: Sequence[int]) -> str:
+    dz = sorted(int(x) for x in nums)
+    if len(dz) < 2:
+        return "—"
+    return " ".join(str(dz[i] - dz[i - 1]) for i in range(1, len(dz)))
+
+
+def _digitos_txt(nums: Sequence[int]) -> str:
+    s = sorted({d for n in nums for d in f"{int(n):02d}"})
+    return f"{' '.join(s)} | {len(s)}" if s else "—"
+
+
+def _padrao_final(nums: Sequence[int]) -> str:
+    return " ".join(str(int(n) % 10) for n in nums)
+
+
+def _padrao_inicial(nums: Sequence[int]) -> str:
+    return " ".join(str(linha_de(n)) for n in nums)
+
+
+def _regua_txt(nums: Sequence[int], refs: Sequence[Optional[int]]) -> str:
+    partes = []
+    for i, n in enumerate(nums):
+        ref = refs[i] if i < len(refs) else None
+        if ref is None:
+            continue
+        partes.append(f"P{i + 1} {fmt(n)} {int(n) - int(ref):+d}")
+    return " · ".join(partes) if partes else "—"
+
+
+def _medida_barata(nums: Sequence[int], ultimo: Sequence[int]) -> Dict[str, str]:
+    dz = [int(x) for x in nums]
+    pares = [n for n in dz if n % 2 == 0]
+    impares = [n for n in dz if n % 2 != 0]
+    ant = {int(x) for x in ultimo}
+    repetidos = [n for n in dz if n in ant]
+    return {
+        "pares": qtd_linha(pares),
+        "impares": qtd_linha(impares),
+        "repetido": juntar(repetidos) or "—",
+        "sequencia": _seq_txt(dz),
+        "finais": _fin_txt(dz),
+        "padrao_final": _padrao_final(dz),
+        "padrao_inicial": _padrao_inicial(dz),
+        "gaps": _gaps_txt(dz),
+        "soma": str(sum(dz)),
+        "digitos": _digitos_txt(dz),
+    }
+
+
+def _chocou(medida: Dict[str, str], proibido: Dict[str, str], campos: Iterable[str]) -> bool:
+    for campo in campos:
+        if medida.get(campo) and medida.get(campo) == proibido.get(campo):
+            return True
+    return False
+
+
+_BARATOS = ("pares", "impares", "repetido", "sequencia", "finais", "padrao_final", "gaps", "soma", "digitos")
+
+
+def _iter_combos(pools: Dict[int, List[int]], need: Dict[int, int], semente: str):
+    grupos = []
+    for i in range(4):
+        k = int(need.get(i) or 0)
+        opcoes = list(combinations(pools.get(i) or [], k))
+        if k and not opcoes:
+            return
+        grupos.append(opcoes or [()])
+    total = 1
+    for g in grupos:
+        total *= len(g)
+    if total <= _VARREDURA:
+        for parts in product(*grupos):
+            yield tuple(sorted(n for parte in parts for n in parte))
+        return
+    rnd = random.Random(semente)
+    vistos = set()
+    teto = min(_AMOSTRA, total)
+    while len(vistos) < teto:
+        idx = rnd.randrange(total)
+        if idx in vistos:
+            continue
+        vistos.add(idx)
+        partes = []
+        rest = idx
+        for g in grupos:
+            rest, r = divmod(rest, len(g))
+            partes.append(g[r])
+        yield tuple(sorted(n for parte in partes for n in parte))
+
+
+def _need_com_fixas(need: Dict[int, int], fixas: Sequence[int]) -> Optional[Dict[int, int]]:
+    falta = dict(need)
+    for n in fixas:
+        lin = linha_de(n)
+        if falta.get(lin, 0) <= 0:
+            return None
+        falta[lin] -= 1
+    return falta
+
+
+def _pontuar(medida: Dict[str, str], freq: Dict[str, Counter]) -> int:
+    return sum(int(freq.get(campo, Counter()).get(medida.get(campo), 0)) for campo in _BARATOS)
+
+
+def _bonus_forma(combo: Sequence[int], forma: Dict[str, Any]) -> int:
+    grupos = _grupos_seq(combo)
+    if forma.get("exige_seq") and not grupos:
+        return -1
+    if forma.get("exige_fin") and not _tem_final_igual(combo):
+        return -1
+    if (
+        len(grupos) == int(forma.get("qtd_seq") or 1)
+        and grupos
+        and all(len(grupo) == int(forma.get("tam_seq") or 2) for grupo in grupos)
+    ):
+        return 1_000_000
+    return 0
+
+
+def _top(pools, need, fixas, ultimo, proibido, freq, semente: str, forma: Optional[Dict[str, Any]] = None):
+    forma = forma or {}
+    heap: List[Tuple[int, int, Tuple[int, ...], Dict[str, str]]] = []
+    for i, parcial in enumerate(_iter_combos(pools, need, semente)):
+        combo = tuple(sorted(list(fixas) + list(parcial)))
+        if len(combo) != PERFIL.jogo or len(set(combo)) != PERFIL.jogo:
+            continue
+        bonus = _bonus_forma(combo, forma)
+        if bonus < 0:
+            continue
+        medida = _medida_barata(combo, ultimo)
+        if _chocou(medida, proibido, _BARATOS):
+            continue
+        nota = _pontuar(medida, freq) + bonus
+        item = (nota, -i, combo, medida)
+        if len(heap) < _CURTOS:
+            heapq.heappush(heap, item)
+        elif item[:2] > heap[0][:2]:
+            heapq.heapreplace(heap, item)
+    heap.sort(key=lambda item: (-item[0], -item[1]))
+    return [(nota, combo, medida) for nota, _i, combo, medida in heap]
+
+
+def _completo(nums, ultimo, refs, layout, texto_geo, indicadores_de):
+    from analise_escolha_visual.enriquecimento.motor import conjuntos_concurso
+    from resumo_modalidade.concurso import _texto_diagonais
+
+    det = conjuntos_concurso(
+        nums, ultimo, com_cruzamentos=False, com_diagonais=True,
+        dmin=getattr(layout, "dmin", PERFIL.dmin),
+        dmax=getattr(layout, "dmax", PERFIL.dmax),
+        cols=getattr(layout, "cols", 10),
+    )
+    grupos = ((det.get("basicos") or {}).get("diagonais") or {}).get("detalhe", {}).get("grupos") or []
+    geo = texto_geo(indicadores_de(nums, layout), 2)
+    medida = _medida_barata(nums, ultimo)
+    medida["diagonais"] = _texto_diagonais(grupos, 2)
+    medida["geometria"] = geo
+    medida["regua"] = _regua_txt(nums, refs)
+    return medida
+
+
+def montar_concentrado(candidatos, qtd: int, nucleo: Sequence[int]):
+    """A aposta inteira não se repete. As dezenas se reaproveitam de uma aposta para a outra."""
+    restantes = list(candidatos)
+    escolhidos = []
+    usados = set()
+    base = {int(n) for n in nucleo}
+    while restantes and len(escolhidos) < qtd:
+        if base:
+            idx = max(
+                range(len(restantes)),
+                key=lambda i: (len(set(restantes[i][1]) & base), restantes[i][0]),
+            )
+        else:
+            idx = 0
+        _nota, combo, medida = restantes.pop(idx)
+        if combo in usados:
+            continue
+        usados.add(combo)
+        escolhidos.append((combo, medida))
+        base.update(combo)
+    return escolhidos
+
+
+def _escolher(candidatos, qtd: int, ultimo, proibido, refs, layout, freq, texto_geo, indicadores_de, nucleo=()):
+    """Cada aposta seguinte reaproveita as dezenas já escolhidas no grupo."""
+    fila = list(candidatos)
+    escolhidos = []
+    usados = set()
+    base = {int(n) for n in nucleo}
+    vistos = 0
+    teto = max(qtd * 20, 40)
+    while fila and len(escolhidos) < qtd and vistos < teto:
+        if base:
+            fila.sort(key=lambda item: (len(set(item[1]) & base), item[0]), reverse=True)
+        nota, combo, _medida = fila.pop(0)
+        vistos += 1
+        if combo in usados:
+            continue
+        cheia = _completo(combo, ultimo, refs, layout, texto_geo, indicadores_de)
+        if _chocou(cheia, proibido, ("diagonais",)):
+            continue
+        usados.add(combo)
+        escolhidos.append((combo, cheia))
+        base.update(combo)
+    return escolhidos
+
+
+def _ordem_meses(freq_mes: Counter, proibido: Optional[int]) -> List[int]:
+    ordem = [n for n, _c in freq_mes.most_common() if n in MESES and n != proibido]
+    for n in range(1, 13):
+        if n != proibido and n not in ordem:
+            ordem.append(n)
+    return ordem or [n for n in range(1, 13) if n != proibido]
+
+
+def meses_opcoes(freq_mes: Counter, proibido: Optional[int]) -> List[Dict[str, Any]]:
+    return [
+        {"num": n, "mes": MESES[n], "mes_nome": MES_NOME[n]}
+        for n in _ordem_meses(freq_mes, proibido)
+    ]
+
+
+def _meses(freq_mes: Counter, proibido: Optional[int], qtd: int) -> List[int]:
+    ordem = _ordem_meses(freq_mes, proibido)
+    if not ordem:
+        return []
+    return [ordem[i % len(ordem)] for i in range(qtd)]
+
+
+def ranking_repetidas(linhas: Sequence[Dict[str, Any]], candidatas: Sequence[int]) -> List[Dict[str, Any]]:
+    """Quantas vezes cada candidata repetiu de um concurso para o seguinte."""
+    cont: Counter = Counter()
+    ultimo_i: Dict[int, int] = {}
+    total = max(len(linhas) - 1, 0)
+    for i in range(total):
+        atual = {int(x) for x in (linhas[i].get("dezenas") or [])}
+        anterior = {int(x) for x in (linhas[i + 1].get("dezenas") or [])}
+        for n in atual & anterior:
+            cont[n] += 1
+            if n not in ultimo_i:
+                ultimo_i[n] = i
+    saida = []
+    for n in candidatas:
+        atraso = ultimo_i.get(int(n))
+        saida.append({
+            "n": int(n),
+            "vezes": int(cont[int(n)]),
+            "em": total,
+            "atraso": atraso,
+            "par": int(n) % 2 == 0,
+        })
+    return saida
+
+
+def _historico(linhas: Sequence[Dict[str, Any]]) -> Dict[Tuple[int, ...], Dict[str, Any]]:
+    achados: Dict[Tuple[int, ...], Dict[str, Any]] = {}
+    for linha in linhas:
+        dz = tuple(sorted(int(x) for x in (linha.get("dezenas") or [])))
+        if len(dz) != PERFIL.jogo or dz in achados:
+            continue
+        achados[dz] = {
+            "concurso": int(linha.get("concurso") or 0),
+            "data": linha.get("data") or "",
+        }
+    return achados
+
+
+def _qtd_de(texto: str) -> str:
+    parte = str(texto or "").split(" | ", 1)[0].strip()
+    return parte if parte.isdigit() else "0"
+
+
+def _resposta_vazia(base: Dict[str, Any], repetidas: Sequence[int], avisos: Sequence[str]) -> Dict[str, Any]:
+    return {
+        "status": "incompativel",
+        "concurso": base["concurso"],
+        "mes_evitado": MESES.get(base["mes_num"] or 0, "—"),
+        "repetidas": list(repetidas),
+        "grupo_a": [],
+        "grupo_b": [],
+        "avisos": list(avisos),
+        "meses": meses_opcoes(base["freq_mes"], base["mes_num"]),
+    }
+
+
+def _linhas_pool(fixas: Sequence[int], base_pools: Dict[int, List[int]]) -> Dict[int, List[int]]:
+    fix = {int(x) for x in fixas}
+    return {i: [n for n in nums if n not in fix] for i, nums in base_pools.items()}
+
+
+def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, Any]:
+    from analise_gaps_ciclo.geometria import indicadores_de
+    from resumo_modalidade.concurso import _texto_geometria
+
+    catalogo = {int(p["n"]): p for p in base["padroes"]}
+    padrao_atual = str((base.get("proibido") or {}).get("padrao_inicial") or "").strip()
+    linhas_pedido = pedido.get("linhas") or PADROES_PADRAO
+    repetidas = []
+    for n in pedido.get("repetidas") or []:
+        try:
+            valor = int(n)
+        except (TypeError, ValueError):
+            continue
+        if valor not in repetidas:
+            repetidas.append(valor)
+    permitidas = set(base["leitura"]["candidatas"])
+    repetidas = [n for n in repetidas if n in permitidas]
+    ultimo = list(base["ultimo"])
+    proibido = base["proibido"]
+    freq = base["freq"]
+    refs = base["refs"]
+    layout = base["layout"]
+    pools = base["pools"]
+    grupos = {"A": [], "B": []}
+    avisos: List[str] = []
+    usados = {"A": set(), "B": set()}
+    nucleo = {"A": set(repetidas), "B": set()}
+    planos = []
+
+    for item in linhas_pedido:
+        try:
+            numero = int(item.get("n"))
+            qtd = int(item.get("qtd") or 0)
+        except (TypeError, ValueError, AttributeError):
+            avisos.append("Uma linha de padrão veio sem número ou quantidade.")
+            continue
+        if numero < 1:
+            avisos.append(f"Padrão {numero} não entra na lista.")
+            continue
+        if qtd <= 0:
+            continue
+        reg = catalogo.get(numero)
+        if not reg:
+            avisos.append(f"Padrão {numero:02d} não está na lista desta modalidade.")
+            continue
+        padrao = str(reg.get("padrao") or "").strip()
+        if padrao == padrao_atual:
+            avisos.append(f"Padrão {numero:02d} acabou de sair e não entra na lista.")
+            continue
+        if "ocorrencias" in reg and int(reg.get("ocorrencias") or 0) <= 0:
+            avisos.append(f"Padrão {numero:02d} nunca saiu e não entra na lista.")
+            continue
+        need = need_do_padrao(padrao)
+        if not need:
+            avisos.append(f"Padrão {numero:02d} não tem {PERFIL.jogo} linhas válidas.")
+            continue
+        for grupo, fixas in (("A", repetidas), ("B", [])):
+            if _need_com_fixas(need, fixas) is None:
+                avisos.append(
+                    f"Padrão {numero:02d} não comporta as repetidas no grupo {grupo}."
+                )
+        planos.append((numero, padrao, qtd, need))
+
+    if not planos and not avisos:
+        avisos.append("Informe a quantidade de ao menos um padrão.")
+    if avisos:
+        return _resposta_vazia(base, repetidas, avisos)
+
+    for numero, padrao, qtd, need in planos:
+        for grupo, fixas in (("A", repetidas), ("B", [])):
+            falta = _need_com_fixas(need, fixas)
+            top = _top(
+                _linhas_pool(fixas, pools),
+                falta,
+                fixas,
+                ultimo,
+                proibido,
+                freq,
+                f"{grupo}-{numero}-{padrao}",
+                base.get("forma") or {},
+            )
+            livres = [(nota, combo, med) for nota, combo, med in top if combo not in usados[grupo]]
+            pegos = _escolher(
+                livres, qtd, ultimo, proibido, refs, layout, freq, _texto_geometria, indicadores_de,
+                nucleo[grupo],
+            )
+            if len(pegos) < qtd:
+                avisos.append(
+                    f"Padrão {numero:02d}, grupo {grupo}: a quantidade pedida é {qtd} "
+                    f"e as condições só fecharam {len(pegos)}. A quantidade não foi alterada."
+                )
+                continue
+            for combo, medida in pegos:
+                dezenas = tuple(combo)
+                if dezenas in usados[grupo]:
+                    continue
+                usados[grupo].add(dezenas)
+                nucleo[grupo].update(dezenas)
+                grupos[grupo].append({
+                    "n": numero,
+                    "padrao": padrao,
+                    "dezenas": list(dezenas),
+                    "medida": medida,
+                })
+
+    if avisos:
+        return _resposta_vazia(base, repetidas, avisos)
+
+    historico = base.get("historico") or {}
+    saida = {}
+    for grupo, itens in grupos.items():
+        meses = _meses(base["freq_mes"], base["mes_num"], len(itens))
+        linhas = []
+        for i, item in enumerate(itens):
+            mes_num = meses[i]
+            medida = item["medida"]
+            dezenas = tuple(item["dezenas"])
+            hit = historico.get(dezenas) or {}
+            linhas.append({
+                "ordem": i + 1,
+                "n": item["n"],
+                "padrao": item["padrao"],
+                "dezenas": item["dezenas"],
+                "dezenas_txt": juntar(item["dezenas"]),
+                "mes_num": mes_num,
+                "mes": MESES.get(mes_num, "—"),
+                "mes_nome": MES_NOME.get(mes_num, ""),
+                "soma": medida["soma"],
+                "gaps": medida["gaps"],
+                "pares": medida["pares"],
+                "impares": medida["impares"],
+                "qtd_pares": _qtd_de(medida["pares"]),
+                "qtd_impares": _qtd_de(medida["impares"]),
+                "sequencia": medida["sequencia"],
+                "finais": medida["finais"],
+                "padrao_final": medida["padrao_final"],
+                "diagonais": medida.get("diagonais") or "—",
+                "padrao_inicial": medida["padrao_inicial"],
+                "ja_sorteada": bool(hit),
+                "concurso_historico": hit.get("concurso"),
+                "data_historico": hit.get("data") or "",
+            })
+        saida[grupo] = linhas
+    return {
+        "status": "success",
+        "concurso": base["concurso"],
+        "mes_evitado": MESES.get(base["mes_num"] or 0, "—"),
+        "repetidas": repetidas,
+        "grupo_a": saida["A"],
+        "grupo_b": saida["B"],
+        "avisos": [],
+        "meses": meses_opcoes(base["freq_mes"], base["mes_num"]),
+    }
+
+
+def _refs_de(linhas: Sequence[Dict[str, Any]]) -> List[Optional[int]]:
+    from analise_gaps_ciclo.core import analisar_regua_combinacoes
+
+    combos = [list(l.get("dezenas") or []) for l in linhas if l.get("dezenas")]
+    regua = analisar_regua_combinacoes(combos, limite_linhas=1)
+    return [p.get("referencia") for p in (regua.get("referencias") or [])]
+
+
+def _frequencias(linhas: Sequence[Dict[str, Any]], refs, layout) -> Tuple[Dict[str, Counter], Counter]:
+    from analise_gaps_ciclo.geometria import indicadores_de
+    from resumo_modalidade.concurso import _texto_geometria
+
+    freq: Dict[str, Counter] = {campo: Counter() for campo in list(_BARATOS) + ["diagonais", "geometria", "regua"]}
+    freq_mes: Counter = Counter()
+    for i, linha in enumerate(linhas):
+        dezenas = [int(x) for x in (linha.get("dezenas") or [])]
+        if len(dezenas) != PERFIL.jogo:
+            continue
+        anterior = linhas[i + 1]["dezenas"] if i + 1 < len(linhas) else []
+        medida = _medida_barata(dezenas, anterior)
+        try:
+            cheia = _completo(dezenas, anterior, refs, layout, _texto_geometria, indicadores_de)
+            medida.update(cheia)
+        except Exception:
+            pass
+        for campo, cont in freq.items():
+            if medida.get(campo):
+                cont[medida[campo]] += 1
+        mes = int(linha.get("mes_num") or 0)
+        if mes:
+            freq_mes[mes] += 1
+    return freq, freq_mes
+
+
+def montar_base(linhas: Sequence[Dict[str, Any]], padroes: Sequence[Dict[str, Any]], layout) -> Dict[str, Any]:
+    if len(linhas) < 1:
+        raise RuntimeError("Sem concursos para a geração.")
+    atual = linhas[0]
+    anterior = linhas[1]["dezenas"] if len(linhas) > 1 else []
+    ultimo = [int(x) for x in atual.get("dezenas") or []]
+    leitura = leitura_repetidas(ultimo, anterior)
+    refs = _refs_de(linhas)
+    freq, freq_mes = _frequencias(linhas, refs, layout)
+    proibido = _medida_barata(ultimo, anterior)
+    try:
+        from analise_gaps_ciclo.geometria import indicadores_de
+        from resumo_modalidade.concurso import _texto_geometria
+        cheia = _completo(ultimo, anterior, refs, layout, _texto_geometria, indicadores_de)
+        proibido.update(cheia)
+    except Exception:
+        proibido["diagonais"] = "—"
+        proibido["geometria"] = "—"
+        proibido["regua"] = "—"
+    return {
+        "concurso": int(atual.get("concurso") or 0),
+        "data": atual.get("data") or "",
+        "mes_num": int(atual.get("mes_num") or 0) or None,
+        "mes": MESES.get(int(atual.get("mes_num") or 0), atual.get("mes_abrev") or "—"),
+        "ultimo": ultimo,
+        "anterior_concurso": int(linhas[1]["concurso"]) if len(linhas) > 1 else None,
+        "pools": pool_por_linha(ultimo),
+        "leitura": leitura,
+        "proibido": proibido,
+        "freq": freq,
+        "freq_mes": freq_mes,
+        "refs": refs,
+        "layout": layout,
+        "padroes": list(padroes),
+    }
+
+
+def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
+    pools = []
+    for i in sorted(base["pools"]):
+        nums = base["pools"][i]
+        pools.append({"rotulo": f"L{i + 1}", "qtd": len(nums), "dezenas": nums, "txt": juntar(nums)})
+    livres = padroes_liberados(
+        base["padroes"],
+        str((base.get("proibido") or {}).get("padrao_inicial") or ""),
+    )
+    livres_n = {int(p["n"]) for p in livres}
+    if livres and all(int(p["n"]) in livres_n for p in PADROES_PADRAO):
+        sugestao = list(PADROES_PADRAO)
+    else:
+        sugestao = [{"n": int(p["n"]), "qtd": 1} for p in livres[:6]]
+    meses = meses_opcoes(base["freq_mes"], base["mes_num"]) if PERFIL.mes else []
+    mes_cor = ""
+    if PERFIL.mes and base.get("mes_num"):
+        try:
+            from diadesorte.meses_cores import cor_do_mes
+
+            mes_cor = cor_do_mes(mes_num=int(base["mes_num"]))
+        except Exception:
+            mes_cor = ""
+    return {
+        "status": "success",
+        "concurso": base["concurso"],
+        "data": base["data"],
+        "mes": base["mes"] if PERFIL.mes else "",
+        "mes_cor": mes_cor,
+        "mes_num": base["mes_num"] if PERFIL.mes else None,
+        "tem_mes": PERFIL.mes,
+        "dezenas": base["ultimo"],
+        "dezenas_txt": juntar(base["ultimo"]),
+        "anterior_concurso": base["anterior_concurso"],
+        "linhas": pools,
+        "leitura": base["leitura"],
+        "proibido": base["proibido"],
+        "padrao_atual": str((base.get("proibido") or {}).get("padrao_inicial") or ""),
+        "padroes": livres,
+        "ranking": list(base.get("ranking") or []),
+        "meses": meses,
+        "sugestao": sugestao,
+    }
+
+
+class GeracaoPadraoService:
+    @staticmethod
+    def usar(modality_key: str) -> None:
+        global PERFIL
+        from analise_estudos.specs import get_estudos_config
+
+        cfg = get_estudos_config(modality_key)
+        PERFIL = Perfil(
+            key=str(modality_key),
+            jogo=int(cfg["sorteadas"]),
+            dmin=int(cfg["dezena_min"]),
+            dmax=int(cfg["dezena_max"]),
+            mes=bool(cfg.get("extra_mes")),
+        )
+
+    @staticmethod
+    def carregar(forcar: bool = False) -> Dict[str, Any]:
+        agora = time.time()
+        slot = _CACHE.setdefault(PERFIL.key, {"t": 0.0, "base": None})
+        if not forcar and slot.get("base") and agora - float(slot["t"]) < _CACHE_S:
+            return slot["base"]
+        from analise_gaps_ciclo.geometria import layout_de
+        from analise_inteligentes_diadesorte.recorrencia_padroes import montar_recorrencia
+        from analise_inteligentes_diadesorte.service import make_inteligentes_service
+
+        svc = make_inteligentes_service(PERFIL.key)
+        dados = svc.listar_resultados(janela=0, base="geral")
+        linhas = list(dados.get("linhas") or [])
+        if linhas:
+            amostra = [int(x) for x in (linhas[0].get("dezenas") or [])]
+            if amostra and len(amostra) != PERFIL.jogo:
+                PERFIL.jogo = len(amostra)
+        rec = montar_recorrencia(svc, base="geral")
+        padroes = [
+            {"n": int(p["n_padrao"]), "padrao": p["padrao"], "ocorrencias": int(p.get("ocorrencias") or 0)}
+            for p in (rec.get("padroes") or [])
+            if p.get("n_padrao")
+        ]
+        base = montar_base(linhas, padroes, layout_de(PERFIL.key))
+        base["historico"] = _historico(linhas)
+        base["ranking"] = ranking_repetidas(linhas, base["leitura"]["candidatas"])
+        base["forma"] = forma_seq_fin(linhas)
+        slot["t"] = agora
+        slot["base"] = base
+        return base
+
+    @staticmethod
+    def contexto() -> Dict[str, Any]:
+        return _contexto_publico(GeracaoPadraoService.carregar())
+
+    @staticmethod
+    def gerar(pedido: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        base = GeracaoPadraoService.carregar()
+        return gerar_com_base(base, pedido or {})

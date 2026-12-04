@@ -15,14 +15,15 @@ class ApiQuinaService:
 
     @staticmethod
     def _get(url: str, timeout: int = 30):
-        kwargs = {
-            "headers": ApiQuinaService.get_headers(),
-            "timeout": timeout,
-        }
-        try:
-            return requests.get(url, verify=certifi.where(), **kwargs)
-        except requests.exceptions.SSLError:
-            return requests.get(url, verify=False, **kwargs)
+        headers = ApiQuinaService.get_headers()
+        ultimo_erro = None
+        for verify in (certifi.where(), False):
+            try:
+                return requests.get(url, headers=headers, timeout=timeout, verify=verify)
+            except requests.exceptions.RequestException as exc:
+                ultimo_erro = exc
+        if ultimo_erro:
+            raise ultimo_erro
 
     @staticmethod
     def buscar_ultimo_concurso(timeout: int = 30) -> int:
@@ -61,7 +62,7 @@ class ApiQuinaService:
         min_local = db.session.query(db.func.min(SorteioQuina.concurso)).scalar()
         max_local = db.session.query(db.func.max(SorteioQuina.concurso)).scalar()
         # Consulta rápida na API (só para status da página)
-        ultimo_api = ApiQuinaService.buscar_ultimo_concurso(timeout=8)
+        ultimo_api = ApiQuinaService.buscar_ultimo_concurso(timeout=20)
 
         alvo = ultimo_api or max_local or 0
         faltantes = 0

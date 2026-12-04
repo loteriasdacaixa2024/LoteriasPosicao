@@ -585,6 +585,23 @@
         max-width: min(47.5rem, 100%);
     }
 
+    /* Ranking de dezenas: a tabela usa a largura da página; o mapa de calor fica no limite acima. */
+    #rankWrap {
+        max-width: none !important;
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+    #rankWrap .table {
+        width: 100%;
+        table-layout: auto;
+    }
+    #rankWrap th,
+    #rankWrap td {
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
     .page-content .heatmap-grid {
         min-width: 0;
         width: 100%;
@@ -698,6 +715,12 @@
     }
     body:not(.is-embed) .page-content .row > [class*="col"] {
         min-width: 0;
+    }
+    /* O mapa de calor continua no tamanho do volante. A regra acima só alarga tabelas e cartões de relatório. */
+    body:not(.is-embed) .page-content > .heatmap-center {
+        max-width: min(47.5rem, 100%);
+        margin-left: auto;
+        margin-right: auto;
     }
     {% endif %}
 

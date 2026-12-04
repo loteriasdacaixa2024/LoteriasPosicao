@@ -258,7 +258,8 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
             dados = request.get_json(silent=True) or {}
             origem = str(dados.get("origem") or "").strip()
             numero = int(dados.get("numero"))
-            resultado = _folder().detalhe_retroativo(origem, numero)
+            arquivo = str(dados.get("arquivo") or "").strip() or None
+            resultado = _folder().detalhe_retroativo(origem, numero, arquivo)
             status = 200 if resultado.get("sucesso") else 400
             return jsonify(resultado), status
         except (TypeError, ValueError):

@@ -14,16 +14,17 @@ class ApiMegaSenaService:
         return {"Accept": "application/json", "User-Agent": "Mozilla/5.0"}
 
     @staticmethod
-    def _get(url: str, timeout: int = 15):
-        """GET na API Caixa (certifi; fallback sem verificação SSL se necessário)."""
-        kwargs = {
-            "headers": ApiMegaSenaService.get_headers(),
-            "timeout": timeout,
-        }
-        try:
-            return requests.get(url, verify=certifi.where(), **kwargs)
-        except requests.exceptions.SSLError:
-            return requests.get(url, verify=False, **kwargs)
+    def _get(url: str, timeout: int = 30):
+        """GET na API Caixa. Se o certificado falhar, tenta de novo sem validá-lo."""
+        headers = ApiMegaSenaService.get_headers()
+        ultimo_erro = None
+        for verify in (certifi.where(), False):
+            try:
+                return requests.get(url, headers=headers, timeout=timeout, verify=verify)
+            except requests.exceptions.RequestException as exc:
+                ultimo_erro = exc
+        if ultimo_erro:
+            raise ultimo_erro
 
     @staticmethod
     def buscar_ultimo_concurso() -> int:

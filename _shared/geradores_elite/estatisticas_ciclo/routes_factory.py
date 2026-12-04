@@ -95,7 +95,7 @@ def register_gerador_estatisticas_ciclo(bp: Blueprint, modality_key: str, modali
         try:
             from geradores_elite.engine_final_core import formatar_export_txt
             txt = formatar_export_txt(modality_key, apostas, {})
-            return jsonify({"sucesso": True, "txt": txt, "filename": "apostas_estatisticas_ciclo.txt"})
+            return jsonify({"sucesso": True, "txt": txt, "filename": "2a.Estatisticas_Basicas.txt"})
         except Exception as e:
             return jsonify({"sucesso": False, "erro": str(e)}), 500
 
@@ -150,5 +150,5 @@ def register_gerador_2a1(bp: Blueprint, modality_key: str, modality_nome: str) -
         return jsonify({
             "sucesso": True,
             "txt": "\n".join(linhas) + ("\n" if linhas else ""),
-            "filename": "apostas_2a1.txt",
+            "filename": "2a1.Estatisticas_Basicas.txt",
         })

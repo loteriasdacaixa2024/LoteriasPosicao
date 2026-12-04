@@ -162,7 +162,7 @@
     </div>
 </div>
 
-<div class="card border-0 shadow-sm" id="rankWrap" style="display:none;max-width:680px;margin:0 auto;">
+<div class="card border-0 shadow-sm" id="rankWrap" style="display:none;width:100%;">
     <div class="card-header fw-bold"
         style="background:linear-gradient(135deg,var(--primary),var(--primary-xdark));color:#fff;"><i
             class="fas fa-list-ol me-2"></i>Ranking de Dezenas</div>
@@ -171,11 +171,11 @@
             <table class="table table-hover mb-0 rank-table">
                 <thead class="table-dark">
                     <tr>
-                        <th>#</th>
-                        <th>Dezena</th>
-                        <th>Freq</th>
-                        <th>%</th>
-                        <th>Atraso</th>
+                        <th class="num-dir-cel"><span class="num-dir" style="min-width:5ch">#</span></th>
+                        <th class="num-dir-cel"><span class="num-dir" style="min-width:2.4rem">Dezena</span></th>
+                        <th class="num-dir-cel"><span class="num-dir" style="min-width:7ch">Freq</span></th>
+                        <th class="num-dir-cel"><span class="num-dir" style="min-width:7ch">%</span></th>
+                        <th class="num-dir-cel"><span class="num-dir" style="min-width:6ch">Atraso</span></th>
                     </tr>
                 </thead>
                 <tbody id="rankBody"></tbody>
@@ -240,7 +240,7 @@
         let html = '';
         sorted.forEach((d, i) => {
             const v = _tabAtual === 'atr' ? d.atraso : d.freq, n = max > 0 ? v / max : 0, bg = heatColor(n), tc = textColor(n);
-            html += `<tr><td class="fw-bold text-muted" style="font-size:.75rem;">${i + 1}º</td><td><span class="rank-dez" style="background:${bg};color:${tc};">${d.dezena_fmt}</span></td><td class="fw-bold">${d.freq}</td><td>${d.pct}%</td><td class="text-muted">${d.atraso}</td></tr>`;
+            html += `<tr><td class="num-dir-cel"><span class="num-dir fw-bold text-muted" style="min-width:5ch;font-size:.75rem;">${i + 1}º</span></td><td class="num-dir-cel"><span class="rank-dez" style="background:${bg};color:${tc};">${d.dezena_fmt}</span></td><td class="num-dir-cel"><span class="num-dir fw-bold" style="min-width:7ch">${d.freq}</span></td><td class="num-dir-cel"><span class="num-dir" style="min-width:7ch">${d.pct}%</span></td><td class="num-dir-cel"><span class="num-dir text-muted" style="min-width:6ch">${d.atraso}</span></td></tr>`;
         });
         tbody.innerHTML = html;
     }

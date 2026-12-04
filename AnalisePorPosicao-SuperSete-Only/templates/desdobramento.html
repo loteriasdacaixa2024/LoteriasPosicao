@@ -39,6 +39,8 @@
     </div>
   </div>
 </div>
+{% include 'desdobramento_linhas_estilo.html' %}
+{% include 'geracao_padrao_painel.html' %}
 {% endblock %}
 {% block scripts %}
 <script>
@@ -69,4 +71,5 @@ document.getElementById('btn-gerar').addEventListener('click', async () => {
   document.getElementById('out').textContent = data.apostas.map(a => a.join('')).join('\n');
 });
 </script>
+{% include 'geracao_padrao_script.html' %}
 {% endblock %}

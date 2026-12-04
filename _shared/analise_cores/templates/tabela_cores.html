@@ -37,7 +37,12 @@
         max-width: 28rem;
         line-height: 1.2;
     }
-    #tc-root .tc-scroll { overflow-x: auto; }
+    #tc-root .tc-scroll,
+    #tc-root .table-responsive,
+    #tc-root .tabela-scroll {
+        max-height: none;
+        overflow: visible;
+    }
     #tc-root table.tc-tab { width: 100%; border-collapse: collapse; font-size: .82rem; }
     #tc-root table.tc-tab th, #tc-root table.tc-tab td {
         border: 1px solid #e4e4e4; text-align: center; vertical-align: middle; padding: .28rem .35rem;
@@ -154,5 +159,5 @@
 <script>
     window.__TC_API__ = {{ api_base | tojson }};
 </script>
-<script src="/analise/tabela-cores/static/tabela_cores.js?v=3"></script>
+<script src="/analise/tabela-cores/static/tabela_cores.js?v=5"></script>
 {% endblock %}

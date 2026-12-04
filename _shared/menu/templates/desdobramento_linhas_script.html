@@ -990,6 +990,8 @@
             abas.forEach(function (b) { b.classList.toggle('is-on', b === btn); });
             painelColunas.hidden = qual !== 'colunas';
             painelLinhas.hidden = qual !== 'linhas';
+            var painelGeracao = document.getElementById('dl-aba-geracao');
+            if (painelGeracao) painelGeracao.hidden = qual !== 'geracao';
             if (qual === 'linhas') carregar();
         });
     });
