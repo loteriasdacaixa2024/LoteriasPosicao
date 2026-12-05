@@ -3,10 +3,13 @@
     var raiz = document.getElementById('dl-aba-geracao');
     if (!raiz) return;
     var ctx = null;
-    var linhas = [
-        {n: 4, qtd: 2}, {n: 7, qtd: 2}, {n: 8, qtd: 1},
-        {n: 10, qtd: 1}, {n: 13, qtd: 2}, {n: 14, qtd: 2}
-    ];
+    var automatico = !!document.getElementById('gpCinco');
+    var linhas = automatico
+        ? [{n: 1, qtd: 1}, {n: 2, qtd: 1}, {n: 3, qtd: 1}, {n: 4, qtd: 1}, {n: 5, qtd: 1}, {n: 6, qtd: 1}]
+        : [
+            {n: 4, qtd: 2}, {n: 7, qtd: 2}, {n: 8, qtd: 1},
+            {n: 10, qtd: 1}, {n: 13, qtd: 2}, {n: 14, qtd: 2}
+        ];
     var corpo = document.getElementById('gpLinhas');
     var arraste = null;
 
@@ -25,14 +28,34 @@
         });
     }
     function padraoDe(n) {
+        if (n === '' || n == null) return '—';
         if (!ctx) return '…';
         var achou = (ctx.padroes || []).filter(function (p) { return Number(p.n) === Number(n); })[0];
         return achou ? achou.padrao : 'escolha';
     }
+    function cincoLigado() {
+        var el = document.getElementById('gpCinco');
+        return !el || !!el.checked;
+    }
+    function linhasAutomaticas() {
+        var atual = Number(ctx && ctx.padrao_atual_n);
+        var fonte = (ctx && ctx.sugestao) || [];
+        if (!fonte.length) return [];
+        return fonte.map(function (p) {
+            var n = Number(p.n);
+            if (automatico && atual && n === atual) n = '';
+            return {n: n === '' ? '' : n, qtd: automatico ? 1 : (Number(p.qtd) || 1)};
+        });
+    }
+    function linhasManuais() {
+        return [{n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}];
+    }
     function lerLinhas() {
         linhas = [].map.call(corpo.querySelectorAll('tr'), function (tr) {
+            var bruto = String(tr.querySelector('[data-campo="n"]').value || '');
+            var n = Number(bruto);
             return {
-                n: Number(tr.querySelector('[data-campo="n"]').value),
+                n: bruto === '' || !Number.isFinite(n) || n < 1 ? '' : n,
                 qtd: Number(tr.querySelector('[data-campo="qtd"]').value)
             };
         });
@@ -40,12 +63,14 @@
     function selectPadrao(n) {
         var lista = (ctx && ctx.padroes) || [];
         if (!lista.length) {
-            return '<input class="gp-sel" type="text" inputmode="numeric" maxlength="2" data-campo="n" value="' + pad(n) + '" title="Número do padrão">';
+            var valor = n === '' || n == null ? '' : pad(n);
+            return '<input class="gp-sel" type="text" inputmode="numeric" maxlength="2" data-campo="n" value="' + valor + '" title="Número do padrão">';
         }
-        var tem = lista.some(function (p) { return Number(p.n) === Number(n); });
-        var html = tem ? '' : '<option value="">—</option>';
+        var escolhido = n !== '' && n != null && Number.isFinite(Number(n));
+        var tem = escolhido && lista.some(function (p) { return Number(p.n) === Number(n); });
+        var html = tem ? '' : '<option value="" selected>—</option>';
         html += lista.map(function (p) {
-            var sel = Number(p.n) === Number(n) ? ' selected' : '';
+            var sel = tem && Number(p.n) === Number(n) ? ' selected' : '';
             return '<option value="' + pad(p.n) + '"' + sel + '>' + pad(p.n) + '</option>';
         }).join('');
         return '<select class="gp-sel" data-campo="n" title="Só padrões que já saíram. O que acabou de sair não entra.">' + html + '</select>';
@@ -63,13 +88,7 @@
         document.getElementById('gpTotal').textContent = String(total);
     }
     function desenharContexto() {
-        if (ctx.sugestao && ctx.sugestao.length) {
-            linhas = ctx.sugestao.map(function (p) {
-                return {n: Number(p.n), qtd: Number(p.qtd) || 1};
-            });
-        } else {
-            linhas = [];
-        }
+        linhas = cincoLigado() ? linhasAutomaticas() : linhasManuais();
         document.getElementById('gpConcurso').textContent = ctx.concurso || '--';
         document.getElementById('gpConcursoData').textContent = ctx.data || '';
         var mesEl = document.getElementById('gpConcursoMes');
@@ -84,7 +103,8 @@
             mesEl.textContent = '';
         }
         document.getElementById('gpConcursoDezenas').textContent = (ctx.dezenas || []).map(pad).join(' ');
-        document.getElementById('gpConcursoPadrao').textContent = ctx.padrao_atual || '';
+        var nAtual = ctx.padrao_atual_n;
+        document.getElementById('gpConcursoPadrao').textContent = (ctx.padrao_atual || '') + (nAtual ? ' = ' + nAtual : '');
         document.getElementById('gpPools').innerHTML = (ctx.linhas || []).map(function (linha) {
             return '<div class="gp-linha"><strong><span class="gp-linha-nome">' + esc(linha.rotulo) + '</span> · <span class="gp-linha-qtd">' + linha.qtd + '</span></strong>' + esc(linha.txt) + '</div>';
         }).join('');
@@ -180,6 +200,12 @@
         desenharLinhas();
         marcarSeta();
     });
+    var cincoEl = document.getElementById('gpCinco');
+    if (cincoEl) cincoEl.addEventListener('change', function () {
+        if (!ctx) return;
+        linhas = cincoLigado() ? linhasAutomaticas() : linhasManuais();
+        desenharLinhas();
+    });
     corpo.addEventListener('input', aoEditar);
     corpo.addEventListener('change', aoEditar);
     corpo.addEventListener('dragstart', function (ev) {
@@ -256,11 +282,15 @@
                 }
                 if (col[0] === 'mes') {
                     var ops = (ctx && ctx.meses) || [];
+                    var corSel = '';
                     var html = ops.map(function (m) {
-                        var sel = Number(m.num) === Number(aposta.mes_num) ? ' selected' : '';
-                        return '<option value="' + m.num + '"' + sel + '>' + esc(m.mes) + '</option>';
+                        var ativo = Number(m.num) === Number(aposta.mes_num);
+                        if (ativo && m.cor) corSel = m.cor;
+                        var estilo = m.cor ? ' style="background:' + m.cor + ';color:' + tinta(m.cor) + '"' : '';
+                        return '<option value="' + m.num + '"' + (ativo ? ' selected' : '') + estilo + '>' + esc(m.mes) + '</option>';
                     }).join('');
-                    return '<td class="c-mes"><select class="gp-mes" data-grupo="' + chave + '" data-ordem="' + aposta.ordem + '">' + html + '</select></td>';
+                    var estiloSel = corSel ? ' style="background:' + corSel + ';color:' + tinta(corSel) + '"' : '';
+                    return '<td class="c-mes"><select class="gp-mes" data-grupo="' + chave + '" data-ordem="' + aposta.ordem + '"' + estiloSel + '>' + html + '</select></td>';
                 }
                 return '<td class="' + col[1] + '"><span class="num-dir">' + esc(aposta[col[0]]) + '</span></td>';
             }).join('') + '</tr>';
@@ -343,6 +373,10 @@
                 ap.mes_num = op.num;
                 ap.mes = op.mes;
                 ap.mes_nome = op.mes_nome;
+                if (op.cor) {
+                    sel.style.background = op.cor;
+                    sel.style.color = tinta(op.cor);
+                }
             }
             return;
         }

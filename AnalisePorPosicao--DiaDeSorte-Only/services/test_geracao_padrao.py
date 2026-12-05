@@ -83,10 +83,10 @@ class GeracaoPadraoTeste(unittest.TestCase):
         self.assertEqual(len(saida["grupo_a"]), 3)
         self.assertEqual(len(saida["grupo_b"]), 3)
         saidos = set(ultimo)
+        todas = []
         for aposta in saida["grupo_a"]:
             dezenas = aposta["dezenas"]
-            self.assertIn(7, dezenas)
-            self.assertIn(29, dezenas)
+            self.assertEqual(len(set(dezenas) & {7, 29}), 1)
             self.assertTrue(set(dezenas) - {7, 29} <= (set(range(1, 32)) - saidos))
             self.assertEqual(aposta["padrao_inicial"], aposta["padrao"])
             self.assertNotEqual(aposta["mes"], "Fev")
@@ -98,14 +98,18 @@ class GeracaoPadraoTeste(unittest.TestCase):
             self.assertNotIn("geometria", aposta)
             self.assertNotIn("regua", aposta)
             self.assertNotEqual(aposta["soma"], proibido["soma"])
+            todas.append(set(dezenas))
         for aposta in saida["grupo_b"]:
             dezenas = set(aposta["dezenas"])
             self.assertFalse(dezenas & saidos)
             self.assertEqual(aposta["padrao_inicial"], aposta["padrao"])
             self.assertNotEqual(aposta["mes"], "Fev")
-        conjuntos = [set(aposta["dezenas"]) for aposta in saida["grupo_a"]]
-        maior = max(len(a & b) for i, a in enumerate(conjuntos) for b in conjuntos[i + 1 :])
-        self.assertGreaterEqual(maior, 3)
+            todas.append(dezenas)
+        self.assertEqual(len(todas), len({tuple(sorted(s)) for s in todas}))
+        for i, a in enumerate(todas):
+            for b in todas[i + 1 :]:
+                self.assertGreaterEqual(len(a & b), 2)
+                self.assertLessEqual(len(a & b), 4)
 
     def test_lista_sem_padrao_atual_nem_nunca_saiu(self):
         padroes = [
@@ -149,12 +153,67 @@ class GeracaoPadraoTeste(unittest.TestCase):
             "padroes": [{"n": 4, "padrao": "1 1 1 1 1 1 3", "ocorrencias": 4}],
             "historico": {},
         }
-        saida = gerar_com_base(base, {"linhas": [{"n": 4, "qtd": 2}], "repetidas": [7, 29]})
-        self.assertEqual(saida["status"], "incompativel")
+        saida = gerar_com_base(base, {"linhas": [{"n": 4, "qtd": 1}], "repetidas": [7, 29]})
+        self.assertEqual(saida["status"], "success")
         self.assertEqual(saida["grupo_a"], [])
-        self.assertEqual(saida["grupo_b"], [])
+        self.assertEqual(len(saida["grupo_b"]), 1)
         self.assertTrue(any("não comporta" in a for a in saida["avisos"]))
         self.assertTrue(all(m["num"] != 2 for m in saida["meses"]))
+        self.assertFalse(set(saida["grupo_b"][0]["dezenas"]) & set(ultimo))
+
+    def test_uma_repetida_por_aposta_e_padrao_5_permanece(self):
+        from analise_gaps_ciclo.geometria import layout_de
+
+        ultimo = [2, 4, 5, 9, 13, 26, 30]
+        penultimo = [3, 8, 19, 20, 21, 26, 29]
+        base = {
+            "ultimo": ultimo,
+            "mes_num": 12,
+            "concurso": 1364,
+            "pools": pool_por_linha(ultimo),
+            "leitura": leitura_repetidas(ultimo, penultimo),
+            "proibido": {
+                "padrao_inicial": "0 0 0 0 1 2 3",
+                "pares": "4 | 02 04 26 30",
+                "impares": "3 | 05 09 13",
+                "repetido": "26",
+                "sequencia": "04 05",
+                "finais": "—",
+                "padrao_final": "2 4 5 9 3 6 0",
+                "gaps": "2 1 4 4 13 4",
+                "soma": "89",
+                "digitos": "0 1 2 3 4 5 6 9 | 8",
+                "diagonais": "↘ | 02-13 · ↗ | 13-04",
+                "diag_chaves": ["down:2-13", "up:4-13"],
+            },
+            "freq": {campo: Counter() for campo in list(_BARATOS) + ["diagonais", "geometria", "regua"]},
+            "freq_mes": Counter({11: 20, 4: 18, 12: 30}),
+            "refs": [4, 8, 12, 16, 20, 24, 28],
+            "layout": layout_de("diadesorte"),
+            "padroes": [
+                {"n": 5, "padrao": "0 1 1 1 2 2 2", "ocorrencias": 69},
+                {"n": 1, "padrao": "0 0 1 1 2 2 2", "ocorrencias": 110},
+            ],
+            "historico": {},
+            "forma": {"exige_seq": True, "exige_fin": True, "qtd_seq": 1, "tam_seq": 2},
+        }
+        saida = gerar_com_base(base, {
+            "linhas": [{"n": 5, "qtd": 1}, {"n": 1, "qtd": 1}],
+            "repetidas": [5, 9, 13],
+        })
+        self.assertEqual(saida["status"], "success")
+        self.assertEqual(len(saida["grupo_a"]), 2)
+        self.assertEqual(len(saida["grupo_b"]), 2)
+        self.assertEqual([ap["n"] for ap in saida["grupo_a"]], [5, 1])
+        for aposta in saida["grupo_a"]:
+            self.assertEqual(len(set(aposta["dezenas"]) & {5, 9, 13}), 1)
+        todas = [set(ap["dezenas"]) for ap in saida["grupo_a"] + saida["grupo_b"]]
+        self.assertEqual(len(todas), len({tuple(sorted(s)) for s in todas}))
+        for i, a in enumerate(todas):
+            for b in todas[i + 1 :]:
+                self.assertGreaterEqual(len(a & b), 2)
+                self.assertLessEqual(len(a & b), 4)
+        self.assertFalse(any("não comporta" in a for a in saida["avisos"]))
 
 
 if __name__ == "__main__":

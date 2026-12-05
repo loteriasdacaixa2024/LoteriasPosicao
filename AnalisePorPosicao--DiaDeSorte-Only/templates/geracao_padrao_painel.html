@@ -2,6 +2,10 @@
     <div class="gp-concurso">
         <label class="small mb-0" for="gpConcursoSel">Concurso</label>
         <select id="gpConcursoSel" class="form-select form-select-sm gp-concurso-sel" title="Do concurso atual até o 1. O número é o último sorteio já saído."></select>
+        <label class="gp-cinco" for="gpCinco" title="Ligado: preenche os padrões 1 a 6, cada um com repetição 1. Desligado: a escolha do padrão fica manual.">
+            <input type="checkbox" id="gpCinco" checked>
+            Padrões 1 a 6
+        </label>
         <label class="small mb-0" id="gpGeracaoWrap" for="gpGeracaoSel" hidden>Geração
             <select id="gpGeracaoSel" class="form-select form-select-sm gp-concurso-sel" title="Gerações gravadas deste concurso, da mais nova para a mais antiga."></select>
         </label>
@@ -14,14 +18,14 @@
         <p class="gp-concurso-nota" id="gpConcursoNota">O número é o último sorteio já saído. Os jogos valem para o seguinte, e o comparativo usa o resultado oficial desse seguinte.</p>
     </div>
     <p class="gp-nota" id="gpNota">
-        A geração concentra as mesmas dezenas em apostas diferentes. A aposta inteira não se repete.
-        O grupo A inclui as repetidas marcadas. O grupo B não leva nenhuma dezena deste concurso.
+        Cada aposta do grupo A leva uma das repetidas marcadas. O grupo B não leva dezena deste concurso.
+        A mesma aposta não sai nos dois grupos. Duas apostas compartilham de 2 a 4 dezenas.
         A lista só traz padrões que já saíram, e deixa de fora o padrão que acabou de sair.
         Pares, ímpares, sequência, finais, padrão final, diagonais, gaps, soma e dígitos não repetem o concurso em destaque.
         O jogo segue as regras para montar a aposta do Resumo Geral, só com estas dezenas.
         Cada aposta leva pelo menos uma sequência e um final repetido, como no Resumo Geral. A forma mais comum é uma sequência de duas dezenas.
         O mês de cada aposta pode ser trocado e nunca começa igual ao mês que acabou de sair.
-        Se a quantidade exata não couber, a tabela fica em branco e o aviso diz qual regra travou.
+        O padrão que não comporta a repetida fica de fora, com aviso. Os demais permanecem.
         <i class="fas fa-info-circle" title="O número do padrão, de 1 a 85, vem de Análises Inteligentes. A quantidade trava quantas apostas daquele padrão entram em cada grupo. Arraste a linha para mudar a ordem."></i>
     </p>
     <div class="gp-miolo">
