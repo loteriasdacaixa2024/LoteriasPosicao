@@ -299,7 +299,102 @@ def _pontuar(medida: Dict[str, str], freq: Dict[str, Counter]) -> int:
     return sum(int(freq.get(campo, Counter()).get(medida.get(campo), 0)) for campo in _BARATOS)
 
 
+def _anexar_regras(base: Dict[str, Any]) -> None:
+    """As regras de /analise/resumo-geral/. A geração só combina as dezenas que já tem."""
+    if PERFIL.key != "diadesorte":
+        return
+    try:
+        from resumo_modalidade.gerador_menu import _ctx, _preparar_grupos
+        from resumo_modalidade.service import ResumoModalidadeService, _carregar_sorteios
+        from resumo_modalidade.specs import get_resumo_spec
+
+        data = ResumoModalidadeService.calcular(PERFIL.key)
+        if not data.get("sucesso"):
+            return
+        spec = get_resumo_spec(PERFIL.key)
+        sorteios = _carregar_sorteios(spec)
+        draws = []
+        for s in sorteios:
+            dz = sorted(int(x) for x in s["dezenas"])[: spec.sorteadas]
+            if len(dz) == spec.sorteadas:
+                draws.append(dz)
+        ctx = _ctx(spec, data, sorteios)
+        exige = []
+        for regra in data.get("regras") or []:
+            if regra.get("tipo") != "frequente":
+                continue
+            nome = str(regra.get("criterio") or "")
+            if nome in ("Repetidas do anterior", "Padrão inicial"):
+                continue
+            exige.append(nome)
+        _preparar_grupos(ctx, [{"criterio": nome} for nome in exige], draws)
+        base["regras_rota"] = {"ctx": ctx, "exige": exige}
+    except Exception:
+        return
+
+
+_PROTEGIDAS = {"Pares × ímpares", "Diagonais do volante"}
+
+
+def _forma_viavel(pools, need, fixas, forma: Dict[str, Any], semente: str, qtd: int = 1) -> Dict[str, Any]:
+    """Estas dezenas decidem. Regra que elas não comportam sai da trava."""
+    pacote = forma.get("regras_rota")
+    if not pacote:
+        return forma
+    exige = list(pacote["exige"])
+    ctx = pacote["ctx"]
+    from resumo_modalidade.gerador_menu import _avalia
+
+    falhas = []
+    for parcial in _iter_combos(pools, need, semente):
+        combo = tuple(sorted(list(fixas) + list(parcial)))
+        if len(combo) != PERFIL.jogo or len(set(combo)) != PERFIL.jogo:
+            continue
+        falhas.append(frozenset(nome for nome in exige if _avalia(nome, combo, ctx) is False))
+    if not falhas:
+        return forma
+    vivo = [nome for nome in exige if any(nome not in ruim for ruim in falhas)]
+
+    def conta(nomes) -> int:
+        ativo = set(nomes)
+        return sum(1 for ruim in falhas if not (ruim & ativo))
+
+    alvo = max(int(qtd or 1), 1)
+    while conta(vivo) < alvo:
+        melhor = None
+        melhor_n = conta(vivo)
+        for nome in vivo:
+            if nome in _PROTEGIDAS:
+                continue
+            trial = [item for item in vivo if item != nome]
+            achou = conta(trial)
+            if achou > melhor_n:
+                melhor = nome
+                melhor_n = achou
+        if melhor is None:
+            break
+        vivo = [item for item in vivo if item != melhor]
+    novo = dict(forma)
+    novo["regras_rota"] = {"ctx": ctx, "exige": [nome for nome in exige if nome in set(vivo)]}
+    return novo
+
+
+def _segue_rota(combo: Sequence[int], forma: Dict[str, Any]) -> bool:
+    pacote = forma.get("regras_rota")
+    if not pacote:
+        return True
+    from resumo_modalidade.gerador_menu import _avalia
+
+    ctx = pacote["ctx"]
+    for nome in pacote["exige"]:
+        if _avalia(nome, combo, ctx) is False:
+            return False
+    return True
+
+
 def _bonus_forma(combo: Sequence[int], forma: Dict[str, Any]) -> int:
+    if not _segue_rota(combo, forma):
+        return -1
     grupos = _grupos_seq(combo)
     if forma.get("exige_seq") and not grupos:
         return -1
@@ -351,6 +446,14 @@ def _completo(nums, ultimo, refs, layout, texto_geo, indicadores_de):
     geo = texto_geo(indicadores_de(nums, layout), 2)
     medida = _medida_barata(nums, ultimo)
     medida["diagonais"] = _texto_diagonais(grupos, 2)
+    if PERFIL.key == "diadesorte" and medida["diagonais"] == "—":
+        try:
+            from analise_inteligentes_diadesorte.diagonais_volante import diagonais_na_aposta
+
+            alt = diagonais_na_aposta(nums, dmin=PERFIL.dmin, dmax=PERFIL.dmax)
+            medida["diagonais"] = _texto_diagonais(alt, 2)
+        except Exception:
+            pass
     medida["geometria"] = geo
     medida["regua"] = _regua_txt(nums, refs)
     return medida
@@ -554,18 +657,24 @@ def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, An
     if avisos:
         return _resposta_vazia(base, repetidas, avisos)
 
+    forma = dict(base.get("forma") or {})
+    if base.get("regras_rota"):
+        forma["regras_rota"] = base["regras_rota"]
+
     for numero, padrao, qtd, need in planos:
         for grupo, fixas in (("A", repetidas), ("B", [])):
             falta = _need_com_fixas(need, fixas)
+            pools_g = _linhas_pool(fixas, pools)
+            semente = f"{grupo}-{numero}-{padrao}"
             top = _top(
-                _linhas_pool(fixas, pools),
+                pools_g,
                 falta,
                 fixas,
                 ultimo,
                 proibido,
                 freq,
-                f"{grupo}-{numero}-{padrao}",
-                base.get("forma") or {},
+                semente,
+                _forma_viavel(pools_g, falta, fixas, forma, semente, qtd),
             )
             livres = [(nota, combo, med) for nota, combo, med in top if combo not in usados[grupo]]
             pegos = _escolher(
@@ -799,6 +908,7 @@ class GeracaoPadraoService:
         base["historico"] = _historico(linhas)
         base["ranking"] = ranking_repetidas(linhas, base["leitura"]["candidatas"])
         base["forma"] = forma_seq_fin(linhas)
+        _anexar_regras(base)
         slot["t"] = agora
         slot["base"] = base
         return base

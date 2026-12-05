@@ -86,7 +86,7 @@
         document.getElementById('gpConcursoDezenas').textContent = (ctx.dezenas || []).map(pad).join(' ');
         document.getElementById('gpConcursoPadrao').textContent = ctx.padrao_atual || '';
         document.getElementById('gpPools').innerHTML = (ctx.linhas || []).map(function (linha) {
-            return '<div class="gp-linha"><strong>' + esc(linha.rotulo) + ' · ' + linha.qtd + '</strong>' + esc(linha.txt) + '</div>';
+            return '<div class="gp-linha"><strong><span class="gp-linha-nome">' + esc(linha.rotulo) + '</span> · <span class="gp-linha-qtd">' + linha.qtd + '</span></strong>' + esc(linha.txt) + '</div>';
         }).join('');
         var leitura = ctx.leitura || {};
         var candidatas = leitura.candidatas || [];
@@ -119,7 +119,7 @@
                     ? 'sem repetição no histórico'
                     : (info.atraso === 0 ? 'repetiu neste concurso' : 'última há ' + info.atraso + (info.atraso === 1 ? ' concurso' : ' concursos'));
                 dados = '<span class="gp-uso-dados">'
-                    + '<span class="gp-uso-vezes"><strong>' + info.vezes + '</strong> vezes em ' + info.em + '</span>'
+                    + '<span class="gp-uso-vezes"><strong>' + info.vezes + '/' + info.em + '</strong></span>'
                     + '<span class="gp-uso-quando">' + esc(quando) + '</span>'
                     + '<span class="gp-uso-tipo ' + (info.par ? 'par' : 'impar') + '">' + (info.par ? 'par' : 'ímpar') + '</span>'
                     + '</span>';

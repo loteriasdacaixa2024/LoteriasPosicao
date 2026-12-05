@@ -18,7 +18,7 @@ from resumo_modalidade.concurso import (
     _texto_regua,
     _texto_sequencias,
 )
-from resumo_modalidade.perfis import _amostra, _faixa_p, _ja_sorteada
+from resumo_modalidade.perfis import _amostra, _faixa_p, _ja_sorteada, forma_do_ultimo, passa_forma
 from resumo_modalidade.service import ResumoModalidadeService, _carregar_sorteios, _sequencias
 from resumo_modalidade.specs import ResumoSpec, faixa_de, get_resumo_spec, tem_resumo_modalidade
 
@@ -161,6 +161,10 @@ def _ctx(spec: ResumoSpec, data: Dict[str, Any], sorteios: List[Dict[str, Any]])
         "grupo_moda": {},
         "pendentes": _pendentes_ciclo(data),
         "atrasadas": _atrasadas(data),
+        "forma": (
+            forma_do_ultimo(spec, ultimo, draws)
+            if spec.modality_key == "diadesorte" and ultimo else None
+        ),
     }
 
 
@@ -724,6 +728,9 @@ def gerar_resumo_geral(
             continue
         dz = completar(nucleo)
         if any(avalia(c["criterio"], dz) is False for c in cortes):
+            continue
+        forma = ctx.get("forma")
+        if forma is not None and not passa_forma(dz, forma):
             continue
         if prev and not exige_repetidas and (set(dz) & prev):
             continue

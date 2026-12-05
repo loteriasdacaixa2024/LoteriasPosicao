@@ -880,7 +880,7 @@
     function atualizarOrigem() {
         if (!concursoBase) return;
         const trava = fraseTrava(padroes[0]);
-        let html = 'Concurso #' + esc(concursoBase) + ' · linhas do <a href="/analise/resumo-geral/#rg-resultados">Resumo dos Resultados</a>.';
+        let html = 'Concurso #' + esc(concursoBase) + ' · linhas do <a href="/analise/resumo-geral/#rg-resultados" target="_blank" rel="noopener">Resumo dos Resultados</a>.';
         if (trava) html += ' ' + esc(trava) + '.';
         if (padroes.length >= MAX_PADROES) html += ' Lista limitada aos primeiros ' + MAX_PADROES + ' desenhos.';
         if (avisoGeracao) html += ' ' + esc(avisoGeracao);

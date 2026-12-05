@@ -335,6 +335,10 @@ def montar_painel(
         )
     else:
         pad_tipo, pad_hist, pad_regra = "info", "—", ""
+    if spec.modality_key == "diadesorte":
+        pad_tipo = "info"
+        pad_hist = "Escolha manual. Esta rota não define o padrão inicial."
+        pad_regra = "O padrão inicial é escolha manual. Não use o padrão calculado nesta rota."
     temporal = analise.get("temporal") or {}
     if temporal.get("confirmado"):
         per_tipo = "tendencia"
@@ -517,19 +521,42 @@ def montar_painel(
             regra=seq_regra,
         ),
     ]
+    ult_padrao_final = " ".join(str(int(n) % 10) for n in ult) if ult else "—"
+    ult_diag_txt = "—"
+    if diagonais_fn is not None and ult:
+        try:
+            from resumo_modalidade.concurso import _texto_diagonais
+
+            grupos_ult = diagonais_fn(ult, dmin=spec.dezena_min, dmax=spec.dezena_max) or []
+            ult_diag_txt = _texto_diagonais(grupos_ult)
+        except Exception:
+            ult_diag_txt = "—"
     if pct_diag is not None:
+        diag_hist = f"Aparecem em {pct_diag}% dos concursos."
+        diag_regra = (
+            f"Diagonais aparecem em {pct_diag}% dos concursos."
+            if pct_diag >= 55
+            else f"Não exija diagonal em todo jogo. Elas aparecem em {pct_diag}% dos concursos."
+        )
+        if spec.modality_key == "diadesorte":
+            if pct_diag >= 55:
+                diag_hist += " A aposta segue essa frequência"
+            else:
+                diag_hist += " A aposta não exige diagonal em todo jogo"
+            if ult_diag_txt and ult_diag_txt != "—":
+                diag_hist += f" e não repete a do último sorteio ({ult_diag_txt})."
+                diag_regra += " Não repita a diagonal do último sorteio."
+            else:
+                diag_hist += " e não repete a diagonal do último sorteio."
+                diag_regra += " Não repita a diagonal do último sorteio."
         seq_itens.append(_item(
             "Diagonais do volante",
             "",
-            f"Aparecem em {pct_diag}% dos concursos.",
+            diag_hist,
             "disponivel",
             "Estatísticas do Ciclo · diagonais_na_aposta",
             tipo="frequente" if pct_diag >= 55 else "info",
-            regra=(
-                f"Diagonais aparecem em {pct_diag}% dos concursos."
-                if pct_diag >= 55
-                else f"Não exija diagonal em todo jogo. Elas aparecem em {pct_diag}% dos concursos."
-            ),
+            regra=diag_regra,
         ))
 
     fin_itens = [
@@ -686,6 +713,19 @@ def montar_painel(
             regra=pad_regra,
         ),
     ]
+    if spec.modality_key == "diadesorte":
+        dd_itens.append(_item(
+            "Padrão Final",
+            "",
+            f"Não repetir o padrão final do último sorteio ({ult_padrao_final}).",
+            "info",
+            "Resumo dos Resultados · último dígito de cada dezena",
+            tipo="info",
+            regra=(
+                "O padrão final da aposta não deve ser igual ao do último sorteio, "
+                "como as demais leituras que não copiam o concurso anterior."
+            ),
+        ))
 
     outros = []
     meses = [int(s["mes_num"]) for s in sorteios if s.get("mes_num")]

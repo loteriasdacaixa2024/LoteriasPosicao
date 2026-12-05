@@ -211,12 +211,93 @@ def _pontos(dz: Sequence[int], ativos: Set[str], alvos: Dict[str, Any], spec: Re
     return {"pontos": pts, "notas": notas, "soma": sm, "pares": pares, "repetidas": nrep}
 
 
+def forma_do_ultimo(spec: ResumoSpec, ultimo: Sequence[int], draws: Sequence[Sequence[int]]) -> Dict[str, Any]:
+    """O que a aposta do Dia de Sorte não pode copiar do último sorteio.
+
+    Padrão inicial fica de fora: ele é escolha manual e esta rota não o define.
+    """
+    from resumo_modalidade.concurso import _texto_diagonais
+
+    diag_fn = None
+    try:
+        from analise_inteligentes_diadesorte.diagonais_volante import diagonais_na_aposta
+        diag_fn = diagonais_na_aposta
+    except Exception:
+        diag_fn = None
+
+    def texto(dz: Sequence[int]) -> str:
+        if diag_fn is None or not dz:
+            return "—"
+        try:
+            grupos = diag_fn(list(dz), dmin=spec.dezena_min, dmax=spec.dezena_max) or []
+        except Exception:
+            return "—"
+        return _texto_diagonais(grupos)
+
+    com = 0
+    total = 0
+    if diag_fn is not None:
+        for dz in draws:
+            total += 1
+            if texto(dz) != "—":
+                com += 1
+    pct = (100.0 * com / total) if total else 0.0
+    return {
+        "padrao_final": " ".join(str(int(n) % 10) for n in ultimo),
+        "diagonal": texto(ultimo) if ultimo else "—",
+        "exige_diagonal": pct >= 55,
+        "texto_diag": texto,
+    }
+
+
+def passa_forma(dz: Sequence[int], forma: Dict[str, Any]) -> bool:
+    """Padrão final e diagonal não repetem o último sorteio. O resto da lógica fica."""
+    if not forma:
+        return True
+    nums = sorted(int(x) for x in dz)
+    if " ".join(str(n % 10) for n in nums) == forma.get("padrao_final"):
+        return False
+    texto = forma["texto_diag"](nums)
+    if forma.get("exige_diagonal") and texto == "—":
+        return False
+    ultimo = forma.get("diagonal") or "—"
+    if ultimo != "—" and texto == ultimo:
+        return False
+    return True
+
+
 def _amostra(spec: ResumoSpec, n: int, rng: random.Random) -> List[int]:
     uni = list(range(spec.dezena_min, spec.dezena_max + 1))
     if spec.motor == "colunas":
         return [rng.randrange(spec.dezena_min, spec.dezena_max + 1) for _ in range(spec.sorteadas)]
     n = max(1, min(int(n), len(uni)))
     return sorted(rng.sample(uni, n))
+
+
+def _contexto_regras(spec: ResumoSpec, analise: Dict[str, Any], sorteios: List[Dict[str, Any]], draws: Sequence[Sequence[int]]):
+    """As regras operacionais do resumo. O checklist fica só como leitura."""
+    from resumo_modalidade.gerador_menu import _ctx, _preparar_grupos
+
+    ctx = _ctx(spec, analise, sorteios)
+    regras = [r for r in (analise.get("regras") or []) if r.get("tipo") == "frequente"]
+    _preparar_grupos(ctx, regras, draws)
+    return ctx, regras
+
+
+def _bonus_regras(dz: Sequence[int], ctx: Dict[str, Any], regras: Sequence[Dict[str, Any]]) -> tuple:
+    """Cada regra frequente cumprida vale mais que um ponto do perfil."""
+    from resumo_modalidade.gerador_menu import _avalia
+
+    pts = 0
+    notas: List[str] = []
+    for regra in regras:
+        nome = str(regra.get("criterio") or "")
+        if not nome:
+            continue
+        if _avalia(nome, dz, ctx) is True:
+            pts += 12
+            notas.append(f"+12 regra {nome}")
+    return pts, notas
 
 
 def _diversos(ranked: List[Dict[str, Any]], quantidade: int, k: int) -> List[Dict[str, Any]]:
@@ -254,6 +335,22 @@ def gerar_por_perfis(
         return {"sucesso": False, "erro": "Sem sorteios no banco."}
     analise = ResumoModalidadeService._analisar(spec, sorteios)
     alvos = _alvos(spec, sorteios, analise)
+    forma = None
+    ctx_regras = None
+    regras_freq: List[Dict[str, Any]] = []
+    if spec.modality_key == "diadesorte":
+        draws = []
+        for s in sorteios:
+            dz = sorted(int(x) for x in s["dezenas"])[: spec.sorteadas]
+            if len(dz) == spec.sorteadas:
+                draws.append(dz)
+        if draws:
+            forma = forma_do_ultimo(spec, draws[-1], draws)
+            try:
+                ctx_regras, regras_freq = _contexto_regras(spec, analise, sorteios, draws)
+            except Exception:
+                ctx_regras = None
+                regras_freq = []
     ativo_set = set(ativos)
     rng = random.Random()
     vistos: Set[tuple] = set()
@@ -268,8 +365,14 @@ def gerar_por_perfis(
             continue
         if not _obrigatorio(dz, ativo_set, alvos, spec):
             continue
+        if forma is not None and not passa_forma(dz, forma):
+            continue
         vistos.add(key)
         det = _pontos(dz, ativo_set, alvos, spec)
+        if ctx_regras is not None and regras_freq:
+            extra, notas_r = _bonus_regras(dz, ctx_regras, regras_freq)
+            det["pontos"] += extra
+            det["notas"].extend(notas_r)
         ranked.append({"nums": dz, **det})
         if len(ranked) >= 4000:
             break

@@ -773,6 +773,7 @@
         letter-spacing: .02em;
     }
     .gp-concurso-bloco { display: inline-flex; align-items: baseline; gap: .35rem; }
+    .gp-sep { color: #8a8175; font-weight: 700; line-height: 1; }
     .gp-concurso-rot {
         color: #8a8175;
         font-size: .68rem;
@@ -811,6 +812,16 @@
         font-size: .75rem;
     }
     .gp-linha strong { display: block; color: var(--primary-xdark, #664a00); }
+    .gp-linha-nome {
+        display: inline-block;
+        color: #fff;
+        background: var(--primary-xdark, #664a00);
+        border-radius: 4px;
+        padding: 0 .32rem;
+        line-height: 1.35;
+        letter-spacing: .02em;
+    }
+    .gp-linha-qtd { color: #1a1a1a; font-weight: 800; font-variant-numeric: tabular-nums; }
     .gp-reps {
         display: grid;
         gap: .55rem;
@@ -1058,6 +1069,85 @@
     }
     #dl-aba-geracao.gp-historico .gp-gerador .card-body { padding: 0; }
     #dl-aba-geracao.gp-historico #gpAvisos { text-align: center; margin: 0 0 .7rem; }
+    .gp-par {
+        background: #fff;
+        border: 1px solid #e7e1d6;
+        border-radius: 14px;
+        padding: .9rem 1rem 1rem;
+        margin: 0 0 .8rem;
+    }
+    .gp-par-titulo { margin: 0 0 .75rem; text-align: center; font-size: 1.05rem; }
+    .gp-par-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 1rem;
+        align-items: start;
+    }
+    .gp-par-lado, .gp-par-meio { text-align: center; min-width: 0; }
+    .gp-par-rot { color: var(--primary, #8a5a00); font-weight: 700; font-size: .8rem; }
+    .gp-par-num {
+        display: inline-block;
+        margin: .3rem 0 .15rem;
+        padding: .28rem .7rem;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-weight: 800;
+        background: #fff;
+    }
+    .gp-par-lado.is-seguinte .gp-par-num { background: #f4f4f4; }
+    .gp-par-mes { margin: .15rem 0 .35rem; font-size: .78rem; font-weight: 700; color: var(--primary, #8a5a00); }
+    .gp-par-mes .ultimo-mes-badge { padding: .08rem .45rem; border-radius: 999px; font-size: .72rem; }
+    .gp-par-volante {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 3px;
+        max-width: 320px;
+        margin: 0 auto;
+        background: #fff9e6;
+        border: 2px solid #e8d48a;
+        border-radius: 10px;
+        padding: .55rem;
+    }
+    .gp-par-cel {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: .62rem;
+        border-radius: 4px;
+        border: 1px solid #d0d0d0;
+        background: #f5f5f5;
+        color: #aaa;
+    }
+    .gp-par-cel.is-sorteada { background: var(--accent, #e6a800); border-color: #c4a818; color: #1a0a00; }
+    .gp-par-cel.is-repetida {
+        box-shadow: 0 0 0 3px #198754;
+        background: #d4edda;
+        border-color: #198754;
+        color: #0f5132;
+    }
+    .gp-par-bolas { margin-top: .45rem; }
+    .gp-par-bola {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        margin: 2px;
+        border-radius: 50%;
+        background: var(--accent, #e6a800);
+        color: #1a0a00;
+        font-weight: 800;
+        font-size: .75rem;
+    }
+    .gp-par-bola.is-repetida { box-shadow: 0 0 0 3px #198754; }
+    .gp-par-qtd { font-size: 2rem; font-weight: 900; color: #198754; line-height: 1; }
+    .gp-par-meio .small { color: #666; }
+    @media (max-width: 768px) {
+        .gp-par-grid { grid-template-columns: 1fr; }
+        .gp-par-meio { order: -1; }
+    }
     .gp-confere-topo {
         background: #fff;
         border: 1px solid #e7e1d6;

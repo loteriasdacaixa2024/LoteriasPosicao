@@ -1,76 +1,19 @@
-# PROMPT — IMPLEMENTAÇÃO DE SELEÇÃO DE CONCURSOS, HISTÓRICO DE GERAÇÕES E COMPARATIVO DE ACERTOS
+http://127.0.0.1:5153/analise/resumo-geral/
 
-## 1. Objetivo
+Uma linha por análise do resumo. O texto é a conclusão dessa análise.
 
-Implementar um **select que permita selecionar qualquer concurso desejado, desde o concurso 1 até o concurso atual**, seguindo o mesmo padrão de funcionamento já existente na rota:
+Mês da Sorte	Mês mais frequente: Novembro (9.6% dos concursos com mês). Mês mais atrasado: Julho, há 75 concursos.
+Pares × ímpares	O mais comum é 3P / 4I (31.3%). Média 3.41 pares e 3.59 ímpares.
+Sequências	Pelo menos uma sequência em 81.8% dos concursos. Quantidade mais comum: 1. Tamanho mais comum: 2.
+Finais iguais	Pelo menos um final repetido em 88.0% dos concursos.
+Padrão inicial (escolhido  manual não use a rota  pra isso)
+Padrão Final: (não deve ser igual ao ultimo  sorteio assim  como as outras )
+Diagonais do volante	Aparecem em 82.7% dos concursos. (deve aparecer conforme a frequencia e não deve ser igual  ao ultimo sorteio tbm)
+Gaps (classificado)	O gap mais comum é 1 (22.9% dos intervalos). Padrão de gaps mais frequente: «2 1 5 3 3 1» (0.1% dos concursos).
+Gaps (ordem de sorteio)	Na ordem de sorteio, o salto mais comum é -1 (3.3% dos intervalos). Padrão mais frequente: «6 -4 25 -22 11 2» (0.1% dos concursos).
+Soma	Média 112.14. Faixa habitual 93–130. Núcleo 85–140.
 
-http://127.0.0.1:5153/analise/resumo-geral/#rg-resultados
+com este cheklist  ficará mais facil e preciso  a  criação das apostas...
+mas esta  cheklist não deve alterar a logica que ja temos... so  se  realmente  faltar  algo..
 
-Seção: **Resumo dos Resultados**.
-
-Utilize a Figura 1 como referência do local da implementação e a Figura 2 como exemplo do comportamento desejado.
-
-## 2. Funcionamento esperado
-
-O recurso atual da aba **Geração para o Padrão** está funcionando perfeitamente. Ele permite selecionar núcleos, definir repetições, determinar a quantidade de apostas por grupo e gerar os jogos, apresentando as informações em uma tabela.
-
-Quero preservar esse funcionamento e acrescentar a possibilidade de consultar gerações de concursos anteriores.
-
-Ao selecionar determinado concurso no novo select, o sistema deverá recuperar as informações originais daquela geração, incluindo:
-
-- Núcleo do padrão selecionado.
-- Repetições utilizadas.
-- Quantidade de apostas por grupo.
-- Parâmetros e critérios utilizados.
-- Análises e informações apresentadas originalmente.
-- Jogos efetivamente gerados naquele concurso.
-
-## 3. Comparativo de acertos com o concurso selecionado
-
-Logo abaixo, deverá ser apresentada **a tabela de comparação de acertos já existente**, reutilizando sua estrutura e lógica de funcionamento.
-
-O comparativo deverá considerar os jogos originalmente gerados e o resultado oficial do concurso selecionado.
-
-As dezenas acertadas deverão receber destaque visual, principalmente as dezenas repetidas, permitindo acompanhar:
-
-- Quais dezenas foram acertadas.
-- Quais dezenas repetidas foram acertadas.
-- Quantidade de acertos por jogo.
-- Desempenho dos grupos gerados.
-- Evolução dos resultados entre os concursos.
-
-O objetivo é acompanhar a evolução do método utilizado e verificar se ele continua apresentando o desempenho esperado.
-
-## 4. Preservação do histórico
-
-É fundamental que o sistema preserve as informações de cada geração.
-
-Atualmente, quando um novo concurso é realizado, preciso tirar capturas de tela para guardar os registros anteriores.
-
-Quero eliminar essa necessidade, permitindo consultar qualquer concurso anterior e recuperar exatamente o que foi realizado naquela ocasião.
-
-**Atenção:** não quero que o sistema refaça a geração ao selecionar um concurso anterior. Quero recuperar os jogos originalmente gerados, com seus respectivos parâmetros e informações.
-
-## 5. Requisitos obrigatórios
-
-- Preservar integralmente a estrutura, o layout e as funcionalidades existentes.
-- Utilizar como referência o select já existente em Resumo dos Resultados.
-- Reaproveitar a tabela e a lógica de comparação já implementadas, sempre que possível.
-- Não modificar os processos atuais de geração de apostas.
-- Não perder ou sobrescrever históricos de gerações anteriores.
-- Não criar recursos ou menus desnecessários.
-- Realizar exclusivamente as alterações relacionadas a esta solicitação.
-
-## 6. Procedimento antes da implementação
-
-Antes de modificar qualquer código:
-
-1. Analise o funcionamento atual da aba Geração para o Padrão.
-2. Identifique como são armazenados os parâmetros e os jogos gerados.
-3. Verifique como funciona o select existente em Resumo dos Resultados.
-4. Identifique a tabela e a lógica de comparação que poderão ser reutilizadas.
-5. Apresente o diagnóstico e a proposta técnica de implementação.
-
-**IMPORTANTE: NÃO ALTERE NADA QUE JÁ ESTÁ PRONTO E FUNCIONANDO.**
-
-Primeiro apresente a análise e aguarde minha autorização para iniciar a implementação.
+as irmas deve se manter ...  

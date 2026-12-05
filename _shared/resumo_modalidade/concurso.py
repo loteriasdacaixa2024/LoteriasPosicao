@@ -34,7 +34,7 @@ def _juntar(nums: Sequence[int], sep: str = " ", pad: int = 2) -> str:
 
 def _qtd_linha(qtd: int, nums: Sequence[int], pad: int = 2) -> str:
     lista = _juntar(nums, pad=pad)
-    n = str(max(0, int(qtd)))
+    n = f"{max(0, int(qtd)):02d}"
     return f"{n} | {lista}" if lista else n
 
 
@@ -345,7 +345,7 @@ def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[
         "padrao_final": padrao_final,
         "situacao": "" if colunas else _texto_situacao(rows, idx),
         "digitos": (
-            f"{' '.join(str(d) for d in digitos)} | {len(digitos)}"
+            f"{len(digitos):02d} | {' '.join(str(d) for d in digitos)}"
             if digitos else "—"
         ),
         "geometria": geo,

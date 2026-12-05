@@ -2676,7 +2676,7 @@
             <table class="table table-sm table-bordered ai-table" id="aiTabelaPanoramaHist">
               <thead>
                 <tr>
-                  <th class="col-pan-num" title="Posição na lista">Nº</th>
+                  <th class="col-pan-num" title="Mesmo Nº da aba 4 · Padrões II, na ordem por frequência. Acompanha o padrão em qualquer ordenação.">Nº</th>
                   <th class="ai-sort ai-col-medida" data-sort="padrao_inicial" data-table="pan" title="Clique para ordenar">Padrão <span class="ai-sort-ind">⇅</span></th>
                   <th class="ai-sort col-pan-vezes" data-sort="vezes_padrao" data-table="pan" title="Quantas vezes este padrão já saiu">Vezes <span class="ai-sort-ind">⇅</span></th>
                   <th class="ai-sort col-pan-jogos" data-sort="jogos_possiveis" data-table="pan" title="Quantidade de jogos possíveis deste padrão">Jogos <span class="ai-sort-ind">⇅</span></th>
@@ -3770,8 +3770,20 @@
     return m;
   }
 
+  function mapaNumeroPadrao() {
+    atribuirNumeroEstavelPadII(CAT_PAD_II);
+    const m = new Map();
+    (CAT_PAD_II || []).forEach((p) => {
+      const pad = normalizarPadrao(p && (p.padrao || p.padrao_inicial));
+      if (!pad || p.n_padrao == null || p.n_padrao === '') return;
+      m.set(pad, Number(p.n_padrao));
+    });
+    return m;
+  }
+
   function agregarPadroesJaSairam(itens) {
     const jogosMap = mapaJogosPossiveisPadrao();
+    const numMap = mapaNumeroPadrao();
     const map = new Map();
     (itens || []).forEach(it => {
       const p = normalizarPadrao(it && it.padrao_inicial);
@@ -3786,9 +3798,21 @@
         descricao_bma: it.descricao_bma || '',
         vezes_padrao: 1,
         jogos_possiveis: jogosMap.get(p) || 0,
+        n_padrao: numMap.get(p) || null,
       });
     });
-    return [...map.values()];
+    const lista = [...map.values()];
+    if (lista.length && lista.every((r) => r.n_padrao == null)) {
+      const ordem = [...lista].sort((a, b) => {
+        const df = (Number(b.vezes_padrao) || 0) - (Number(a.vezes_padrao) || 0);
+        if (df) return df;
+        const dj = (Number(b.jogos_possiveis) || 0) - (Number(a.jogos_possiveis) || 0);
+        if (dj) return dj;
+        return String(a.padrao_inicial).localeCompare(String(b.padrao_inicial), 'pt-BR');
+      });
+      ordem.forEach((r, i) => { r.n_padrao = i + 1; });
+    }
+    return lista;
   }
 
   function filtrarPanoramaHist() {
@@ -3811,17 +3835,26 @@
     }
     const { key, dir } = SORT.pan;
     const mul = dir === 'asc' ? 1 : -1;
+    const empateNumero = (a, b) => {
+      const na = Number(a.n_padrao) || 0;
+      const nb = Number(b.n_padrao) || 0;
+      if (na && nb && na !== nb) return na - nb;
+      const ja = Number(a.jogos_possiveis) || 0;
+      const jb = Number(b.jogos_possiveis) || 0;
+      if (ja !== jb) return jb - ja;
+      return String(a.padrao_inicial).localeCompare(String(b.padrao_inicial), 'pt-BR');
+    };
     rows.sort((a, b) => {
       if (key === 'vezes_padrao' || key === 'jogos_possiveis') {
         const va = Number(a[key]) || 0;
         const vb = Number(b[key]) || 0;
         if (va !== vb) return (va < vb ? -1 : 1) * mul;
-        return String(a.padrao_inicial).localeCompare(String(b.padrao_inicial), 'pt-BR');
+        return empateNumero(a, b);
       }
       const va = String(a[key] ?? '');
       const vb = String(b[key] ?? '');
       if (va !== vb) return (va < vb ? -1 : 1) * mul;
-      return (Number(b.vezes_padrao) - Number(a.vezes_padrao));
+      return empateNumero(a, b);
     });
     PAN_HIST.filtrados = rows;
     return rows;
@@ -3909,10 +3942,11 @@
     if (!itens.length) {
       tb.innerHTML = `<tr><td colspan="5" class="text-muted">Nenhum padrão no histórico.</td></tr>`;
     } else {
-      tb.innerHTML = itens.map((it, i) => {
+      tb.innerHTML = itens.map((it) => {
         const cls = classeDoPadrao.get(normalizarPadrao(it.padrao_inicial)) || '';
+        const nFixo = it.n_padrao != null && it.n_padrao !== '' ? fmtVol(it.n_padrao) : '—';
         return `<tr class="${cls}">
-        <td class="td-pan-num">${i + 1}</td>
+        <td class="td-pan-num">${nFixo}</td>
         <td class="td-padrao ai-col-medida"><a href="#" class="ai-pan-link-pad" data-act="ir-padrao-ii" data-padrao="${esc(it.padrao_inicial)}" title="Abrir na aba 4 · Padrões II">${esc(it.padrao_inicial)}</a></td>
         <td class="td-pan-vezes"><span class="ai-col-alinha">${fmtVol(it.vezes_padrao)}</span></td>
         <td class="td-pan-jogos"><span class="ai-col-alinha">${fmtVol(it.jogos_possiveis)}</span></td>

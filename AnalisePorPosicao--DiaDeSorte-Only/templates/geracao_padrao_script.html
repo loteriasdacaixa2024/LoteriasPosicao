@@ -94,7 +94,7 @@
         document.getElementById('gpConcursoDezenas').textContent = (ctx.dezenas || []).map(pad).join(' ');
         document.getElementById('gpConcursoPadrao').textContent = ctx.padrao_atual || '';
         document.getElementById('gpPools').innerHTML = (ctx.linhas || []).map(function (linha) {
-            return '<div class="gp-linha"><strong>' + esc(linha.rotulo) + ' · ' + linha.qtd + '</strong>' + esc(linha.txt) + '</div>';
+            return '<div class="gp-linha"><strong><span class="gp-linha-nome">' + esc(linha.rotulo) + '</span> · <span class="gp-linha-qtd">' + linha.qtd + '</span></strong>' + esc(linha.txt) + '</div>';
         }).join('');
         var leitura = ctx.leitura || {};
         var candidatas = leitura.candidatas || [];
@@ -127,7 +127,7 @@
                     ? 'sem repetição no histórico'
                     : (info.atraso === 0 ? 'repetiu neste concurso' : 'última há ' + info.atraso + (info.atraso === 1 ? ' concurso' : ' concursos'));
                 dados = '<span class="gp-uso-dados">'
-                    + '<span class="gp-uso-vezes"><strong>' + info.vezes + '</strong> vezes em ' + info.em + '</span>'
+                    + '<span class="gp-uso-vezes"><strong>' + info.vezes + '/' + info.em + '</strong></span>'
                     + '<span class="gp-uso-quando">' + esc(quando) + '</span>'
                     + '<span class="gp-uso-tipo ' + (info.par ? 'par' : 'impar') + '">' + (info.par ? 'par' : 'ímpar') + '</span>'
                     + '</span>';
@@ -566,6 +566,49 @@
             + '<p class="dl-confere-faixa">' + (faixas.join(' · ') || 'Nenhuma aposta.') + '</p>'
             + linhasHtml.map(function (item) { return item.html; }).join('');
     }
+    function htmlParVolantes(comp) {
+        if (!comp || !comp.sucesso || !comp.concurso_a || !comp.concurso_b) return '';
+        var repetidas = ((comp.resumo && comp.resumo.volante && comp.resumo.volante.dezenas) || []);
+        var rep = {};
+        repetidas.forEach(function (n) { rep[Number(n)] = true; });
+        var mapa = {};
+        (comp.grade || []).forEach(function (cel) { mapa[cel.dezena] = cel; });
+        function lado(pack, qual, rotulo, seguinte) {
+            var cells = '';
+            for (var d = 1; d <= 31; d++) {
+                var cel = mapa[d] || {};
+                var sorteada = qual === 'a' ? cel.em_a : cel.em_b;
+                var cls = 'gp-par-cel';
+                if (sorteada && rep[d]) cls += ' is-repetida';
+                else if (sorteada) cls += ' is-sorteada';
+                cells += '<div class="' + cls + '">' + pad(d) + '</div>';
+            }
+            var bolas = (pack.dezenas || []).slice().sort(function (a, b) { return a - b; }).map(function (n) {
+                return '<span class="gp-par-bola' + (rep[n] ? ' is-repetida' : '') + '">' + pad(n) + '</span>';
+            }).join('');
+            var mes = pack.mes_nome
+                ? (pack.mes_num + ' — <span class="ultimo-mes-badge mes-nome-' + pack.mes_nome + '">' + pack.mes_nome + '</span>')
+                : '';
+            return '<div class="gp-par-lado' + (seguinte ? ' is-seguinte' : '') + '">'
+                + '<div class="gp-par-rot">' + rotulo + '</div>'
+                + '<div class="gp-par-num">#' + pack.concurso + ' — ' + (pack.data || '') + '</div>'
+                + (mes ? '<div class="gp-par-mes">' + mes + '</div>' : '')
+                + '<div class="gp-par-volante">' + cells + '</div>'
+                + '<div class="gp-par-bolas">' + bolas + '</div>'
+                + '</div>';
+        }
+        var rv = comp.resumo.volante;
+        var meioBolas = repetidas.map(function (n) {
+            return '<span class="gp-par-bola is-repetida">' + pad(n) + '</span>';
+        }).join('') || '<span class="gp-leitura-vazio">Nenhuma</span>';
+        return '<section class="gp-par">'
+            + '<p class="gp-par-titulo"><strong>' + comp.concurso_a.concurso + '</strong> × <strong>' + comp.concurso_b.concurso + '</strong></p>'
+            + '<div class="gp-par-grid">'
+            + lado(comp.concurso_a, 'a', 'Concurso escolhido', false)
+            + '<div class="gp-par-meio"><div class="gp-par-rot">Repetidas</div><div class="gp-par-qtd">' + rv.quantidade + '</div><div class="small">volante</div><div class="gp-par-bolas">' + meioBolas + '</div><div class="small">Pares: <strong>' + rv.pares + '</strong> · Ímpares: <strong>' + rv.impares + '</strong></div></div>'
+            + lado(comp.concurso_b, 'b', 'Concurso seguinte', true)
+            + '</div></section>';
+    }
     function conferirSalvo(concursoBase, geracao) {
         var painel = document.getElementById('gpConferir');
         var jogos = ((geracao && geracao.grupo_a) || []).length + ((geracao && geracao.grupo_b) || []).length;
@@ -573,8 +616,17 @@
             if (painel) painel.innerHTML = '';
             return;
         }
+        var minha = consulta;
+        var historico = modoHistorico;
         var alvo = Number(concursoBase) + 1;
-        fetch('/analise/api/resumo-geral/concurso?concurso=' + encodeURIComponent(alvo)).then(function (r) { return r.json(); }).then(function (data) {
+        var hits = fetch('/analise/api/resumo-geral/concurso?concurso=' + encodeURIComponent(alvo)).then(function (r) { return r.json(); });
+        var par = historico
+            ? fetch('/analise/comparar-concursos/api/comparar?modo=volante&concurso_a=' + encodeURIComponent(concursoBase) + '&concurso_b=' + encodeURIComponent(alvo)).then(function (r) { return r.json(); }).catch(function () { return null; })
+            : Promise.resolve(null);
+        Promise.all([hits, par]).then(function (resposta) {
+            if (minha !== consulta) return;
+            var data = resposta[0];
+            var comp = resposta[1];
             if (!data || !data.sucesso) {
                 painel.innerHTML = '<div class="dl-confere"><p>O concurso ' + alvo + ' ainda não saiu. Os jogos foram feitos a partir do ' + concursoBase + '.</p></div>';
                 return;

@@ -547,6 +547,7 @@
         <h2 id="abrir-gerador">Gerar apostas por perfil</h2>
         <p class="small text-muted mb-2">
             Os números saem do comportamento geral acima. Obrigatório elimina. O restante só pontua.
+            {% if modality_key == 'diadesorte' %}As regras para montar a aposta pesam mais que o checklist: cada regra frequente cumprida soma 12 pontos.{% endif %}
             Nenhum perfil repete uma combinação já sorteada: isso é barrado antes de pontuar, em todos eles.
             A repetição do perfil A usa o último concurso só como âncora de quantas dezenas repetir.
         </p>
@@ -831,8 +832,8 @@
             + linha('Soma:', esc(data.soma))
             + linha(colunas ? 'Colunas:' : 'Padrão Inicial:', esc(data.padrao))
             + (data.padrao_final ? linha('Padrão Final:', esc(data.padrao_final)) : '')
+            + linha('Dígitos:', qtdLinha(data.digitos))
             + (data.situacao ? linha('Situação:', esc(data.situacao)) : '')
-            + linha('Dígitos:', esc(data.digitos))
             + linha('Geometria Analítica:', esc(data.geometria))
             + linha('Régua:', esc(data.regua))
             + '</table>'
