@@ -84,6 +84,34 @@
         var total = linhas.reduce(function (s, item) { return s + (Number(item.qtd) || 0); }, 0);
         document.getElementById('gpTotal').textContent = String(total);
     }
+    function mostrarInsight() {
+        var box = document.getElementById('gpInsight');
+        var abre = document.getElementById('gpInsightAbre');
+        var insight = ctx && ctx.insight;
+        var itens = (insight && insight.itens) || [];
+        if (abre) abre.hidden = !itens.length || modoHistorico;
+        if (!box) return;
+        if (!itens.length || modoHistorico) {
+            box.hidden = true;
+            return;
+        }
+        var fechado = sessionStorage.getItem('gpInsightFechado') === String(ctx.concurso);
+        document.getElementById('gpInsightTitulo').textContent = 'Para o ' + insight.proximo + ', os 6 números mais perto da hora';
+        document.getElementById('gpInsightLista').innerHTML = itens.map(function (item) {
+            return '<li><span class="gp-insight-n">' + esc(item.n) + '</span>'
+                + '<span class="gp-insight-pad">' + esc(item.padrao) + '</span>'
+                + '<span class="gp-insight-hora">hora ' + esc(item.hora) + '</span></li>';
+        }).join('');
+        box.hidden = fechado;
+    }
+    function usarInsight() {
+        var itens = (ctx && ctx.insight && ctx.insight.itens) || [];
+        if (!itens.length || modoHistorico) return;
+        var chk = document.getElementById('gpCinco');
+        if (chk) chk.checked = false;
+        linhas = itens.slice(0, 6).map(function (p) { return {n: Number(p.n), qtd: 1}; });
+        desenharLinhas();
+    }
     function desenharContexto(opcoes) {
         opcoes = opcoes || {};
         if (opcoes.linhas) {
@@ -175,6 +203,7 @@
         document.getElementById('gpAvisos').textContent = linhas.length
             ? ''
             : 'Nenhum padrão liberado. O único padrão desta modalidade é o que acabou de sair.';
+        mostrarInsight();
     }
     function abrirProgresso(container, rotulo) {
         var velho = container.querySelector(':scope > .gp-progresso');
@@ -304,6 +333,19 @@
         linhas = cincoLigado() ? linhasAutomaticas() : linhasManuais();
         desenharLinhas();
     });
+    var insightFechar = document.getElementById('gpInsightFechar');
+    if (insightFechar) insightFechar.addEventListener('click', function () {
+        var box = document.getElementById('gpInsight');
+        if (box) box.hidden = true;
+        if (ctx) sessionStorage.setItem('gpInsightFechado', String(ctx.concurso));
+    });
+    var insightAbre = document.getElementById('gpInsightAbre');
+    if (insightAbre) insightAbre.addEventListener('click', function () {
+        sessionStorage.removeItem('gpInsightFechado');
+        mostrarInsight();
+    });
+    var insightUsar = document.getElementById('gpInsightUsar');
+    if (insightUsar) insightUsar.addEventListener('click', usarInsight);
     corpo.addEventListener('input', aoEditar);
     corpo.addEventListener('change', aoEditar);
     corpo.addEventListener('dragstart', function (ev) {

@@ -6,6 +6,9 @@
             <input type="checkbox" id="gpCinco" checked>
             Padrões 1 a 6
         </label>
+        <button type="button" class="ico-atualizar" id="gpInsightAbre" hidden title="6 números" aria-label="6 números">
+            <i class="fas fa-rotate-right" aria-hidden="true"></i>
+        </button>
         <label class="small mb-0" id="gpGeracaoWrap" for="gpGeracaoSel" hidden>Geração
             <select id="gpGeracaoSel" class="form-select form-select-sm gp-concurso-sel" title="Gerações gravadas deste concurso, da mais nova para a mais antiga."></select>
         </label>
@@ -32,6 +35,12 @@
             <i class="fas fa-info-circle" title="O número do padrão, de 1 a 85, vem de Análises Inteligentes. A quantidade trava quantas apostas daquele padrão entram em cada grupo. Arraste a linha para mudar a ordem."></i>
         </p>
     </details>
+    <aside class="gp-insight" id="gpInsight" hidden>
+        <button type="button" class="gp-insight-x" id="gpInsightFechar" aria-label="Fechar">×</button>
+        <p class="gp-insight-titulo" id="gpInsightTitulo"></p>
+        <ol class="gp-insight-lista" id="gpInsightLista"></ol>
+        <button type="button" class="gp-insight-usar" id="gpInsightUsar">Usar estes 6</button>
+    </aside>
     <div class="gp-miolo">
     <div class="gp-miolo-tabela">
     <table class="gp-config">

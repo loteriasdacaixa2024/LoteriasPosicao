@@ -49,6 +49,7 @@ class Perfil:
     dmin: int = 1
     dmax: int = 31
     mes: bool = True
+    cols: int = 10
 
     @property
     def max_linha(self) -> int:
@@ -986,6 +987,37 @@ def montar_base(linhas: Sequence[Dict[str, Any]], padroes: Sequence[Dict[str, An
     }
 
 
+def seis_pela_hora(
+    padroes: Sequence[Dict[str, Any]],
+    padrao_atual: str,
+    concurso: int,
+) -> Tuple[int, List[Dict[str, Any]]]:
+    """Os 6 padrões cuja hora (última saída + espaço médio) está mais perto do próximo concurso."""
+    proximo = int(concurso or 0) + 1
+    atual = str(padrao_atual or "").strip()
+    fila: List[Tuple[int, int, int, Dict[str, Any]]] = []
+    for p in padroes:
+        texto = str(p.get("padrao") or "").strip()
+        if not texto or texto == atual or not p.get("n"):
+            continue
+        if int(p.get("ocorrencias") or 0) <= 0:
+            continue
+        media = p.get("intervalo_medio")
+        ultimo = p.get("ultimo_concurso")
+        if media is None or not ultimo:
+            continue
+        hora = int(ultimo) + int(round(float(media)))
+        item = {
+            "n": int(p["n"]),
+            "padrao": texto,
+            "hora": hora,
+            "vezes": int(p.get("ocorrencias") or 0),
+        }
+        fila.append((abs(hora - proximo), -item["vezes"], item["n"], item))
+    fila.sort(key=lambda row: row[:3])
+    return proximo, [row[3] for row in fila[:6]]
+
+
 def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
     pools = []
     for i in sorted(base["pools"]):
@@ -1004,6 +1036,7 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         sugestao = list(PADROES_PADRAO)
     else:
         sugestao = [{"n": int(p["n"]), "qtd": 1} for p in livres[:6]]
+    proximo, insight_itens = seis_pela_hora(base["padroes"], padrao_atual, int(base["concurso"] or 0))
     meses = meses_opcoes(base["freq_mes"], base["mes_num"]) if PERFIL.mes else []
     mes_cor = ""
     if PERFIL.mes and base.get("mes_num"):
@@ -1021,6 +1054,10 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         "mes_cor": mes_cor,
         "mes_num": base["mes_num"] if PERFIL.mes else None,
         "tem_mes": PERFIL.mes,
+        "dmin": PERFIL.dmin,
+        "dmax": PERFIL.dmax,
+        "jogo": PERFIL.jogo,
+        "volante_cols": PERFIL.cols,
         "dezenas": base["ultimo"],
         "dezenas_txt": juntar(base["ultimo"]),
         "anterior_concurso": base["anterior_concurso"],
@@ -1033,6 +1070,7 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         "ranking": list(base.get("ranking") or []),
         "meses": meses,
         "sugestao": sugestao,
+        "insight": {"proximo": proximo, "itens": insight_itens},
     }
 
 
@@ -1049,6 +1087,7 @@ class GeracaoPadraoService:
             dmin=int(cfg["dezena_min"]),
             dmax=int(cfg["dezena_max"]),
             mes=bool(cfg.get("extra_mes")),
+            cols=int(cfg.get("volante_cols") or 10),
         )
 
     @staticmethod
@@ -1070,7 +1109,13 @@ class GeracaoPadraoService:
                 PERFIL.jogo = len(amostra)
         rec = montar_recorrencia(svc, base="geral")
         padroes = [
-            {"n": int(p["n_padrao"]), "padrao": p["padrao"], "ocorrencias": int(p.get("ocorrencias") or 0)}
+            {
+                "n": int(p["n_padrao"]),
+                "padrao": p["padrao"],
+                "ocorrencias": int(p.get("ocorrencias") or 0),
+                "intervalo_medio": p.get("intervalo_medio"),
+                "ultimo_concurso": p.get("ultimo_concurso"),
+            }
             for p in (rec.get("padroes") or [])
             if p.get("n_padrao")
         ]

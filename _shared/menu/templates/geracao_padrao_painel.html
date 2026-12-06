@@ -1,24 +1,46 @@
 <div id="dl-aba-geracao" hidden>
     <div class="gp-concurso">
-        <span>Concurso</span>
+        <label class="small mb-0" for="gpConcursoSel">Concurso</label>
+        <select id="gpConcursoSel" class="form-select form-select-sm gp-concurso-sel" title="Do concurso atual até o 1. O número é o último sorteio já saído."></select>
+        <label class="gp-cinco" for="gpCinco" title="Ligado: preenche a sugestão da modalidade, cada padrão com repetição 1. Desligado: a escolha do padrão fica manual.">
+            <input type="checkbox" id="gpCinco" checked>
+            Sugestão
+        </label>
+        <button type="button" class="ico-atualizar" id="gpInsightAbre" hidden title="6 números" aria-label="6 números">
+            <i class="fas fa-rotate-right" aria-hidden="true"></i>
+        </button>
+        <label class="small mb-0" id="gpGeracaoWrap" for="gpGeracaoSel" hidden>Geração
+            <select id="gpGeracaoSel" class="form-select form-select-sm gp-concurso-sel" title="Gerações gravadas deste concurso, da mais nova para a mais antiga."></select>
+        </label>
         <strong id="gpConcurso" class="concurso-destaque">--</strong>
         <span id="gpConcursoData" class="text-muted small"></span>
         <span id="gpConcursoMes" class="gp-mes" hidden></span>
         <span class="gp-concurso-bloco"><span id="gpConcursoDezenas" class="gp-sorteio"></span></span>
         <span class="gp-sep" aria-hidden="true">|</span>
         <span class="gp-concurso-bloco"><span id="gpConcursoPadrao" class="gp-padrao-usado"></span></span>
+        <p class="gp-concurso-ref" id="gpConcursoRef">Referência ==> — | Preparação ==> —</p>
+        <p class="gp-concurso-nota" id="gpConcursoNota">O número é o último sorteio já saído. Os jogos valem para o seguinte, e o comparativo usa o resultado oficial desse seguinte.</p>
     </div>
-    <p class="gp-nota" id="gpNota">
-        A geração concentra as mesmas dezenas em apostas diferentes. A aposta inteira não se repete.
-        O grupo A inclui as repetidas marcadas. O grupo B não leva nenhuma dezena deste concurso.
-        A lista só traz padrões que já saíram, e deixa de fora o padrão que acabou de sair.
-        Pares, ímpares, sequência, finais, padrão final, diagonais, gaps, soma e dígitos não repetem o concurso em destaque.
-        O jogo segue as regras para montar a aposta do Resumo Geral, só com estas dezenas.
-        Cada aposta leva pelo menos uma sequência e um final repetido, como no Resumo Geral. A forma mais comum é uma sequência de duas dezenas.
-        O mês de cada aposta pode ser trocado e nunca começa igual ao mês que acabou de sair.
-        Se a quantidade exata não couber, a tabela fica em branco e o aviso diz qual regra travou.
-        <i class="fas fa-info-circle" title="O número do padrão, de 1 a 85, vem de Análises Inteligentes. A quantidade trava quantas apostas daquele padrão entram em cada grupo. Arraste a linha para mudar a ordem."></i>
-    </p>
+    <details class="guia-uso gp-regras">
+        <summary>Distribuição dos grupos e regras de repetição</summary>
+        <p class="gp-nota" id="gpNota">
+            Cada aposta do grupo A leva uma das repetidas marcadas. O grupo B não leva dezena deste concurso.
+            A mesma aposta não sai nos dois grupos. Duas apostas compartilham de 2 a 4 dezenas.
+            A lista só traz padrões que já saíram, e deixa de fora o padrão que acabou de sair.
+            Pares, ímpares, sequência, finais, padrão final, diagonais, gaps, soma e dígitos não repetem o concurso em destaque.
+            O jogo segue as regras para montar a aposta do Resumo Geral, só com estas dezenas.
+            Cada aposta leva pelo menos uma sequência e um final repetido, como no Resumo Geral. A forma mais comum é uma sequência de duas dezenas.
+            <span id="gpNotaMes">O mês de cada aposta pode ser trocado e nunca começa igual ao mês que acabou de sair.</span>
+            O padrão que não comporta a repetida fica de fora, com aviso. Os demais permanecem.
+            <i class="fas fa-info-circle" title="O número do padrão, de 1 a 85, vem de Análises Inteligentes. A quantidade trava quantas apostas daquele padrão entram em cada grupo. Arraste a linha para mudar a ordem."></i>
+        </p>
+    </details>
+    <aside class="gp-insight" id="gpInsight" hidden>
+        <button type="button" class="gp-insight-x" id="gpInsightFechar" aria-label="Fechar">×</button>
+        <p class="gp-insight-titulo" id="gpInsightTitulo"></p>
+        <ol class="gp-insight-lista" id="gpInsightLista"></ol>
+        <button type="button" class="gp-insight-usar" id="gpInsightUsar">Usar estes 6</button>
+    </aside>
     <div class="gp-miolo">
     <div class="gp-miolo-tabela">
     <table class="gp-config">
@@ -27,7 +49,7 @@
                 <th class="gp-pega-th" title="Arraste a linha para mudar a ordem."></th>
                 <th class="c-np" data-campo="n" data-rotulo="Número do Padrão"><button type="button" class="gp-ord" title="Número do padrão em Análises Inteligentes. Clique para ordenar.">Número do Padrão</button></th>
                 <th class="c-rep" data-campo="qtd" data-rotulo="Repetição"><button type="button" class="gp-ord" title="Quantas vezes este padrão entra em cada grupo. Clique para ordenar.">Repetição</button></th>
-                <th class="c-pad" data-campo="padrao" data-rotulo="Padrão"><button type="button" class="gp-ord" title="Linhas de cada dezena: 0 = 01–09, 1 = 10–19, 2 = 20–29, 3 = 30–31. Clique para ordenar.">Padrão</button></th>
+                <th class="c-pad" data-campo="padrao" data-rotulo="Padrão"><button type="button" class="gp-ord" title="Linha de cada dezena, pelo dígito inicial. Clique para ordenar.">Padrão</button></th>
             </tr>
         </thead>
         <tbody id="gpLinhas"></tbody>
@@ -47,7 +69,7 @@
             <i class="fas fa-dice me-2"></i>Gerar apostas
         </div>
         <div class="card-body">
-            <p class="small text-muted mb-2">O volume sai da quantidade de cada padrão. O mês de cada aposta fica na tabela e nunca começa igual ao mês que acabou de sair.</p>
+            <p class="small text-muted mb-2">O volume sai da quantidade de cada padrão. <span id="gpNotaMesGerador">O mês de cada aposta fica na tabela e nunca começa igual ao mês que acabou de sair.</span></p>
             <div class="gp-acoes">
                 <button type="button" class="btn fw-bold" id="gpGerar" style="background:var(--primary);border-color:var(--primary);color:#fff;">
                     <i class="fas fa-bolt"></i> Gerar
@@ -75,6 +97,7 @@
             </div>
             <div id="gpAvisos" class="gp-avisos"></div>
             <div id="gpSaida" class="mt-3"></div>
+            <div id="gpConferir"></div>
         </div>
     </div>
 </div>

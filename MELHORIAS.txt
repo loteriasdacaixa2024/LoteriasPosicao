@@ -1,3 +1,31 @@
+Tenho alguns projetos  em python na pasta D:\projetos\python
+Tenho tambem alguns aplicativos que se concidetar ferramentas  (tools)
+
+São eles
+PATT-AudioToTxt
+PMF-MergeFiles
+PRBG-RemoveBackgroungImage
+SCEP-SistemaConversaoExcelPowerPoint
+
+Se vc olhar bem transformar audio em tx é  um servicom, mistruar arquivos  é um serviço, remover fundos de imagens assim como converter um excel em apresentação 
+por isso  preciso alinha com vc a troca da litra que inicia a app.. pela letra T de tools
+ex: aoinves de  ser..
+PATT-AudioToTxt
+PMF-MergeFiles
+PRBG-RemoveBackgroungImage
+SCEP-SistemaConversaoExcelPowerPoint
+
+seria
+
+TATT-AudioToTxt
+TMF-MergeFiles
+TRBG-RemoveBackgroungImage
+TCEP-SistemaConversaoExcelPowerPoint
+
+ASSIM consigo  identificar de imediato  que a  app se trata de um serviço (tools)
+
+esta troca vai exigir  que seja alterado vários  lugares como  mostro abaixo...
+
 PASTA  DA APP	
 STATIC/IMG	
 *.HTML/TEMPLATE	
@@ -9,43 +37,120 @@ NGINX
 DOORS			
 PC DESENVOLVIMENTO													
 PC  PRODÇÃO													
-De default.conf													
-Para tools.conf
+De default.conf	 Para tools.conf
+
+D:\projetos\python\PAD-AplicationsDoors\docs\Doors.xlsx e remoto https://marciofernandomaia.com.br/DOORS
 
 
-CLOUDFLARED								
-
-1. Imagem do login 											(Não se aplica)
-2. Sigla e nome no formulário 								(talvez Faveicon.ico no titulo)
-3. Doors													(se aplica)		
-4. Serviços do Windows										(se aplica)	
-5. Atalhos													(se aplica)	
-6. Nginx em D:\Proxy_\nginx-1.30.4\servers  loterias.conf
+CLOUDFLARED		(farei manual) - SÓ SE TIVER  NA PRODUÇÃO
+GITHUB          (farei manual)		
+D:\projetos\python\TATT-AudioToTxt\static\img  (farei manual)
 
 
-02 04 05 09 13 26 30
+Stop-Process -Name explorer -Force
+Start-Process explorer.exe
+
+
+		
+
+
+vc pode fazer o levantamento do que deve ser alterado  tanto no pc aqui como  no de produçção
+## PCs ENVOLVIDOS
+
+### PC DE PRODUÇÃO ATUAL — atualmente será colocado OFFLINE
+
+* Hostname: `DESKTOP-V9OCCLC`
+* IPv4: `10.0.0.10`
+* Porta da aplicação: `5051`
+* Status desejado neste momento: **OFFLINE / DESENVOLVIMENTO**
+
+### PC RESERVA — será colocado ONLINE
+
+* Hostname: `DESKTOP-JSI11HH`
+* IPv4: `10.0.0.52`
+* Porta da aplicação: `5051`
+* Status desejado neste momento: **ONLINE / ATIVO**
 
 
 
-alinhe por favor o  2 em cima do -26 1 em  cima do -2 e assim por diante.. como no horiginal.. 
+
+96249545965013Mfm@@
 
 
 
-para não ficar  poluida a tela eu prefiro  que omita as certas palavras e adicione tooltips
-ex:
-Aposta 01 · 04 07 09 13 16 27 28 · 3 acertos
 
-01 · 04 07 09 13 16 27 28 · 3 
 
-tootip no sobre o 01 3
 
-e traga a soma em 
-ACERTOS  APOSTAS
-3			6
-2			6
-1			7
------------------
-6			19
---------------------------
-Na primeiro coluna ao  invez de omitir a L4 adicione  ela e se eu não apostei  o os  numeros naquela linha  (30 31) apenas não mostre eles
-sabe porque  peço  isso  (somente por conta da  vizualização) fica torto.. veja print
+
+------------------------------------------------------------------
+vamos agora para a app  PMF-MergeFiles vamos trocar para TMF-MergeFiles
+
+Checklist da troca PATT-AudioToTxt para TATT-AudioToTxt.
+
+Feito neste PC (DESKTOP-V9OCCLC)
+
+Pasta da app: D:\projetos\python\TATT-AudioToTxt
+*.py e *.spec: TATT.py, TATT.spec
+*_venv: TATT_venv (caminhos do pyvenv.cfg e do activate)
+Atalho na pasta da app e TATT.lnk na área de trabalho
+NSSM: serviço TATT-AudioToTxt, porta 5222, automático
+Nginx: proxy saiu do default.conf e foi para tools.conf; /tatt/ no ar; /patt/ redireciona para /tatt/
+Doors: nome, caminho e nginx https://marciofernandomaia.com.br/tatt
+Plano Tools (letra T): site ?plan=tools e aba Tools de docs\Doors.xlsx
+Produção (DESKTOP-JSI11HH)
+
+Conferido: a app não está instalada lá. Se estiver, você faz as alterações e eu executo. CLOUDFLARED só se estiver na produção — não está, então não há o que alterar.
+Nginx da reserva: só comentário e alias; o bloco do TATT ficou comentado e não publica
+Manual
+
+GITHUB
+D:\projetos\python\TATT-AudioToTxt\static\img
+Atualizar os ícones da área de trabalho:
+
+Stop-Process -Name explorer -Force
+Start-Process explorer.exe
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\projetos\python\TATT-AudioToTxt\scripts\preparar_producao.ps1"
+------------------------
+PATT-AudioToTxt
+PMF-MergeFiles
+PRBG-RemoveBackgroungImage
+SCEP-SistemaConversaoExcelPowerPoint
+
+
+
+TATT-AudioToTxt 						(feito) 
+TMF-MergeFiles							(feito)	
+TRBG-RemoveBackgroungImage
+TCEP-SistemaConversaoExcelPowerPoint
+
+a troca de PRBG-RemoveBackgroungImage para TRBG-RemoveBackgroungImage e  esta  troca de  PMF-MergeFiles para 
+foi rapidinho.. então vou postar aqui os passos 
+
+vamos agora para a app  SCEP-SistemaConversaoExcelPowerPoint
+ vamos trocar para TCEP-SistemaConversaoExcelPowerPoint inclusive la na produção.. mas vamos por  partes...tem que ser  rápido ok.. sem enrolação
+
+Checklist da troca PATT-AudioToTxt para TATT-AudioToTxt.
+
+Feito neste PC (DESKTOP-V9OCCLC)
+
+Pasta da app: D:\projetos\python\TATT-AudioToTxt
+*.py e *.spec: TATT.py, TATT.spec
+*_venv: TATT_venv (caminhos do pyvenv.cfg e do activate)
+Atalho na pasta da app e TATT.lnk na área de trabalho
+NSSM: serviço TATT-AudioToTxt, porta 5222, automático
+Nginx: proxy saiu do default.conf e foi para tools.conf; /tatt/ no ar; /patt/ redireciona para /tatt/
+Doors: nome, caminho e nginx https://marciofernandomaia.com.br/tatt
+Plano Tools (letra T): site ?plan=tools e aba Tools de docs\Doors.xlsx
+Produção (DESKTOP-JSI11HH)
+
+Conferido: a app não está instalada lá. Se estiver, você faz as alterações e eu executo. CLOUDFLARED só se estiver na produção — não está, então não há o que alterar.
+Nginx da reserva: só comentário e alias; o bloco do TATT ficou comentado e não publica
+Manual
+
+GITHUB
+D:\projetos\python\TATT-AudioToTxt\static\img
+Atualizar os ícones da área de trabalho:
+
+Stop-Process -Name explorer -Force
+Start-Process explorer.exe

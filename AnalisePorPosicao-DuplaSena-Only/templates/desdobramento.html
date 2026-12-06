@@ -24,23 +24,42 @@
     }
 
     .page-header {
-        background: linear-gradient(135deg, var(--primary-dark, #1a1a2e), var(--primary));
-        border-radius: 16px;
-        padding: 2rem 2.5rem;
-        color: #fff;
-        margin-bottom: 2rem;
-        box-shadow: 0 8px 32px rgba(4, 37, 10, 0.15);
+        background: color-mix(in srgb, var(--primary) 14%, #fff);
+        border: 1px solid color-mix(in srgb, var(--primary) 24%, #fff);
+        border-radius: 12px;
+        padding: .65rem 1.25rem .7rem;
+        color: color-mix(in srgb, var(--primary) 72%, #1a1a1a);
+        margin-bottom: 1rem;
+        box-shadow: none;
         position: relative;
         overflow: hidden;
+    }
+
+    .page-header h2 {
+        font-size: .95rem;
+        color: inherit;
+    }
+
+    .page-header .page-header-icone {
+        font-size: 1.05rem;
+        line-height: 1;
+        margin-bottom: .15rem;
+    }
+
+    .page-header p {
+        font-size: .78rem !important;
+        max-width: 640px;
+        color: color-mix(in srgb, var(--primary) 55%, #3d3420);
+        opacity: 1 !important;
     }
 
     .page-header::after {
         content: '✨';
         position: absolute;
-        right: -10px;
-        bottom: -20px;
-        font-size: 8rem;
-        opacity: 0.08;
+        right: -6px;
+        bottom: -16px;
+        font-size: 3.5rem;
+        opacity: 0.07;
         transform: rotate(15deg);
     }
 
@@ -731,9 +750,9 @@
 <!-- HEADER PRINCIPAL -->
 <div class="page-header text-center">
     <div class="d-flex flex-column align-items-center">
-        <div style="font-size:3rem">✨</div>
+        <div class="page-header-icone">✨</div>
         <h2 class="mb-1 fw-extrabold text-uppercase letter-spacing-1">Desdobramento Inteligente</h2>
-        <p class="mb-0 text-muted-light" style="opacity:.9; font-size:.95rem; max-width: 600px;">
+        <p class="mb-0">
             Fechamento matemático avançado de 16 dezenas em 4 grupos de 4 colunas (apostas de 6).
             Um único desdobramento vale para o 1º e o 2º sorteio do mesmo concurso.
             Selecione os números e escolha a garantia ideal para otimizar suas chances.
