@@ -99,6 +99,7 @@
         var marcaRep = {};
         if (usarMarca) opcoes.repetidas.forEach(function (n) { marcaRep[Number(n)] = true; });
         document.getElementById('gpConcurso').textContent = ctx.concurso || '--';
+        marcarPreparacao(ctx.concurso);
         document.getElementById('gpConcursoData').textContent = ctx.data || '';
         var mesEl = document.getElementById('gpConcursoMes');
         if (ctx.mes) {
@@ -175,13 +176,68 @@
             ? ''
             : 'Nenhum padrão liberado. O único padrão desta modalidade é o que acabou de sair.';
     }
+    function abrirProgresso(container, rotulo) {
+        var velho = container.querySelector(':scope > .gp-progresso');
+        if (velho) velho.remove();
+        var box = document.createElement('div');
+        box.className = 'gp-progresso';
+        box.innerHTML = '<p class="gp-progresso-rot"><span class="gp-progresso-msg"></span><span class="gp-progresso-pct">0%</span></p><div class="gp-progresso-trilho" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>';
+        container.insertBefore(box, container.firstChild);
+        var texto = box.querySelector('.gp-progresso-msg');
+        var pctEl = box.querySelector('.gp-progresso-pct');
+        var trilho = box.querySelector('.gp-progresso-trilho');
+        var barra = trilho.querySelector('span');
+        var valor = 0;
+        var teto = 6;
+        texto.textContent = rotulo;
+        function mostrar() {
+            var n = Math.round(valor);
+            barra.style.width = valor.toFixed(1) + '%';
+            pctEl.textContent = n + '%';
+            trilho.setAttribute('aria-valuenow', String(n));
+        }
+        var timer = setInterval(function () {
+            if (valor >= teto - 0.6) return;
+            valor += Math.max(0.35, (teto - valor) * 0.07);
+            mostrar();
+        }, 180);
+        function pintar(pct) {
+            valor = Math.max(valor, pct);
+            teto = Math.max(teto, pct);
+            mostrar();
+        }
+        return {
+            andar: function (pct, msg) {
+                teto = Math.max(teto, pct);
+                if (msg) texto.textContent = msg;
+            },
+            marcar: function (pct, msg) {
+                pintar(pct);
+                if (msg) texto.textContent = msg;
+            },
+            parar: function () { clearInterval(timer); },
+            fim: function () {
+                clearInterval(timer);
+                pintar(100);
+                setTimeout(function () { if (box.parentNode) box.remove(); }, 320);
+            },
+            erro: function (msg) {
+                clearInterval(timer);
+                texto.textContent = msg;
+            }
+        };
+    }
+    var cargaPagina = null;
     function carregar() {
         if (ctxAoVivo) return Promise.resolve(ctxAoVivo);
-        document.getElementById('gpNota').insertAdjacentHTML('beforeend', ' <span id="gpEspera">Lendo o resumo e os 85 padrões…</span>');
-        return fetch('/desdobramento/api/geracao-padrao').then(function (r) { return r.json(); }).then(function (dados) {
-            var espera = document.getElementById('gpEspera');
-            if (espera) espera.remove();
+        if (cargaPagina) return cargaPagina;
+        var raiz = document.getElementById('dl-aba-geracao');
+        var prog = abrirProgresso(raiz, 'Lendo a geração e os padrões…');
+        prog.andar(46, 'Lendo a geração e os padrões…');
+        cargaPagina = fetch('/desdobramento/api/geracao-padrao').then(function (r) { return r.json(); }).then(function (dados) {
             if (!dados || dados.status !== 'success') throw new Error((dados && dados.message) || 'Falha ao ler o contexto.');
+            prog.marcar(58, 'Lendo os concursos…');
+            prog.andar(92, 'Lendo os concursos…');
             ctxAoVivo = dados;
             ctx = dados;
             desenharContexto();
@@ -196,11 +252,13 @@
             }).join('');
             sel.value = String(ctxAoVivo.concurso);
             preenchendo = false;
+            prog.fim();
             return ctxAoVivo;
         }).catch(function (erro) {
-            var espera = document.getElementById('gpEspera');
-            if (espera) espera.textContent = erro.message || 'Não foi possível ler a análise.';
+            cargaPagina = null;
+            prog.erro(erro.message || 'Não foi possível ler a análise.');
         });
+        return cargaPagina;
     }
     function aoEditar(ev) {
         if (modoHistorico) return;
@@ -550,12 +608,33 @@
         setAcoes(!!total);
         return total;
     }
+    function marcarPreparacao(concurso) {
+        var el = document.getElementById('gpConcursoRef');
+        if (!el) return;
+        var n = Number(concurso);
+        el.textContent = n
+            ? 'Referência ==> ' + n + ' | Preparação ==> ' + n
+            : 'Referência ==> — | Preparação ==> —';
+    }
     function chipsDe(nums, marca, nucleo) {
         return nums.map(function (n) {
             var classe = 'dl-chip';
             if (marca[n]) classe += ' is-acerto';
             if (marca[n] && nucleo[n]) classe += ' is-repetida';
             return '<span class="' + classe + '">' + pad(n) + '</span>';
+        }).join('');
+    }
+    function chipsAposta(nums, marca, pintarErro) {
+        return nums.map(function (n) {
+            var cls = 'dl-chip';
+            if (marca[n]) cls += ' is-acerto';
+            else if (pintarErro) cls += ' is-erro';
+            return '<span class="' + cls + '">' + pad(n) + '</span>';
+        }).join('');
+    }
+    function chipsSorteio(nums) {
+        return nums.map(function (n) {
+            return '<span class="dl-chip is-sorteio">' + pad(n) + '</span>';
         }).join('');
     }
     function classeAcerto(qtd) {
@@ -568,30 +647,400 @@
         if (qtd === 6) return '<span class="gp-confere-selo">6 pontos</span>';
         return '';
     }
-    function gradeAcertos(lista, marca, nucleo) {
+    var vistaConferencia = 'tabela';
+    var resumoPorAposta = true;
+    var marcasNasLinhasL = true;
+    var ultimaVista = null;
+    function interruptorResumo(attr, ligado, rotulo, titulo) {
+        return '<label class="gp-resumo-toggle" title="' + titulo + '">'
+            + '<input type="checkbox" ' + attr + (ligado ? ' checked' : '') + '>'
+            + '<span>' + rotulo + '</span></label>';
+    }
+    function barraVista() {
+        function botao(id, rotulo) {
+            return '<button type="button" class="gp-vista-btn' + (vistaConferencia === id ? ' is-ativo' : '') + '" data-vista="' + id + '">' + rotulo + '</button>';
+        }
+        var modo = '';
+        if (vistaConferencia === 'resumo') {
+            modo = interruptorResumo('data-resumo-por-aposta', resumoPorAposta, 'Por aposta', 'Ligado: uma medição para cada aposta. Desligado: uma medição do conjunto.')
+                + interruptorResumo('data-resumo-nas-linhas', marcasNasLinhasL, 'L1 a L4', 'Ligado: marca em L1, L2, L3 e L4. Desligado: marca só em Dezenas que não saíram.');
+        }
+        return '<div class="gp-vista" role="group" aria-label="Modo de visualização">'
+            + botao('tabela', 'TABELA')
+            + botao('volante', 'VOLANTE')
+            + botao('cards', 'CARDS')
+            + botao('resumo', 'RESUMO')
+            + modo
+            + '</div>';
+    }
+    function htmlVolante(nums, marca) {
+        var noJogo = {};
+        nums.forEach(function (n) { noJogo[n] = true; });
+        var cells = '';
+        for (var d = 1; d <= 31; d++) {
+            var cls = 'gp-vista-cel';
+            if (noJogo[d] && marca[d]) cls += ' is-acerto';
+            else if (noJogo[d]) cls += ' is-aposta';
+            cells += '<div class="' + cls + '">' + pad(d) + '</div>';
+        }
+        return '<div class="gp-vista-grade">' + cells + '</div>';
+    }
+    function pintarDezenas(texto, conjunto, classe, vistos) {
+        var s = String(texto == null ? '' : texto);
+        var out = '';
+        var re = /\d{1,2}/g;
+        var last = 0;
+        var m;
+        while ((m = re.exec(s))) {
+            var antes = m.index ? s.charAt(m.index - 1) : '';
+            var depois = s.charAt(m.index + m[0].length);
+            out += esc(s.slice(last, m.index));
+            var n = Number(m[0]);
+            var isolado = !/\d/.test(antes) && !/\d/.test(depois);
+            if (isolado && n >= 1 && n <= 31 && !vistos[n]) {
+                var marca = classe || (typeof conjunto[n] === 'string' ? conjunto[n] : (conjunto[n] ? classe : ''));
+                if (marca) {
+                    vistos[n] = true;
+                    out += '<span class="gp-resumo-dez ' + marca + '">' + pad(n) + '</span>';
+                } else {
+                    out += esc(m[0]);
+                }
+            } else {
+                out += esc(m[0]);
+            }
+            last = m.index + m[0].length;
+        }
+        return out + esc(s.slice(last));
+    }
+    function parteDezenas(texto, conjunto, classe, vistos, gaps) {
+        var s = String(texto == null ? '' : texto);
+        var i = s.indexOf(' | ');
+        if (i < 0) return pintarDezenas(s, conjunto, classe, vistos);
+        return '<span class="' + (gaps ? 'gp-resumo-gaps' : 'gp-resumo-qtd') + '">' + esc(s.slice(0, i)) + '</span>'
+            + '<span class="gp-resumo-sep"> | </span>'
+            + pintarDezenas(s.slice(i + 3), conjunto, classe, vistos);
+    }
+    function htmlGaps(classificado, ordem) {
+        function token(n) {
+            var v = Number(n);
+            if (!isFinite(v)) return esc(n);
+            var abs = Math.abs(v);
+            var corpo = (abs < 10 ? '0' : '') + abs;
+            return (v < 0 ? '-' : '') + corpo;
+        }
+        function linha(lista, rotulo) {
+            return '<span class="gp-resumo-gaps">' + (lista || []).map(function (n) {
+                return '<span class="gp-resumo-gap">' + token(n) + '</span>';
+            }).join('') + '</span><span class="gp-resumo-sep"> | </span>' + esc(rotulo);
+        }
+        return linha(classificado, 'Classificado') + '<br>' + linha(ordem, 'Ordem de Sorteio');
+    }
+    function linhaFolha(rotulo, valor) {
+        return '<tr><th>' + rotulo + '</th><td>' + valor + '</td></tr>';
+    }
+    function htmlResumoCorpo(data, conjunto, classe) {
+        var sem = {};
+        var vistos = {};
+        var mes = data.mes && data.mes !== '—'
+            ? '<span class="rg-mes" style="background:' + esc(data.mes_cor || '#c0392b') + ';color:#fff">' + esc(data.mes) + '</span>'
+            : esc(data.mes || '—');
+        var html = '<table class="sem-num-dir">'
+            + linhaFolha('Resultado:', pintarDezenas(data.resultado_ordem, sem, '', sem) + '<br>' + pintarDezenas(data.resultado_crescente, sem, '', sem))
+            + linhaFolha('Mês:', mes)
+            + linhaFolha('Dezenas que não saíram:', (data.nao_sairam || []).map(function (t) {
+                return '<span class="gp-resumo-linha">' + parteDezenas(t, marcasNasLinhasL ? sem : conjunto, marcasNasLinhasL ? '' : classe, marcasNasLinhasL ? sem : vistos) + '</span>';
+            }).join(''));
+        var linhasL = {};
+        (data.nao_sairam_linhas || []).forEach(function (item) {
+            linhasL[String(item.rotulo || '')] = item.dezenas;
+        });
+        ['L1', 'L2', 'L3', 'L4'].forEach(function (rotulo) {
+            var texto = linhasL[rotulo];
+            var nasLinhas = marcasNasLinhasL && texto;
+            html += linhaFolha(rotulo, texto ? parteDezenas(texto, nasLinhas ? conjunto : sem, nasLinhas ? classe : '', nasLinhas ? vistos : sem) : '');
+        });
+        html += linhaFolha('Pares:', parteDezenas(data.pares, sem, '', sem))
+            + linhaFolha('Ímpares:', parteDezenas(data.impares, sem, '', sem))
+            + linhaFolha('Repetido:', pintarDezenas(data.repetido, sem, '', sem))
+            + linhaFolha('Sequência:', pintarDezenas(data.sequencia, sem, '', sem))
+            + linhaFolha('Finais iguais:', pintarDezenas(data.finais, sem, '', sem))
+            + linhaFolha('Diagonais:', pintarDezenas(data.diagonais, sem, '', sem))
+            + linhaFolha('Gaps:', htmlGaps(data.gaps_classificado, data.gaps_ordem))
+            + linhaFolha('Soma:', esc(data.soma))
+            + linhaFolha('Padrão Inicial:', esc(data.padrao))
+            + (data.padrao_final ? linhaFolha('Padrão Final:', esc(data.padrao_final)) : '')
+            + linhaFolha('Dígitos:', parteDezenas(data.digitos, sem, '', sem))
+            + linhaFolha('Situação:', data.situacao ? esc(data.situacao) : '')
+            + '</table>';
+        return html;
+    }
+    function remontarFolhas() {
+        var f = ultimaVista && ultimaVista.fonteResumo;
+        if (!f) return;
+        var folhas = htmlResumoFolha(f.data, f.lista, f.saiu, f.retratos);
+        ultimaVista.folhaConjunto = folhas.conjunto;
+        ultimaVista.folhaApostas = folhas.apostas;
+    }
+    function linhasDoProprioConjunto(data) {
+        if (!data || !data.sucesso) return data;
+        var nums = String(data.resultado_crescente || data.resultado_ordem || '').match(/\d{1,2}/g) || [];
+        var grupos = {};
+        nums.forEach(function (p) {
+            var n = Number(p);
+            if (n < 1 || n > 31) return;
+            var faixa = Math.floor(n / 10);
+            (grupos[faixa] = grupos[faixa] || []).push(n);
+        });
+        var copia = {};
+        Object.keys(data).forEach(function (k) { copia[k] = data[k]; });
+        copia.nao_sairam_linhas = Object.keys(grupos).sort(function (a, b) { return Number(a) - Number(b); }).map(function (faixa) {
+            var lista = grupos[faixa].filter(function (n, i, arr) { return arr.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
+            var qtd = (lista.length < 10 ? '0' : '') + lista.length;
+            return { rotulo: 'L' + (Number(faixa) + 1), dezenas: qtd + ' | ' + lista.map(pad).join(' ') };
+        });
+        return copia;
+    }
+    function parResumo(draw, conjunto, saiu, rotulo, retrato) {
+        var nAposta = Object.keys(conjunto || {}).length;
+        var qtdAposta = (nAposta < 10 ? '0' : '') + nAposta;
+        var apostei = {};
+        var saiuMesmo = {};
+        Object.keys(conjunto || {}).forEach(function (k) {
+            var n = Number(k);
+            apostei[n] = saiu[n] ? 'is-saiu' : 'is-nao';
+            saiuMesmo[n] = saiu[n] ? 'is-saiu' : 'is-nao';
+        });
+        var esquerda = retrato && retrato.sucesso ? retrato : draw;
+        return '<section class="gp-resumo-aposta">'
+            + (rotulo ? '<p class="gp-resumo-aposta-rot">' + rotulo + '</p>' : '')
+            + '<div class="gp-resumo-par">'
+            + '<div class="gp-resumo-folha"><p class="gp-resumo-lado">Apostei ' + qtdAposta + '</p>' + htmlResumoCorpo(linhasDoProprioConjunto(esquerda), apostei, '') + '</div>'
+            + '<div class="gp-resumo-folha"><p class="gp-resumo-lado">Saiu 07</p>' + htmlResumoCorpo(linhasDoProprioConjunto(draw), saiuMesmo, '') + '</div>'
+            + '</div></section>';
+    }
+    function htmlResumoFolha(data, lista, saiu, retratos) {
+        if (!data || !data.sucesso) {
+            var vazio = '<p class="gp-confere-legenda">Não foi possível ler o resumo deste concurso.</p>';
+            return { conjunto: vazio, apostas: vazio };
+        }
+        var pacote = retratos || {};
+        var todas = {};
+        var jogos = (lista || []).map(function (ap, i) {
+            var nums = (ap.dezenas || []).map(Number);
+            nums.forEach(function (n) { todas[n] = true; });
+            return {
+                nums: nums,
+                ac: nums.filter(function (n) { return saiu[n]; }).length,
+                ordem: ap.ordem || 0,
+                retrato: (pacote.itens || [])[i] || null
+            };
+        }).sort(function (a, b) { return b.ac - a.ac || a.ordem - b.ordem; });
+        return {
+            conjunto: parResumo(data, todas, saiu, '', pacote.conjunto),
+            apostas: jogos.map(function (jogo, i) {
+                var apostadas = {};
+                jogo.nums.forEach(function (n) { apostadas[n] = true; });
+                var dezenas = jogo.nums.slice().sort(function (a, b) { return a - b; }).map(pad).join(' ');
+                var rotulo = '<span class="gp-tip" tabindex="0" data-tip="Aposta">' + pad(i + 1) + '</span> · ' + dezenas
+                    + ' · <span class="gp-tip" tabindex="0" data-tip="' + (jogo.ac === 1 ? 'Acerto' : 'Acertos') + '">' + jogo.ac + '</span>';
+                return parResumo(data, apostadas, saiu, rotulo, jogo.retrato);
+            }).join('')
+        };
+    }
+    function desenharVista() {
+        var painel = document.getElementById('gpConferir');
+        var g = ultimaVista;
+        if (!painel || !g) return;
+        var miolo = vistaConferencia === 'resumo'
+            ? ((resumoPorAposta ? g.folhaApostas : g.folhaConjunto) || g.tabela)
+            : (g[vistaConferencia] || g.tabela);
+        painel.innerHTML = '<div class="gp-confere-painel">'
+            + '<section class="gp-confere-topo' + (g.premio ? ' is-premio' : '') + '">'
+            + '<p>Concurso <strong>' + g.alvo + '</strong>, o seguinte ao ' + g.base + '.</p>'
+            + (g.festa || '')
+            + (g.canto || '')
+            + '<div class="gp-confere-barra">' + g.resumo + barraVista() + '</div>'
+            + '</section>'
+            + miolo
+            + '</div>';
+        alinharBlocosTabela();
+        alinharBarrasResumo();
+    }
+    function alinharBlocosTabela() {
+        var table = document.querySelector('#gpConferir .gp-confere-tabela');
+        if (!table || !table.tBodies[0]) return;
+        var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+        if (!rows.length) return;
+        var n = rows[0].cells.length;
+        var c;
+        for (c = 0; c < n; c++) {
+            var primeira = rows[0].cells[c];
+            if (!primeira || !(primeira.classList.contains('c-numero') || primeira.classList.contains('c-pagina') || primeira.classList.contains('c-acertos'))) continue;
+            var spans = [];
+            rows.forEach(function (tr) {
+                var td = tr.cells[c];
+                var span = td && td.querySelector('.num-dir');
+                if (span) spans.push(span);
+            });
+            var px = 0;
+            spans.forEach(function (span) {
+                span.style.minWidth = '';
+                px = Math.max(px, span.scrollWidth);
+            });
+            if (!px) continue;
+            spans.forEach(function (span) { span.style.minWidth = px + 'px'; });
+        }
+    }
+    function alinharBarrasResumo() {
+        document.querySelectorAll('#gpConferir .gp-resumo-folha').forEach(function (folha) {
+            var linhas = folha.querySelectorAll('.gp-resumo-gaps');
+            if (!linhas.length) return;
+            var cols = 0;
+            var i;
+            for (i = 0; i < linhas.length; i++) cols = Math.max(cols, linhas[i].children.length);
+            var c;
+            for (c = 0; c < cols; c++) {
+                var px = 0;
+                var spans = [];
+                for (i = 0; i < linhas.length; i++) {
+                    var el = linhas[i].children[c];
+                    if (!el) continue;
+                    el.style.minWidth = '';
+                    spans.push(el);
+                    px = Math.max(px, el.scrollWidth);
+                }
+                spans.forEach(function (el) { el.style.minWidth = px + 'px'; });
+            }
+        });
+    }
+    function chaveDezenasAposta(nums) {
+        return (nums || []).slice().sort(function (a, b) { return a - b; }).map(pad).join(' ');
+    }
+    function htmlCampo(info, campo, dica) {
+        if (!info || info[campo] == null || info[campo] === '' || !info.url) return '<span class="num-dir">—</span>';
+        return '<span class="num-dir"><a class="gp-pagina-link gp-tip" data-tip="' + esc(dica) + '" href="'
+            + esc(info.url) + '">' + info[campo] + '</a></span>';
+    }
+    function compararLinhas(a, b, ordem) {
+        var dir = ordem && ordem.dir === 'asc' ? 1 : -1;
+        var chave = ordem && ordem.key;
+        var va;
+        var vb;
+        if (chave === 'numero') {
+            va = a.numero == null ? -1 : a.numero;
+            vb = b.numero == null ? -1 : b.numero;
+        } else if (chave === 'pagina') {
+            va = a.pagina == null ? -1 : a.pagina;
+            vb = b.pagina == null ? -1 : b.pagina;
+        } else if (chave === 'aposta') {
+            va = a.chave;
+            vb = b.chave;
+        } else if (chave === 'sorteio' || chave === 'numero-sorteio' || chave === 'pagina-sorteio') {
+            return (a.ordem - b.ordem) * dir;
+        } else {
+            va = a.ac;
+            vb = b.ac;
+        }
+        if (va < vb) return -1 * dir;
+        if (va > vb) return 1 * dir;
+        return a.ordem - b.ordem;
+    }
+    function montarTabela(g) {
+        var ord = g.ordem || { key: 'ac', dir: 'desc' };
+        var linhas = (g.linhas || []).slice().sort(function (a, b) { return compararLinhas(a, b, ord); });
+        g.linhas = linhas;
+        function seta(chave) {
+            if (ord.key !== chave) return ' ⇅';
+            return ord.dir === 'asc' ? ' ↑' : ' ↓';
+        }
+        function th(cls, chave, rotulo, dica) {
+            return '<th class="' + cls + ' gp-tip' + (ord.key === chave ? ' is-ord' : '') + '" data-ord="' + chave + '" data-tip="' + esc(dica) + '"><span class="num-dir">' + rotulo + '<span class="gp-ord-ind">' + seta(chave) + '</span></span></th>';
+        }
+        var body = linhas.map(function (item, i) {
+            var numeroSorteio = i === 0
+                ? htmlCampo(g.sorteioPagina, 'numero', 'Nº do sorteio no padrão exato.')
+                : '<span class="num-dir"></span>';
+            var paginaSorteio = i === 0
+                ? htmlCampo(g.sorteioPagina, 'pagina', 'Página do sorteio no padrão exato.')
+                : '<span class="num-dir"></span>';
+            return '<tr class="' + classeAcerto(item.ac).trim() + '">'
+                + '<td class="c-acertos"><span class="num-dir">' + item.ac + '</span></td>'
+                + '<td class="c-aposta"><span class="num-dir"><span class="gp-confere-bolas">' + item.bolasAposta + '</span></span></td>'
+                + '<td class="c-numero">' + htmlCampo(item.info, 'numero', 'Nº desta aposta no padrão exato.') + '</td>'
+                + '<td class="c-pagina">' + htmlCampo(item.info, 'pagina', 'Página desta aposta no padrão exato.') + '</td>'
+                + '<td class="c-sorteio"><span class="num-dir"><span class="gp-confere-bolas">' + item.bolasSorteio + '</span></span></td>'
+                + '<td class="c-numero">' + numeroSorteio + '</td>'
+                + '<td class="c-pagina">' + paginaSorteio + '</td>'
+                + '</tr>';
+        }).join('');
+        return '<table class="gp-tabela gp-confere-tabela"><thead><tr>'
+            + th('c-acertos', 'ac', 'Acertos', 'Dezenas da aposta que saíram.')
+            + th('c-aposta', 'aposta', 'Aposta', 'As 7 dezenas jogadas.')
+            + th('c-numero', 'numero', 'Nº', 'Nº da aposta no padrão exato.')
+            + th('c-pagina', 'pagina', 'Padrão', 'Página da aposta no padrão exato.')
+            + th('c-sorteio', 'sorteio', 'Sorteio', 'As 7 dezenas sorteadas.')
+            + th('c-numero', 'numero-sorteio', 'Nº', 'Nº do sorteio no padrão exato. O link é o mesmo em todas as linhas e fica só na primeira.')
+            + th('c-pagina', 'pagina-sorteio', 'Padrão', 'Página do sorteio no padrão exato. O link é o mesmo em todas as linhas e fica só na primeira.')
+            + '</tr></thead><tbody>' + body + '</tbody></table>';
+    }
+    function gradeAcertos(lista, marca, oficiais, paginas) {
         var contagem = [];
-        var cards = (lista || []).map(function (ap) {
+        var linhas = [];
+        var cards = [];
+        var volantes = [];
+        (lista || []).forEach(function (ap) {
             var nums = (ap.dezenas || []).map(Number);
             var acertos = nums.filter(function (n) { return !!marca[n]; });
             var qtd = acertos.length;
+            var noJogo = {};
+            nums.forEach(function (n) { noJogo[n] = true; });
             contagem[qtd] = (contagem[qtd] || 0) + 1;
-            if (!qtd) return null;
-            return {
+            var infoPagina = paginas && paginas[chaveDezenasAposta(nums)];
+            linhas.push({
+                ac: qtd,
+                ordem: ap.ordem || 0,
+                chave: chaveDezenasAposta(nums),
+                info: infoPagina || null,
+                numero: infoPagina && infoPagina.numero ? Number(infoPagina.numero) : null,
+                pagina: infoPagina && infoPagina.pagina ? Number(infoPagina.pagina) : null,
+                bolasAposta: chipsAposta(nums, marca, true),
+                bolasSorteio: chipsAposta(oficiais, noJogo, false)
+            });
+            var marcaNum = '<span class="gp-acertos-num"><span>' + qtd + '</span></span>';
+            cards.push({
                 ac: qtd,
                 ordem: ap.ordem,
-                html: '<article class="gp-confere-card' + classeAcerto(qtd) + '">' + seloAcerto(qtd) + '<strong class="gp-confere-qtd">' + qtd + '</strong><div class="gp-confere-bolas">' + chipsDe(acertos, marca, nucleo) + '</div></article>'
-            };
-        }).filter(Boolean).sort(function (a, b) { return b.ac - a.ac || a.ordem - b.ordem; });
-        var faixas = [];
+                html: '<article class="gp-vista-card">' + marcaNum + '<div class="gp-confere-bolas">' + chipsAposta(nums, marca, true) + '</div></article>'
+            });
+            volantes.push({
+                ac: qtd,
+                ordem: ap.ordem,
+                html: '<article class="gp-vista-vol">' + marcaNum + htmlVolante(nums, marca) + '</article>'
+            });
+        });
+        function porAcerto(a, b) { return b.ac - a.ac || a.ordem - b.ordem; }
+        cards.sort(porAcerto);
+        volantes.sort(porAcerto);
+        var resumoLinhas = [];
+        var somaFaixa = 0;
+        var somaApostas = 0;
         for (var i = 7; i >= 1; i--) {
             if (!contagem[i]) continue;
-            faixas.push('<span class="gp-faixa' + classeAcerto(i) + '">' + contagem[i] + ' com ' + i + (i === 1 ? ' acerto' : ' acertos') + '</span>');
+            resumoLinhas.push('<tr><td>' + i + '</td><td>' + contagem[i] + '</td></tr>');
+            somaFaixa += i;
+            somaApostas += contagem[i];
         }
         return {
-            faixas: faixas.join(' · '),
+            resumo: '<table class="gp-resumo-tab sem-num-dir"><thead><tr><th>ACERTOS</th><th>APOSTAS</th></tr></thead><tbody>'
+                + (resumoLinhas.join('') || '<tr><td colspan="2">Nenhum acerto</td></tr>')
+                + '</tbody>'
+                + (resumoLinhas.length ? '<tfoot><tr class="gp-resumo-soma"><td>' + somaFaixa + '</td><td>' + somaApostas + '</td></tr></tfoot>' : '')
+                + '</table>',
             premio: contagem[7] || 0,
             destaque: contagem[6] || 0,
-            html: '<div class="gp-confere-grade">' + cards.map(function (item) { return item.html; }).join('') + '</div>'
+            linhas: linhas,
+            cards: '<div class="gp-vista-grade-cards">' + cards.map(function (item) { return item.html; }).join('') + '</div>',
+            volante: '<div class="gp-vista-grade-vol">' + volantes.map(function (item) { return item.html; }).join('') + '</div>'
         };
     }
     function blocoConferir(rotulo, lista, marca, nucleo, soAcertos) {
@@ -671,58 +1120,115 @@
         }
         var minha = consulta;
         var historico = modoHistorico;
+        var prog = abrirProgresso(painel, historico ? 'Conferindo as apostas do concurso…' : 'Conferindo as apostas…');
+        prog.andar(78, historico ? 'Conferindo as apostas do concurso…' : 'Conferindo as apostas…');
+        var feitas = 0;
+        function avancou(rotulo) {
+            return function (valor) {
+                feitas += 1;
+                prog.marcar(Math.min(74, 12 + feitas * 15), rotulo);
+                return valor;
+            };
+        }
         var alvo = Number(concursoBase) + 1;
-        var hits = fetch('/analise/api/resumo-geral/concurso?concurso=' + encodeURIComponent(alvo)).then(function (r) { return r.json(); });
+        var pedidosPagina = [];
+        var pedidosRetrato = [];
+        [(geracao && geracao.grupo_a) || [], (geracao && geracao.grupo_b) || []].forEach(function (lista) {
+            lista.forEach(function (ap) {
+                pedidosPagina.push({
+                    padrao: ap.padrao || ap.padrao_inicial || '',
+                    dezenas: ap.dezenas || []
+                });
+                pedidosRetrato.push({
+                    dezenas: ap.dezenas || [],
+                    mes_nome: ap.mes_nome || ap.mes || ''
+                });
+            });
+        });
+        var hits = fetch('/analise/api/resumo-geral/concurso?concurso=' + encodeURIComponent(alvo)).then(function (r) { return r.json(); }).then(avancou('Sorteio lido…'));
+        var paginasReq = fetch('/desdobramento/api/geracao-padrao/pagina', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ apostas: pedidosPagina })
+        }).then(function (r) { return r.json(); }).then(avancou('Páginas das apostas…')).catch(function () { return null; });
         var par = historico
-            ? fetch('/analise/comparar-concursos/api/comparar?modo=volante&concurso_a=' + encodeURIComponent(concursoBase) + '&concurso_b=' + encodeURIComponent(alvo)).then(function (r) { return r.json(); }).catch(function () { return null; })
+            ? fetch('/analise/comparar-concursos/api/comparar?modo=volante&concurso_a=' + encodeURIComponent(concursoBase) + '&concurso_b=' + encodeURIComponent(alvo)).then(function (r) { return r.json(); }).then(avancou('Comparando os concursos…')).catch(function () { return null; })
             : Promise.resolve(null);
-        Promise.all([hits, par]).then(function (resposta) {
-            if (minha !== consulta) return;
+        var retratoReq = historico
+            ? fetch('/desdobramento/api/geracao-padrao/retrato', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ concurso: concursoBase, apostas: pedidosRetrato })
+            }).then(function (r) { return r.json(); }).then(avancou('Montando o resumo…')).catch(function () { return null; })
+            : Promise.resolve(null);
+        Promise.all([hits, par, paginasReq, retratoReq]).then(function (resposta) {
+            if (minha !== consulta) { prog.parar(); return; }
+            prog.marcar(86, 'Localizando o padrão do sorteio…');
+            prog.andar(96, 'Localizando o padrão do sorteio…');
             var data = resposta[0];
             var comp = resposta[1];
+            var paginasMapa = {};
+            ((resposta[2] && resposta[2].itens) || []).forEach(function (item) {
+                if (item && item.dezenas) paginasMapa[item.dezenas] = item;
+            });
             if (!data || !data.sucesso) {
+                prog.parar();
                 painel.innerHTML = '<div class="dl-confere"><p>O concurso ' + alvo + ' ainda não saiu. Os jogos foram feitos a partir do ' + concursoBase + '.</p></div>';
                 return;
             }
             var oficiais = String(data.resultado_crescente || '').match(/\d{1,2}/g) || [];
             oficiais = oficiais.map(Number);
+            var padraoSorteio = oficiais.map(function (n) { return Math.floor(Number(n) / 10); }).join(' ');
+            var chaveSorteio = chaveDezenasAposta(oficiais);
+            var jaTemSorteio = paginasMapa[chaveSorteio] && paginasMapa[chaveSorteio].padrao === padraoSorteio;
+            var sorteioReq = jaTemSorteio
+                ? Promise.resolve(paginasMapa[chaveSorteio])
+                : fetch('/desdobramento/api/geracao-padrao/pagina', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ apostas: [{ padrao: padraoSorteio, dezenas: oficiais }] })
+                }).then(function (r) { return r.json(); }).then(function (j) {
+                    return (j && j.itens && j.itens[0]) || null;
+                }).catch(function () { return null; });
+            return sorteioReq.then(function (infoSorteio) {
+            if (minha !== consulta) { prog.parar(); return; }
+            prog.marcar(97, 'Montando a conferência…');
             var marca = {};
             oficiais.forEach(function (n) { marca[n] = true; });
             var nucleo = {};
             ((geracao && geracao.repetidas) || []).forEach(function (n) { nucleo[Number(n)] = true; });
             var sairam = Object.keys(nucleo).map(Number).filter(function (n) { return marca[n]; }).sort(function (a, b) { return a - b; });
-            var visto = {};
-            var acertados = [];
-            [(geracao.grupo_a || []), (geracao.grupo_b || [])].forEach(function (lista) {
-                lista.forEach(function (ap) {
-                    (ap.dezenas || []).forEach(function (n) {
-                        n = Number(n);
-                        if (marca[n] && !visto[n]) {
-                            visto[n] = true;
-                            acertados.push(n);
-                        }
-                    });
-                });
-            });
-            acertados.sort(function (a, b) { return a - b; });
             if (modoHistorico) {
-                var grade = gradeAcertos((geracao.grupo_a || []).concat(geracao.grupo_b || []), marca, nucleo);
-                var festa = grade.premio
-                    ? '<p class="gp-confere-festa">7 acertos: prêmio máximo.</p>'
-                    : '';
-                painel.innerHTML = '<div class="gp-confere-painel">'
-                    + '<section class="gp-confere-topo' + (grade.premio ? ' is-premio' : '') + '">'
-                    + '<p>Concurso <strong>' + alvo + '</strong>, o seguinte ao ' + concursoBase + '. Só os números que saíram nesse sorteio.</p>'
-                    + festa
-                    + '<div class="dl-confere-sorteio">' + (acertados.length ? chipsDe(acertados, marca, nucleo) : '<span class="gp-leitura-vazio">Nenhum número acertado.</span>') + '</div>'
-                    + (sairam.length ? '<p>Repetida do núcleo entre eles: ' + sairam.map(pad).join(' ') + '.</p>' : '')
-                    + '<p class="dl-confere-faixa">' + (grade.faixas || 'Nenhum acerto.') + '</p>'
-                    + '<p class="gp-confere-legenda">O número grande é quantos acertos o jogo teve. Dourado: repetida do núcleo.</p>'
-                    + '</section>'
-                    + grade.html
-                    + '</div>';
+                var grade = gradeAcertos((geracao.grupo_a || []).concat(geracao.grupo_b || []), marca, oficiais, paginasMapa);
+                var folhas = htmlResumoFolha(data, (geracao.grupo_a || []).concat(geracao.grupo_b || []), marca, resposta[3]);
+                ultimaVista = {
+                    linhas: grade.linhas,
+                    sorteioPagina: infoSorteio,
+                    ordem: { key: 'ac', dir: 'desc' },
+                    tabela: '',
+                    volante: grade.volante,
+                    cards: grade.cards,
+                    resumo: grade.resumo,
+                    folhaConjunto: folhas.conjunto,
+                    folhaApostas: folhas.apostas,
+                    premio: grade.premio,
+                    festa: grade.premio ? '<p class="gp-confere-festa">7 acertos: prêmio máximo.</p>' : '',
+                    canto: sairam.length ? '<p class="gp-confere-canto">Núcleo: ' + sairam.map(pad).join(' ') + '</p>' : '',
+                    alvo: alvo,
+                    base: concursoBase
+                };
+                ultimaVista.tabela = montarTabela(ultimaVista);
+                ultimaVista.fonteResumo = {
+                    data: data,
+                    lista: (geracao.grupo_a || []).concat(geracao.grupo_b || []),
+                    saiu: marca,
+                    retratos: resposta[3]
+                };
+                prog.fim();
+                desenharVista();
                 return;
             }
+            prog.fim();
             painel.innerHTML = '<div class="dl-confere">'
                 + '<p>Concurso <strong>' + alvo + '</strong>, o seguinte ao ' + concursoBase + '.</p>'
                 + '<div class="dl-confere-sorteio">' + chipsDe(oficiais, marca, nucleo) + '</div>'
@@ -731,7 +1237,9 @@
                 + blocoConferir('Grupo A', geracao.grupo_a, marca, nucleo, false)
                 + blocoConferir('Grupo B', geracao.grupo_b, marca, nucleo, false)
                 + '</div>';
+            });
         }).catch(function () {
+            prog.parar();
             painel.innerHTML = '<div class="dl-confere"><p>Não foi possível ler o concurso ' + alvo + '.</p></div>';
         });
     }
@@ -786,6 +1294,7 @@
         travarEdicao(true);
         document.getElementById('gpAvisos').textContent = registro.aviso || '';
         document.getElementById('gpConcurso').textContent = registro.concurso || '--';
+        marcarPreparacao(registro.concurso);
         aplicarJogos(registro.geracao || {});
         document.getElementById('gpGerar').disabled = true;
         conferirSalvo(registro.concurso, registro.geracao || {});
@@ -804,6 +1313,7 @@
         setAcoes(false);
         document.getElementById('gpGerar').disabled = true;
         document.getElementById('gpConcurso').textContent = concurso;
+        marcarPreparacao(concurso);
         document.getElementById('gpAvisos').textContent = 'Não há geração gravada para o concurso ' + concurso + '.';
         document.getElementById('gpBadge').textContent = 'Sem registro';
         document.getElementById('gpConferir').innerHTML = '';
@@ -927,6 +1437,38 @@
         });
     });
 
+    var painelVista = document.getElementById('gpConferir');
+    if (painelVista) painelVista.addEventListener('click', function (ev) {
+        var coluna = ev.target.closest('th[data-ord]');
+        if (coluna && ultimaVista && vistaConferencia === 'tabela') {
+            var chave = coluna.getAttribute('data-ord');
+            var ordem = ultimaVista.ordem || { key: 'ac', dir: 'desc' };
+            if (ordem.key === chave) ordem.dir = ordem.dir === 'asc' ? 'desc' : 'asc';
+            else ordem = { key: chave, dir: (chave === 'aposta' || chave === 'sorteio') ? 'asc' : 'desc' };
+            ultimaVista.ordem = ordem;
+            ultimaVista.tabela = montarTabela(ultimaVista);
+            desenharVista();
+            return;
+        }
+        var botao = ev.target.closest('[data-vista]');
+        if (!botao || !ultimaVista || ev.target.closest('.gp-resumo-toggle')) return;
+        vistaConferencia = botao.getAttribute('data-vista');
+        desenharVista();
+    });
+    if (painelVista) painelVista.addEventListener('change', function (ev) {
+        if (!ultimaVista) return;
+        var porAposta = ev.target.closest('[data-resumo-por-aposta]');
+        if (porAposta) {
+            resumoPorAposta = !!porAposta.checked;
+            desenharVista();
+            return;
+        }
+        var nasLinhas = ev.target.closest('[data-resumo-nas-linhas]');
+        if (!nasLinhas) return;
+        marcasNasLinhasL = !!nasLinhas.checked;
+        remontarFolhas();
+        desenharVista();
+    });
     var abasEl = document.querySelector('.dl-abas');
     if (abasEl) abasEl.addEventListener('click', function (ev) {
         var botao = ev.target.closest('[data-dl-aba="geracao"]');

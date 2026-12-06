@@ -117,6 +117,33 @@ def api_geracao_padrao():
         return jsonify({"status": "error", "message": str(e)}), 500
 
 
+@desdobramento_bp.route('/api/geracao-padrao/pagina', methods=['POST'])
+def api_geracao_padrao_pagina():
+    """Página de cada aposta na aba Apostas por padrão."""
+    try:
+        from analise_inteligentes_diadesorte.service import AnaliseInteligentesService
+
+        corpo = request.get_json(silent=True) or {}
+        apostas = corpo.get("apostas") or []
+        return jsonify(AnaliseInteligentesService.paginas_das_apostas(apostas))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+
+@desdobramento_bp.route('/api/geracao-padrao/retrato', methods=['POST'])
+def api_geracao_padrao_retrato():
+    """Retrato do resumo de cada aposta, contra o concurso de referência."""
+    try:
+        from resumo_modalidade.concurso import retratos_apostas
+
+        corpo = request.get_json(silent=True) or {}
+        concurso = int(corpo.get("concurso") or 0)
+        apostas = corpo.get("apostas") or []
+        return jsonify(retratos_apostas("diadesorte", concurso, apostas))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+
 @desdobramento_bp.route('/api/geracao-padrao/historico', methods=['GET', 'POST'])
 def api_geracao_padrao_historico():
     from services.geracao_padrao_historico import gravar, ler, listar

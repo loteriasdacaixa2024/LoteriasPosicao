@@ -1052,6 +1052,56 @@
         line-height: 1.35;
         color: #8a8175;
     }
+    .gp-concurso-ref {
+        flex-basis: 100%;
+        margin: .2rem 0 0;
+        text-align: center;
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--primary-xdark, #664a00);
+    }
+    .gp-regras.guia-uso {
+        max-width: 52rem;
+        margin: .35rem auto .9rem;
+    }
+    .gp-regras .gp-nota { margin: .55rem 0 0; }
+    .gp-confere-resumo {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: baseline;
+        gap: .35rem 1.5rem;
+        margin: .55rem 0 .2rem;
+    }
+    .gp-confere-linha {
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        gap: .32rem;
+        margin: 0;
+    }
+    .gp-confere-num {
+        font-size: 1.45rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--primary-xdark, #664a00);
+        font-variant-numeric: tabular-nums;
+    }
+    .gp-confere-frase {
+        font-size: .68rem;
+        font-weight: 600;
+        color: #8a8175;
+    }
+    .gp-confere-rotulo {
+        margin: .35rem 0 .15rem;
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: #8a8175;
+    }
+    .gp-confere-linha.is-destaque .gp-confere-num { color: #9a6700; }
+    .gp-confere-linha.is-premio .gp-confere-num { color: #9a3412; }
     .gp-confere-qtd {
         display: inline-block;
         min-width: 1.2rem;
@@ -1066,7 +1116,12 @@
         color: #fff;
         box-shadow: inset 0 0 0 2px #fde68a;
     }
+    .dl-chip.is-sorteio {
+        background: var(--accent, #e6a800);
+        color: #1a0a00;
+    }
     .gp-confere-legenda { font-size: .72rem; color: #8a8175; }
+    #dl-aba-geracao.gp-historico .gp-regras,
     #dl-aba-geracao.gp-historico .gp-nota,
     #dl-aba-geracao.gp-historico .gp-miolo,
     #dl-aba-geracao.gp-historico .gp-gerador-titulo,
@@ -1160,6 +1215,7 @@
         .gp-par-meio { order: -1; }
     }
     .gp-confere-topo {
+        position: relative;
         background: #fff;
         border: 1px solid #e7e1d6;
         border-radius: 14px;
@@ -1167,36 +1223,434 @@
         margin: 0 0 .8rem;
         text-align: center;
     }
+    .gp-confere-canto {
+        position: absolute;
+        top: .55rem;
+        right: .75rem;
+        margin: 0;
+        max-width: 9rem;
+        font-size: .68rem;
+        font-weight: 600;
+        line-height: 1.25;
+        text-align: right;
+        color: #8a8175;
+    }
     .gp-confere-topo .dl-confere-sorteio { justify-content: center; margin: .55rem 0 .35rem; }
     .gp-confere-topo p { margin: 0 0 .3rem; }
-    .gp-confere-grade {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
-        gap: .7rem;
+    .gp-confere-tabela { margin-top: .15rem; }
+    #dl-aba-geracao .gp-confere-tabela thead th {
+        background-color: var(--primary, #c08b00);
+        color: #fff;
+        box-shadow: none;
+        cursor: pointer;
+        font-weight: 400;
     }
-    .gp-confere-card {
+    #dl-aba-geracao .gp-confere-tabela,
+    #dl-aba-geracao .gp-confere-tabela th,
+    #dl-aba-geracao .gp-confere-tabela td,
+    #dl-aba-geracao .gp-confere-tabela a,
+    #dl-aba-geracao .gp-confere-tabela .dl-chip,
+    #dl-aba-geracao .gp-confere-tabela .gp-pagina-link,
+    #dl-aba-geracao .gp-confere-tabela .gp-ord-ind,
+    #dl-aba-geracao .gp-confere-tabela .gp-acertos-num,
+    #dl-aba-geracao .gp-confere-tabela .gp-acertos-num span {
+        font-weight: 400;
+    }
+    .gp-confere-tabela .num-dir {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: .28rem;
+        text-align: right;
+    }
+    .gp-confere-tabela td.c-acertos,
+    .gp-confere-tabela td.c-numero,
+    .gp-confere-tabela td.c-pagina { text-align: center; }
+    .gp-confere-tabela td.c-numero .num-dir,
+    .gp-confere-tabela td.c-pagina .num-dir,
+    .gp-confere-tabela td.c-acertos .num-dir {
+        display: inline-block !important;
+        text-align: right !important;
+        font-variant-numeric: tabular-nums;
+    }
+    .gp-confere-tabela td.c-numero .gp-pagina-link,
+    .gp-confere-tabela td.c-pagina .gp-pagina-link {
+        display: block;
+        width: 100%;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+    .gp-pagina-link {
+        color: var(--primary-xdark, #664a00);
+        font-weight: 400;
+        text-decoration: none;
+    }
+    .gp-pagina-link:hover { text-decoration: underline; }
+    .gp-ord-ind { margin-left: .2rem; opacity: .55; font-weight: 400; }
+    .gp-confere-tabela th.is-ord .gp-ord-ind { opacity: 1; }
+    .gp-confere-tabela .gp-tip { position: relative; }
+    .gp-confere-tabela .gp-tip:hover::after,
+    .gp-confere-tabela .gp-tip:focus-visible::after {
+        content: attr(data-tip);
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + .28rem);
+        transform: translateX(-50%);
+        z-index: 6;
+        width: max-content;
+        max-width: 14rem;
+        white-space: normal;
+        background: #fff;
+        color: #5c564c;
+        border: 1px solid #e7e1d6;
+        border-radius: 6px;
+        padding: .28rem .45rem;
+        font-size: .68rem;
+        font-weight: 400;
+        line-height: 1.35;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+        pointer-events: none;
+    }
+    .gp-acertos-num,
+    .gp-acertos-num span {
+        font-weight: 400;
+        font-size: .95rem;
+        color: #3d4654;
+    }
+    .gp-confere-barra {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-top: .55rem;
+        text-align: left;
+    }
+    .gp-resumo-tab {
+        border-collapse: collapse;
+        font-size: .82rem;
+        font-weight: 400;
+        color: #3d4654;
+        background: #fff;
+    }
+    .gp-resumo-tab th,
+    .gp-resumo-tab td {
+        border: 1px solid #cfc6b8;
+        padding: .16rem .7rem;
+        text-align: center;
+        font-weight: 400;
+        background: #fff;
+    }
+    .gp-resumo-tab th {
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+    }
+    .gp-resumo-tab tr.gp-resumo-soma td {
+        border-top: 2px solid #cfc6b8;
+        font-weight: 700;
+    }
+    .gp-resumo-aposta-rot .gp-tip { position: relative; cursor: help; }
+    .gp-resumo-aposta-rot .gp-tip:hover::after,
+    .gp-resumo-aposta-rot .gp-tip:focus-visible::after {
+        content: attr(data-tip);
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + .28rem);
+        transform: translateX(-50%);
+        z-index: 6;
+        width: max-content;
+        background: #fff;
+        color: #5c564c;
+        border: 1px solid #e7e1d6;
+        border-radius: 6px;
+        padding: .22rem .4rem;
+        font-size: .68rem;
+        font-weight: 400;
+        line-height: 1.3;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+        pointer-events: none;
+    }
+    .gp-vista { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .gp-resumo-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: .32rem;
+        margin-left: .15rem;
+        font-size: .68rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        color: #8a8174;
+        cursor: pointer;
+    }
+    .gp-resumo-toggle input {
+        appearance: none;
+        width: 1.5rem;
+        height: .82rem;
+        margin: 0;
+        border-radius: 999px;
+        border: 1px solid #ddd6c8;
+        background: #f4f1ea;
+        position: relative;
+        cursor: pointer;
+        flex: 0 0 auto;
+    }
+    .gp-resumo-toggle input::after {
+        content: '';
+        position: absolute;
+        top: 1px;
+        left: 1px;
+        width: .64rem;
+        height: .64rem;
+        border-radius: 50%;
+        background: #c9c1b3;
+    }
+    .gp-resumo-toggle input:checked { background: #f3ead4; border-color: #e4d7b4; }
+    .gp-resumo-toggle input:checked::after {
+        transform: translateX(.62rem);
+        background: #c4a24a;
+    }
+    .gp-vista-btn {
+        border: 1px solid var(--primary, #c08b00);
+        background: #fff;
+        color: var(--primary-xdark, #664a00);
+        border-radius: 999px;
+        padding: .28rem .75rem;
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+    }
+    .gp-vista-btn.is-ativo {
+        background: var(--primary, #c08b00);
+        color: #fff;
+    }
+    .gp-vista-grade-cards,
+    .gp-vista-grade-vol {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+        gap: .5rem;
+    }
+    .gp-vista-card,
+    .gp-vista-vol {
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        gap: .45rem;
-        min-height: 6.2rem;
-        padding: .75rem .55rem;
+        gap: .4rem;
         background: #fff;
         border: 1px solid #e7e1d6;
-        border-radius: 14px;
+        border-radius: 12px;
+        padding: .55rem .45rem .65rem;
+    }
+    .gp-vista-grade {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 2px;
+        width: 100%;
+    }
+    .gp-vista-cel {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 3px;
+        background: #f3f1ec;
+        color: #c4bfb6;
+        font-size: .58rem;
+        font-weight: 700;
+    }
+    .gp-vista-cel.is-aposta {
+        background: rgba(192, 57, 43, .16);
+        color: #6b2424;
+        box-shadow: none;
+    }
+    .gp-vista-cel.is-acerto {
+        background: var(--accent, #e6a800);
+        color: #1a0a00;
+        box-shadow: none;
+        font-weight: 400;
+    }
+    .gp-progresso { margin: .55rem 0 .9rem; }
+    .gp-progresso-rot {
+        display: flex;
+        justify-content: flex-start;
+        align-items: baseline;
+        gap: .75rem;
+        margin: 0 0 .3rem;
+        font-size: .78rem;
+        font-weight: 400;
+        color: #3d4654;
+    }
+    .gp-progresso-pct {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        font-size: .9rem;
+        color: var(--primary, #c08b00);
+        min-width: 3.2ch;
+    }
+    .gp-progresso-trilho {
+        height: .42rem;
+        background: #f3f1ec;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+    .gp-progresso-trilho span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--accent, #e6a800);
+        border-radius: 999px;
+    }
+    .gp-resumo-aposta-rot {
+        margin: 0 0 .4rem;
+        font-size: .78rem;
+        font-weight: 400;
+        color: #3d4654;
+    }
+    .gp-resumo-par {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .75rem;
+        align-items: start;
+    }
+    .gp-resumo-lado {
+        margin: 0 0 .45rem;
+        font-size: .82rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: var(--primary-xdark, #664a00);
+    }
+    .gp-resumo-folha {
+        background: #fff;
+        border: 1px solid #e7e1d6;
+        border-radius: 12px;
+        padding: .85rem .7rem 1rem;
+        font-size: .72rem;
+        color: #3d4654;
+        min-width: 0;
+    }
+    .gp-resumo-folha table { width: 100%; border-collapse: collapse; }
+    .gp-resumo-folha th {
+        width: 8.6rem;
+        padding: .14rem .55rem .14rem 0;
+        text-align: right;
+        font-weight: 700;
+        vertical-align: top;
+        white-space: nowrap;
+        background: transparent;
+        color: #3d4654;
+        box-shadow: none;
+    }
+    .gp-resumo-folha td { padding: .14rem 0; text-align: left; vertical-align: top; }
+    .gp-resumo-linha { display: block; }
+    .gp-resumo-qtd {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    .gp-resumo-gaps { font-weight: 400; }
+    .gp-resumo-gap {
+        display: inline-block;
+        text-align: right;
+        margin-right: .4rem;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+    .gp-resumo-gaps .gp-resumo-gap:last-child { margin-right: 0; }
+    .gp-resumo-sep { font-weight: 400; }
+    .gp-resumo-sec {
+        margin: .85rem 0 .2rem;
+        font-weight: 800;
+        color: var(--primary-xdark, #664a00);
+    }
+    .gp-resumo-nota { margin: 0 0 .35rem; font-size: .72rem; color: #8a8175; }
+    .gp-resumo-dica { margin: 0 0 .55rem; font-size: .72rem; color: #8a8175; }
+    .gp-resumo-folha .rg-mes {
+        display: inline-block;
+        padding: .02rem .42rem;
+        border-radius: 4px;
+        color: #fff;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+    .gp-resumo-dez {
+        display: inline-block;
+        min-width: 1.35rem;
+        margin: 0 .05rem;
+        padding: 0 .12rem;
+        border-radius: 3px;
+        font-weight: 400;
+        text-align: center;
+    }
+    .gp-resumo-dez.is-saiu {
+        background: var(--accent, #e6a800);
+        color: #1a0a00;
+    }
+    .gp-resumo-dez.is-nao {
+        background: rgba(192, 57, 43, .16);
+        color: #6b2424;
+    }
+    .gp-confere-tabela .c-aposta .num-dir,
+    .gp-confere-tabela .c-sorteio .num-dir { min-width: 13.4rem; }
+    .gp-confere-tabela .gp-confere-qtd { color: var(--primary-xdark, #664a00); }
+    .gp-confere-tabela .dl-chip.is-acerto,
+    .gp-vista-card .dl-chip.is-acerto {
+        background: var(--accent, #e6a800);
+        color: #1a0a00;
+    }
+    .gp-confere-tabela .dl-chip.is-erro,
+    .gp-vista-card .dl-chip.is-erro {
+        background: rgba(192, 57, 43, .16);
+        color: #6b2424;
+        box-shadow: none;
+    }
+    .gp-confere-tabela tr.is-destaque td { background: #fff8e8; }
+    .gp-confere-tabela tr.is-premio td { background: #fff4cc; }
+    .gp-confere-card {
+        display: grid;
+        grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        column-gap: 1rem;
+        width: 100%;
+        min-height: 0;
+        padding: .5rem .8rem;
+        background: #fff;
+        border: 1px solid #e7e1d6;
+        border-radius: 12px;
+    }
+    .gp-confere-conta {
+        display: flex;
+        align-items: baseline;
+        gap: .28rem;
+        min-width: 6.4rem;
+    }
+    .gp-confere-lado {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        min-width: 0;
+    }
+    .gp-confere-lado:last-child { justify-content: flex-end; }
+    .gp-confere-lado-rot {
+        width: 3.3rem;
+        font-size: .62rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        text-align: right;
+        color: #8a8175;
     }
     .gp-confere-card .gp-confere-qtd {
         margin: 0;
-        min-width: 0;
-        font-size: 1.35rem;
+        min-width: 1.4rem;
+        font-size: 1.15rem;
         line-height: 1;
+        text-align: right;
         color: var(--primary-xdark, #664a00);
     }
     .gp-confere-bolas {
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
+        justify-content: flex-start;
         gap: .28rem;
     }
     .gp-faixa.is-destaque,
@@ -1217,7 +1671,6 @@
     }
     .gp-confere-card.is-destaque .gp-confere-qtd { color: #8a5a00; font-size: 1.7rem; }
     .gp-confere-card.is-premio {
-        grid-column: span 2;
         background: linear-gradient(165deg, #fff4cc 0%, #fff 42%, #fde68a 100%);
         border-color: #b45309;
         box-shadow: 0 10px 28px rgba(180, 83, 9, .22);
@@ -1253,6 +1706,10 @@
     }
     @media (prefers-reduced-motion: reduce) {
         .gp-confere-card.is-premio { animation: none; }
+    }
+    @media (max-width: 900px) {
+        .gp-confere-card { grid-template-columns: 1fr; row-gap: .35rem; }
+        .gp-confere-lado:last-child { justify-content: flex-start; }
     }
 
 </style>

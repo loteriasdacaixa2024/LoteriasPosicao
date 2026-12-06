@@ -8330,8 +8330,12 @@
     if (aba0 === 'jogos-padrao') {
       const qs = new URLSearchParams(window.location.search);
       const pad = (qs.get('padrao') || root.dataset.padrao || '').trim();
-      if (pad) abrirJogosPadrao(pad);
-      else goAba('padroes-ii');
+      const dez = (qs.get('dezenas') || '').trim();
+      const filtro = (qs.get('filtro') || '').trim();
+      if (pad) {
+        if (dez) JOGOS_PAD._irDezenas = chaveDezenas(dez);
+        abrirJogosPadrao(pad, { filtroMedia: filtro || 'dentro_novos' });
+      } else goAba('padroes-ii');
     }
     if (aba0 === 'panorama') {
       const hashId = (location.hash || '').replace(/^#/, '');

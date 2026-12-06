@@ -1258,6 +1258,137 @@ class AnaliseInteligentesService:
         return out
 
     @classmethod
+    def paginas_das_apostas(
+        cls,
+        apostas: Sequence[Dict[str, Any]],
+        *,
+        base: str = "geral",
+        por_pagina: int = 100,
+    ) -> Dict[str, Any]:
+        """Página (100 por página) de cada aposta na aba Apostas por padrão.
+
+        A ordem é a da tela: dentro da média e ainda não saíram, distância absoluta
+        e depois a soma. Se a aposta não entra nesse filtro, a página vale para
+        a lista completa do padrão.
+        """
+        from analise_inteligentes_diadesorte.checagem_sequencias import (
+            chave_dezenas,
+            normalizar_padrao,
+        )
+        from urllib.parse import urlencode
+
+        tamanho = 100 if int(por_pagina or 100) != 100 else 100
+        dados = cls.listar_resultados(janela=0, base=base)
+        linhas = list(dados.get("linhas") or [])
+        ja_saiu = {
+            chave_dezenas(l.get("dezenas") or l.get("dezenas_fmt"))
+            for l in linhas
+        }
+        ja_saiu.discard("")
+        lim = cls._limites()
+        pools = pool_por_digito_universo(lim["min_dezena"], lim["max_dezena"])
+        grupos: Dict[str, List[Tuple[int, ...]]] = defaultdict(list)
+        pedidos: List[Tuple[str, Tuple[int, ...]]] = []
+        for item in apostas or []:
+            pad = normalizar_padrao(str((item or {}).get("padrao") or (item or {}).get("padrao_inicial") or ""))
+            bruto = (item or {}).get("dezenas")
+            if isinstance(bruto, str):
+                nums = [int(x) for x in bruto.split() if x.strip().isdigit()]
+            else:
+                nums = []
+                for n in bruto or []:
+                    try:
+                        nums.append(int(n))
+                    except (TypeError, ValueError):
+                        continue
+            dez = tuple(sorted(nums))
+            pedidos.append((pad, dez))
+            if pad and dez and dez not in grupos[pad]:
+                grupos[pad].append(dez)
+
+        achados: Dict[Tuple[str, Tuple[int, ...]], Dict[str, Any]] = {}
+        for pad, alvos in grupos.items():
+            faixa = calcular_faixa_soma(somas_historicas_do_padrao(linhas, pad), fonte="historico")
+            media = int(faixa["media"]) if faixa and faixa.get("media") is not None else None
+            tol = int(faixa.get("tol_dentro") or 1) if faixa else 0
+            metas: Dict[Tuple[int, ...], Dict[str, Any]] = {}
+            for dez in alvos:
+                soma = sum(dez)
+                ad = 0 if media is None else abs(soma - media)
+                chave = " ".join(f"{n:02d}" for n in dez)
+                dentro = media is not None and ad <= tol
+                metas[dez] = {
+                    "soma": soma,
+                    "ad": ad,
+                    "chave": chave,
+                    "dentro": dentro,
+                    "saiu": chave in ja_saiu,
+                    "novos": 0,
+                    "todos": 0,
+                    "found": False,
+                }
+            digs = [int(x) for x in pad.split() if x.isdigit()]
+            need = Counter(digs)
+            if any(len(pools.get(d) or []) < q for d, q in need.items()):
+                continue
+            partes = [list(combinations(pools[d], need[d])) for d in sorted(need)]
+            for combo_parts in product(*partes):
+                dezenas = tuple(sorted(int(x) for part in combo_parts for x in part))
+                soma = sum(dezenas)
+                ad = 0 if media is None else abs(soma - media)
+                chave = " ".join(f"{n:02d}" for n in dezenas)
+                novos = media is not None and ad <= tol and chave not in ja_saiu
+                meta_alvo = metas.get(dezenas)
+                if meta_alvo is not None and not meta_alvo["found"]:
+                    meta_alvo["found"] = True
+                for alvo, meta in metas.items():
+                    if dezenas == alvo:
+                        continue
+                    menor = (ad, soma) < (meta["ad"], meta["soma"])
+                    igual_antes = (ad, soma) == (meta["ad"], meta["soma"]) and not meta["found"]
+                    if not (menor or igual_antes):
+                        continue
+                    meta["todos"] += 1
+                    if novos:
+                        meta["novos"] += 1
+            for dez, meta in metas.items():
+                if not meta["found"]:
+                    achados[(pad, dez)] = {"pagina": None, "filtro": "", "dezenas": meta["chave"]}
+                    continue
+                usar_novos = meta["dentro"] and not meta["saiu"]
+                antes = meta["novos"] if usar_novos else meta["todos"]
+                achados[(pad, dez)] = {
+                    "numero": antes + 1,
+                    "pagina": (antes // tamanho) + 1,
+                    "filtro": "dentro_novos" if usar_novos else "all",
+                    "dezenas": meta["chave"],
+                }
+
+        itens = []
+        for pad, dez in pedidos:
+            info = achados.get((pad, dez)) or {"pagina": None, "filtro": "", "dezenas": " ".join(f"{n:02d}" for n in dez)}
+            pagina = info.get("pagina")
+            filtro = info.get("filtro") or "dentro_novos"
+            dez_txt = info.get("dezenas") or ""
+            url = ""
+            if pad and pagina:
+                url = "/analise/analises-inteligentes/?" + urlencode({
+                    "aba": "jogos-padrao",
+                    "padrao": pad,
+                    "dezenas": dez_txt,
+                    "filtro": filtro,
+                })
+            itens.append({
+                "padrao": pad,
+                "dezenas": dez_txt,
+                "numero": info.get("numero"),
+                "pagina": pagina,
+                "filtro": filtro if pagina else "",
+                "url": url,
+            })
+        return {"sucesso": True, "por_pagina": tamanho, "itens": itens}
+
+    @classmethod
     def exportar_jogos_padrao_xlsx(
         cls,
         padrao: str,

@@ -1,19 +1,51 @@
-http://127.0.0.1:5153/analise/resumo-geral/
+PASTA  DA APP	
+STATIC/IMG	
+*.HTML/TEMPLATE	
+*_VENV	
+*.PY	
+DESKTOP/ATALHO	
+NSSM	
+NGINX	
+DOORS			
+PC DESENVOLVIMENTO													
+PC  PRODÇÃO													
+De default.conf													
+Para tools.conf
 
-Uma linha por análise do resumo. O texto é a conclusão dessa análise.
 
-Mês da Sorte	Mês mais frequente: Novembro (9.6% dos concursos com mês). Mês mais atrasado: Julho, há 75 concursos.
-Pares × ímpares	O mais comum é 3P / 4I (31.3%). Média 3.41 pares e 3.59 ímpares.
-Sequências	Pelo menos uma sequência em 81.8% dos concursos. Quantidade mais comum: 1. Tamanho mais comum: 2.
-Finais iguais	Pelo menos um final repetido em 88.0% dos concursos.
-Padrão inicial (escolhido  manual não use a rota  pra isso)
-Padrão Final: (não deve ser igual ao ultimo  sorteio assim  como as outras )
-Diagonais do volante	Aparecem em 82.7% dos concursos. (deve aparecer conforme a frequencia e não deve ser igual  ao ultimo sorteio tbm)
-Gaps (classificado)	O gap mais comum é 1 (22.9% dos intervalos). Padrão de gaps mais frequente: «2 1 5 3 3 1» (0.1% dos concursos).
-Gaps (ordem de sorteio)	Na ordem de sorteio, o salto mais comum é -1 (3.3% dos intervalos). Padrão mais frequente: «6 -4 25 -22 11 2» (0.1% dos concursos).
-Soma	Média 112.14. Faixa habitual 93–130. Núcleo 85–140.
+CLOUDFLARED								
 
-com este cheklist  ficará mais facil e preciso  a  criação das apostas...
-mas esta  cheklist não deve alterar a logica que ja temos... so  se  realmente  faltar  algo..
+1. Imagem do login 											(Não se aplica)
+2. Sigla e nome no formulário 								(talvez Faveicon.ico no titulo)
+3. Doors													(se aplica)		
+4. Serviços do Windows										(se aplica)	
+5. Atalhos													(se aplica)	
+6. Nginx em D:\Proxy_\nginx-1.30.4\servers  loterias.conf
 
-as irmas deve se manter ...  
+
+02 04 05 09 13 26 30
+
+
+
+alinhe por favor o  2 em cima do -26 1 em  cima do -2 e assim por diante.. como no horiginal.. 
+
+
+
+para não ficar  poluida a tela eu prefiro  que omita as certas palavras e adicione tooltips
+ex:
+Aposta 01 · 04 07 09 13 16 27 28 · 3 acertos
+
+01 · 04 07 09 13 16 27 28 · 3 
+
+tootip no sobre o 01 3
+
+e traga a soma em 
+ACERTOS  APOSTAS
+3			6
+2			6
+1			7
+-----------------
+6			19
+--------------------------
+Na primeiro coluna ao  invez de omitir a L4 adicione  ela e se eu não apostei  o os  numeros naquela linha  (30 31) apenas não mostre eles
+sabe porque  peço  isso  (somente por conta da  vizualização) fica torto.. veja print
