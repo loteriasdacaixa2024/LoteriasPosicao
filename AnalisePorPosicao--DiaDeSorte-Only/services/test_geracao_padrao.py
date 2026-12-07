@@ -215,6 +215,72 @@ class GeracaoPadraoTeste(unittest.TestCase):
                 self.assertLessEqual(len(a & b), 4)
         self.assertFalse(any("não comporta" in a for a in saida["avisos"]))
 
+    def _base_exemplo(self):
+        from analise_gaps_ciclo.geometria import layout_de
+
+        ultimo = [4, 7, 11, 12, 23, 24, 29]
+        penultimo = [4, 11, 23, 1, 2, 3, 5]
+        proibido = {
+            "pares": "3 | 04 12 24",
+            "impares": "4 | 07 11 23 29",
+            "repetido": "04 11 23",
+            "sequencia": "11 12 · 23 24",
+            "finais": "04,24",
+            "padrao_final": "4 7 9 1 2 3 4",
+            "gaps": "03 04 01 11 01 05",
+            "soma": "110",
+            "digitos": "0 1 2 3 4 7 9 | 7",
+            "diagonais": "↘ | 12-23",
+            "diag_chaves": ["down:12-23"],
+            "padrao_inicial": "0 0 1 1 2 2 2",
+        }
+        freq = {campo: Counter() for campo in list(_BARATOS) + ["diagonais", "geometria", "regua"]}
+        return {
+            "ultimo": ultimo,
+            "mes_num": 2,
+            "concurso": 1362,
+            "pools": pool_por_linha(ultimo),
+            "leitura": leitura_repetidas(ultimo, penultimo),
+            "proibido": proibido,
+            "freq": freq,
+            "freq_mes": Counter({1: 20, 3: 18, 4: 10, 2: 30}),
+            "refs": [4, 8, 12, 16, 20, 24, 28],
+            "layout": layout_de("diadesorte"),
+            "padroes": [{"n": 4, "padrao": "0 0 1 1 2 2 3", "ocorrencias": 8}],
+            "forma": {"exige_seq": True, "exige_fin": True, "qtd_seq": 1, "tam_seq": 2},
+            "historico": {},
+        }
+
+    def test_volume_alto_usa_as_dezenas_que_nao_sairam(self):
+        saida = gerar_com_base(self._base_exemplo(), {
+            "linhas": [{"n": 4, "qtd": 8}],
+            "repetidas": [7, 29],
+        })
+        self.assertEqual(saida["status"], "success")
+        self.assertEqual(len(saida["grupo_a"]), 8)
+        self.assertEqual(len(saida["grupo_b"]), 8)
+        todas = [set(ap["dezenas"]) for ap in saida["grupo_a"] + saida["grupo_b"]]
+        self.assertEqual(len(todas), 16)
+        for aposta in saida["grupo_a"]:
+            self.assertEqual(len(set(aposta["dezenas"]) & {7, 29}), 1)
+        for aposta in saida["grupo_b"]:
+            self.assertFalse(set(aposta["dezenas"]) & set(self._base_exemplo()["ultimo"]))
+        for i, a in enumerate(todas):
+            for b in todas[i + 1 :]:
+                self.assertGreaterEqual(len(a & b), 2)
+                self.assertLessEqual(len(a & b), 4)
+
+    def test_quantidade_incompleta_entrega_o_que_fechou(self):
+        saida = gerar_com_base(self._base_exemplo(), {
+            "linhas": [{"n": 4, "qtd": 80}],
+            "repetidas": [7],
+        })
+        self.assertEqual(saida["status"], "success")
+        self.assertGreater(len(saida["grupo_a"]), 0)
+        self.assertLess(len(saida["grupo_a"]), 80)
+        self.assertTrue(any("fecharam" in a for a in saida["avisos"]))
+        self.assertFalse(any("não foi alterada" in a for a in saida["avisos"]))
+
 
 if __name__ == "__main__":
     unittest.main()

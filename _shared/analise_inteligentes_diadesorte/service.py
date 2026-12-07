@@ -20,6 +20,7 @@ from analise_inteligentes_diadesorte.soma_media import (
     resumo_status,
     somas_historicas_do_padrao,
 )
+from arquivo_modalidade import slug_modalidade
 from posicao_analise.core import extrair_digitos
 
 MAX_DEZENA = 31
@@ -1423,7 +1424,7 @@ class AnaliseInteligentesService:
         )
         fname = (
             f"apostas_padrao_{safe_filename_padrao(out.get('padrao') or padrao)}"
-            f"_{cls.modality_key}.xlsx"
+            f"_{slug_modalidade(cls.modality_key)}.xlsx"
         )
         return {
             "sucesso": True,

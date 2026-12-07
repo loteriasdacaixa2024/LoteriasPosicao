@@ -8,6 +8,7 @@ from flask import Blueprint, Response, jsonify, redirect, render_template, reque
 
 from analise_inteligentes_diadesorte.service import make_inteligentes_service
 from geradores_elite.modality_config import MODALITIES
+from arquivo_modalidade import slug_modalidade
 
 _PKG = os.path.dirname(os.path.abspath(__file__))
 _STATIC = os.path.join(_PKG, "static")
@@ -292,7 +293,7 @@ def register_analise_inteligentes(analise_bp: Blueprint, modality_key: str) -> N
                     faixa=out.get("soma_faixa"),
                     jogos=jogos,
                 )
-                fname = f"apostas_padrao_{safe_filename_padrao(pad)}_{modality_key}.xlsx"
+                fname = f"apostas_padrao_{safe_filename_padrao(pad)}_{slug_modalidade(modality_key)}.xlsx"
                 return Response(
                     blob,
                     mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -325,7 +326,7 @@ def register_analise_inteligentes(analise_bp: Blueprint, modality_key: str) -> N
                     j.get("id") or "",
                 ])
             from analise_inteligentes_diadesorte.soma_media import safe_filename_padrao
-            fname = f"apostas_padrao_{safe_filename_padrao(pad)}_{modality_key}.csv"
+            fname = f"apostas_padrao_{safe_filename_padrao(pad)}_{slug_modalidade(modality_key)}.csv"
             return Response(
                 buf.getvalue().encode("utf-8"),
                 mimetype="text/csv; charset=utf-8",

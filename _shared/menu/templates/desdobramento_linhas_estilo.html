@@ -516,13 +516,26 @@
         padding: .12rem 0;
     }
     .gp-insight-n {
+        display: inline-block;
         font-size: 1.05rem;
         font-weight: 800;
         color: #3d2208;
-        min-width: 1.7rem;
+        min-width: 2.35rem;
+        text-align: right;
         font-variant-numeric: tabular-nums;
     }
-    .gp-insight-pad { font-size: .68rem; color: #8a7340; }
+    .gp-insight-pad {
+        display: inline-flex;
+        gap: .28rem;
+        font-size: .68rem;
+        color: #8a7340;
+        font-variant-numeric: tabular-nums;
+    }
+    .gp-insight-dig {
+        display: inline-block;
+        width: .55rem;
+        text-align: right;
+    }
     .gp-insight-hora { margin-left: auto; font-size: .66rem; color: #8a7340; white-space: nowrap; }
     .gp-insight-usar {
         margin-top: .4rem;
@@ -1124,8 +1137,62 @@
         color: #6b2424;
         box-shadow: none;
     }
-    .gp-confere-tabela tr.is-destaque td { background: #fff8e8; }
-    .gp-confere-tabela tr.is-premio td { background: #fff4cc; }
+    #dl-aba-geracao .gp-confere-tabela tr.is-fixa td { background: #f3f7ef; }
+    #dl-aba-geracao .gp-confere-tabela tr.is-fixa td.c-acertos .num-dir {
+        font-weight: 700;
+        color: #3d6b32;
+    }
+    #dl-aba-geracao .gp-confere-tabela tr.is-destaque td { background: #ffe14a; }
+    #dl-aba-geracao .gp-confere-tabela tr.is-destaque td.c-acertos .num-dir {
+        font-weight: 800;
+        color: #5a3a00;
+    }
+    #dl-aba-geracao .gp-confere-tabela tr.is-premio td {
+        animation: gp-premio-fundo 1.8s ease-in-out infinite;
+    }
+    #dl-aba-geracao .gp-confere-tabela tr.is-premio td:first-child {
+        animation: gp-premio-fundo 1.8s ease-in-out infinite, gp-premio-trilho 1.8s ease-in-out infinite;
+    }
+    #dl-aba-geracao .gp-confere-tabela tr.is-premio td.c-acertos .num-dir {
+        font-weight: 800;
+        color: #9a3412;
+        animation: gp-premio-pisca 1.8s ease-in-out infinite;
+    }
+    #dl-aba-geracao .gp-resumo-tab tr.is-fixa td { background: #f3f7ef; }
+    #dl-aba-geracao .gp-resumo-tab tr.is-fixa td:first-child { color: #3d6b32; font-weight: 700; }
+    #dl-aba-geracao .gp-resumo-tab tr.is-destaque td { background: #ffe14a; }
+    #dl-aba-geracao .gp-resumo-tab tr.is-destaque td:first-child { color: #5a3a00; font-weight: 800; }
+    #dl-aba-geracao .gp-resumo-tab tr.is-premio td {
+        animation: gp-premio-fundo 1.8s ease-in-out infinite;
+    }
+    #dl-aba-geracao .gp-resumo-tab tr.is-premio td:first-child {
+        color: #9a3412;
+        font-weight: 800;
+        animation: gp-premio-fundo 1.8s ease-in-out infinite, gp-premio-pisca 1.8s ease-in-out infinite;
+    }
+    #dl-aba-geracao .gp-vista-card.is-fixa,
+    #dl-aba-geracao .gp-vista-vol.is-fixa {
+        background: #f3f7ef;
+        border-color: #b7c9ae;
+    }
+    #dl-aba-geracao .gp-vista-card.is-destaque,
+    #dl-aba-geracao .gp-vista-vol.is-destaque {
+        background: #ffe14a;
+        border-color: #e0b000;
+    }
+    #dl-aba-geracao .gp-vista-card.is-premio,
+    #dl-aba-geracao .gp-vista-vol.is-premio {
+        border-color: #c2410c;
+        animation: gp-premio-linha 1.8s ease-in-out infinite;
+    }
+    #dl-aba-geracao .gp-acertos-num.is-destaque,
+    #dl-aba-geracao .gp-acertos-num.is-destaque span { color: #5a3a00; font-weight: 800; }
+    #dl-aba-geracao .gp-acertos-num.is-premio,
+    #dl-aba-geracao .gp-acertos-num.is-premio span {
+        color: #9a3412;
+        font-weight: 800;
+        animation: gp-premio-pisca 1.8s ease-in-out infinite;
+    }
     .gp-confere-card {
         display: grid;
         grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1fr);
@@ -1185,17 +1252,20 @@
         text-transform: uppercase;
         color: #9a6700;
     }
-    .gp-confere-card.is-destaque {
-        background: linear-gradient(180deg, #fff8e8 0%, #fff 70%);
-        border-color: #d4a017;
-        box-shadow: 0 0 0 2px rgba(212, 160, 23, .28);
+    .gp-confere-card.is-fixa {
+        background: #f3f7ef;
+        border-color: #b7c9ae;
     }
-    .gp-confere-card.is-destaque .gp-confere-qtd { color: #8a5a00; font-size: 1.7rem; }
+    .gp-confere-card.is-destaque {
+        background: #ffe14a;
+        border-color: #e0b000;
+        box-shadow: 0 0 0 2px rgba(224, 176, 0, .35);
+    }
+    .gp-confere-card.is-destaque .gp-confere-qtd { color: #5a3a00; font-size: 1.7rem; }
     .gp-confere-card.is-premio {
-        background: linear-gradient(165deg, #fff4cc 0%, #fff 42%, #fde68a 100%);
-        border-color: #b45309;
-        box-shadow: 0 10px 28px rgba(180, 83, 9, .22);
-        animation: gp-premio 1.6s ease-in-out infinite;
+        border-color: #c2410c;
+        box-shadow: 0 8px 22px rgba(194, 65, 12, .18);
+        animation: gp-premio-linha 1.8s ease-in-out infinite;
     }
     .gp-confere-card.is-premio .gp-confere-selo { color: #9a3412; }
     .gp-confere-card.is-premio .gp-confere-qtd { color: #9a3412; font-size: 2.1rem; }
@@ -1209,24 +1279,59 @@
         border-color: #e8b86a;
         background: linear-gradient(180deg, #fff9ec 0%, #fff 70%);
     }
-    .dl-confere-aposta.is-destaque {
-        background: #fff8e8;
+    .dl-confere-aposta.is-fixa {
+        background: #f3f7ef;
         border-radius: 8px;
-        box-shadow: inset 3px 0 0 #d4a017;
+        box-shadow: inset 3px 0 0 #6a9a5b;
+    }
+    .dl-confere-aposta.is-destaque {
+        background: #ffe14a;
+        border-radius: 8px;
+        box-shadow: inset 3px 0 0 #c49200;
     }
     .dl-confere-aposta.is-premio {
-        background: #fff4cc;
         border-radius: 8px;
-        box-shadow: inset 3px 0 0 #b45309;
+        animation: gp-premio-linha 1.8s ease-in-out infinite;
     }
     .dl-confere-aposta.is-premio .gp-confere-qtd,
     .dl-confere-aposta.is-destaque .gp-confere-qtd { font-size: .95rem; }
-    @keyframes gp-premio {
-        0%, 100% { box-shadow: 0 10px 28px rgba(180, 83, 9, .22); }
-        50% { box-shadow: 0 10px 28px rgba(180, 83, 9, .22), 0 0 0 4px rgba(253, 230, 138, .85); }
+    .dl-confere-aposta.is-premio .gp-confere-qtd { animation: gp-premio-pisca 1.8s ease-in-out infinite; }
+    @keyframes gp-premio-fundo {
+        0%, 100% { background-color: #fff4dc; }
+        50% { background-color: #ffd7a8; }
+    }
+    @keyframes gp-premio-trilho {
+        0%, 100% { box-shadow: inset 3px 0 0 #c2410c; }
+        50% { box-shadow: inset 3px 0 0 #ea580c; }
+    }
+    @keyframes gp-premio-linha {
+        0%, 100% { background-color: #fff4dc; box-shadow: inset 3px 0 0 #c2410c; }
+        50% { background-color: #ffd7a8; box-shadow: inset 3px 0 0 #ea580c; }
+    }
+    @keyframes gp-premio-pisca {
+        0%, 64%, 100% { opacity: 1; }
+        78% { opacity: .28; }
+        88% { opacity: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
-        .gp-confere-card.is-premio { animation: none; }
+        .gp-confere-card.is-premio,
+        #dl-aba-geracao .gp-confere-tabela tr.is-premio td,
+        #dl-aba-geracao .gp-confere-tabela tr.is-premio td:first-child,
+        #dl-aba-geracao .gp-confere-tabela tr.is-premio td.c-acertos .num-dir,
+        #dl-aba-geracao .gp-resumo-tab tr.is-premio td,
+        #dl-aba-geracao .gp-resumo-tab tr.is-premio td:first-child,
+        #dl-aba-geracao .gp-vista-card.is-premio,
+        #dl-aba-geracao .gp-vista-vol.is-premio,
+        #dl-aba-geracao .gp-acertos-num.is-premio,
+        #dl-aba-geracao .gp-acertos-num.is-premio span,
+        .dl-confere-aposta.is-premio,
+        .dl-confere-aposta.is-premio .gp-confere-qtd { animation: none; }
+        #dl-aba-geracao .gp-confere-tabela tr.is-premio td,
+        #dl-aba-geracao .gp-resumo-tab tr.is-premio td,
+        #dl-aba-geracao .gp-vista-card.is-premio,
+        #dl-aba-geracao .gp-vista-vol.is-premio,
+        .gp-confere-card.is-premio,
+        .dl-confere-aposta.is-premio { background: #ffd7a8; }
     }
     @media (max-width: 900px) {
         .gp-confere-card { grid-template-columns: 1fr; row-gap: .35rem; }

@@ -77,6 +77,7 @@
 {% endblock %}
 
 {% block scripts %}
+{% include '_slug_arquivo.html' %}
 <script>
 (function () {
   const root = document.getElementById('ge-elite');
@@ -162,7 +163,7 @@
     const txt = (JOGOS||[]).map(j => j.dezenas_fmt).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([txt], {type:'text/plain'}));
-    a.download = 'elite_diadesorte.txt';
+    a.download = 'elite_' + window.slugArquivo(DIAG_CFG.key) + '.txt';
     a.click();
   });
   const n0 = +(root.dataset.n || 0);

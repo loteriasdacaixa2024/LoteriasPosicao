@@ -150,7 +150,7 @@ def conversor_download_json():
         json_str = ConversorApostasService.formatar_json_download(dados)
         buffer = io.BytesIO(json_str.encode('utf-8'))
         buffer.seek(0)
-        return send_file(buffer, mimetype='application/json', as_attachment=True, download_name='apostas.json')
+        return send_file(buffer, mimetype='application/json', as_attachment=True, download_name='apostas_megasena.json')
     except Exception as e:
         return jsonify({'sucesso': False, 'erro': str(e)}), 500
 
@@ -257,6 +257,6 @@ def conversor_download_txt():
         texto = ConversorApostasService.json_para_texto(dados)
         buffer = io.BytesIO(texto.encode('utf-8'))
         buffer.seek(0)
-        return send_file(buffer, mimetype='text/plain', as_attachment=True, download_name='apostas.txt')
+        return send_file(buffer, mimetype='text/plain', as_attachment=True, download_name='apostas_megasena.txt')
     except Exception as e:
         return jsonify({'sucesso': False, 'erro': str(e)}), 500

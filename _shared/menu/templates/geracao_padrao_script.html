@@ -1,3 +1,4 @@
+{% include '_slug_arquivo.html' %}
 <script>
 (function () {
     var raiz = document.getElementById('dl-aba-geracao');
@@ -121,9 +122,15 @@
         }
         var fechado = sessionStorage.getItem('gpInsightFechado') === String(ctx.concurso);
         document.getElementById('gpInsightTitulo').textContent = 'Para o ' + insight.proximo + ', os 6 números mais perto da hora';
+        var larguraN = itens.reduce(function (m, item) {
+            return Math.max(m, String(item.n).length);
+        }, 2);
         document.getElementById('gpInsightLista').innerHTML = itens.map(function (item) {
-            return '<li><span class="gp-insight-n">' + esc(item.n) + '</span>'
-                + '<span class="gp-insight-pad">' + esc(item.padrao) + '</span>'
+            var digitos = String(item.padrao || '').trim().split(/\s+/).map(function (d) {
+                return '<span class="gp-insight-dig">' + esc(d) + '</span>';
+            }).join('');
+            return '<li><span class="gp-insight-n">' + esc(String(item.n).padStart(larguraN, '0')) + '</span>'
+                + '<span class="gp-insight-pad">' + digitos + '</span>'
                 + '<span class="gp-insight-hora">hora ' + esc(item.hora) + '</span></li>';
         }).join('');
         box.hidden = fechado;
@@ -516,8 +523,33 @@
         }
         return escolhidas;
     }
+    function igualarLarguraTabelas() {
+        var tabelas = [].slice.call(document.querySelectorAll('#gpSaida .gp-tabela'));
+        if (tabelas.length < 2 || !tabelas[0].tHead) return;
+        var n = tabelas[0].tHead.rows[0].cells.length;
+        var larguras = [];
+        for (var c = 0; c < n; c++) {
+            var maior = 0;
+            tabelas.forEach(function (tabela) {
+                var celula = tabela.tHead.rows[0].cells[c];
+                if (celula) maior = Math.max(maior, celula.getBoundingClientRect().width);
+            });
+            larguras.push(Math.ceil(maior) + 1);
+        }
+        var total = larguras.reduce(function (soma, w) { return soma + w; }, 0);
+        tabelas.forEach(function (tabela) {
+            var grupo = document.createElement('colgroup');
+            grupo.innerHTML = larguras.map(function (w) {
+                return '<col style="width:' + w + 'px">';
+            }).join('');
+            tabela.insertBefore(grupo, tabela.firstChild);
+            tabela.style.tableLayout = 'fixed';
+            tabela.style.width = total + 'px';
+        });
+    }
     function pintarSaida() {
         document.getElementById('gpSaida').innerHTML = htmlGrupo('A') + htmlGrupo('B');
+        igualarLarguraTabelas();
     }
 
     var painelSaida = document.getElementById('gpSaida');
@@ -578,7 +610,8 @@
         var blob = new Blob([textoDe(escolhidas)], {type: 'text/plain;charset=utf-8'});
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'geracao-padrao.txt';
+        var slugGp = window.slugArquivo ? window.slugArquivo((document.getElementById('dl-aba-geracao') || {}).dataset && document.getElementById('dl-aba-geracao').dataset.slug) : '';
+        a.download = slugGp ? ('geracao-padrao_' + slugGp + '.txt') : 'geracao-padrao.txt';
         a.click();
         URL.revokeObjectURL(a.href);
     });
@@ -684,7 +717,7 @@
         if (!el) return;
         var n = Number(concurso);
         el.textContent = n
-            ? 'Referência ==> ' + n + ' | Preparação ==> ' + n
+            ? 'Referência ==> ' + n + ' | Preparação ==> ' + (n + 1)
             : 'Referência ==> — | Preparação ==> —';
     }
     function chipsDe(nums, marca, nucleo) {
@@ -1084,16 +1117,17 @@
                 bolasAposta: chipsAposta(nums, marca, true),
                 bolasSorteio: chipsAposta(oficiais, noJogo, false)
             });
-            var marcaNum = '<span class="gp-acertos-num"><span>' + qtd + '</span></span>';
+            var faixa = classeAcerto(qtd);
+            var marcaNum = '<span class="gp-acertos-num' + faixa + '"><span>' + qtd + '</span></span>';
             cards.push({
                 ac: qtd,
                 ordem: ap.ordem,
-                html: '<article class="gp-vista-card">' + marcaNum + '<div class="gp-confere-bolas">' + chipsAposta(nums, marca, true) + '</div></article>'
+                html: '<article class="gp-vista-card' + faixa + '">' + marcaNum + '<div class="gp-confere-bolas">' + chipsAposta(nums, marca, true) + '</div></article>'
             });
             volantes.push({
                 ac: qtd,
                 ordem: ap.ordem,
-                html: '<article class="gp-vista-vol">' + marcaNum + htmlVolante(nums, marca) + '</article>'
+                html: '<article class="gp-vista-vol' + faixa + '">' + marcaNum + htmlVolante(nums, marca) + '</article>'
             });
         });
         function porAcerto(a, b) { return b.ac - a.ac || a.ordem - b.ordem; }
@@ -1105,7 +1139,7 @@
         var topo = limites().jogo;
         for (var i = topo; i >= 1; i--) {
             if (!contagem[i]) continue;
-            resumoLinhas.push('<tr><td>' + i + '</td><td>' + contagem[i] + '</td></tr>');
+            resumoLinhas.push('<tr class="' + classeAcerto(i).trim() + '"><td>' + i + '</td><td>' + contagem[i] + '</td></tr>');
             somaFaixa += i;
             somaApostas += contagem[i];
         }

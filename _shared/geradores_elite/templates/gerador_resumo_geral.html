@@ -353,7 +353,7 @@
     }
   }
 </style>
-<div class="container-fluid py-3" id="rga-root">
+<div class="container-fluid py-3" id="rga-root" data-modality="{{ modality_key }}">
   <div class="rga-topo">
     <a class="rga-ir" href="/analise/resumo-geral/#rg-resultados" title="Abrir Resumo dos Resultados">←</a>
     <h2>Resumo Geral → Apostas</h2>
@@ -497,6 +497,7 @@
   </div>
   {% endif %}
 </div>
+{% include '_slug_arquivo.html' %}
 <script>
 (function () {
   const painelManual = document.getElementById('rga-painel-manual');
@@ -864,7 +865,7 @@
     const blob = new Blob([corpo], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'resumo-geral-apostas.txt';
+    a.download = 'resumo-geral-apostas_' + window.slugArquivo(document.getElementById('rga-root').dataset.modality) + '.txt';
     a.click();
     URL.revokeObjectURL(a.href);
   });
@@ -1157,7 +1158,7 @@
     const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'selecao-estrategica.txt';
+    a.download = 'selecao-estrategica_' + window.slugArquivo(document.getElementById('rga-root').dataset.modality) + '.txt';
     a.click();
     URL.revokeObjectURL(a.href);
   });

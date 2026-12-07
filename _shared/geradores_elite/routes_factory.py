@@ -21,6 +21,7 @@ from .inteligente import (
 from .construtor import get_construtor_service, tem_construtor
 from .inteligente_page import page_context
 from .modality_config import MODALITIES
+from arquivo_modalidade import slug_modalidade
 
 
 def build_geradores_elite_blueprint(modality_key: str) -> Blueprint:
@@ -463,7 +464,7 @@ def build_geradores_elite_blueprint(modality_key: str) -> Blueprint:
             if eh_criterio_aleatorio(mes_num):
                 extra = {}
             texto = formatar_export_txt(modality_key, apostas, extra)
-            nome = f"ciclo_apostas_{modality_key}_{len(apostas)}jg.txt"
+            nome = f"ciclo_apostas_{slug_modalidade(modality_key)}_{len(apostas)}jg.txt"
             return jsonify({
                 "sucesso": True,
                 "texto": texto,

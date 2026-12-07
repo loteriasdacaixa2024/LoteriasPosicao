@@ -408,6 +408,7 @@
     </div>
     <div class="cmp-body" id="cmp-gaps-body" hidden>
       <div class="cmp-gaps" id="cmpGaps"
+           data-modality="{{ modality_key }}"
            data-min="{{ dezena_min|default(1) }}" data-max="{{ dezena_max|default(31) }}"
            data-pick="{{ sorteadas|default(7) }}" data-pad="{{ pad_width|default(2) }}">
         <p class="small text-muted mb-2">
@@ -468,6 +469,7 @@
   </section>
 </div>
 
+{% include '_slug_arquivo.html' %}
 <script>
 (function () {
   const pagina = location.pathname + location.search;
@@ -908,7 +910,7 @@
       const linhas = apostasAtuais.map((ln) => ln.ordem.map(padNum).join(' '));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([linhas.join('\n') + '\n'], { type: 'text/plain' }));
-      a.download = 'gaps_apostas.txt';
+      a.download = 'gaps_apostas_' + window.slugArquivo(gapsBox.dataset.modality) + '.txt';
       a.click();
     }
 

@@ -269,7 +269,6 @@ def _cruza_diagonal(medida: Dict[str, Any], proibido: Dict[str, Any]) -> bool:
 
 _BARATOS = ("pares", "impares", "repetido", "sequencia", "finais", "padrao_final", "gaps", "soma", "digitos")
 _FAIXA = (2, 4)
-_AMOSTRA_DIA = 1200
 
 
 def _iter_combos(pools: Dict[int, List[int]], need: Dict[int, int], semente: str):
@@ -636,68 +635,125 @@ def _fixas_que_cabem(need: Dict[int, int], repetidas: Sequence[int]) -> List[int
     return [int(n) for n in repetidas if int(need.get(linha_de(n)) or 0) >= 1]
 
 
-def _sortear_combo(rnd: random.Random, pools, need, fixas: Sequence[int]):
-    partes = [int(n) for n in fixas]
-    for i in range(4):
-        k = int(need.get(i) or 0)
-        opcoes = list(pools.get(i) or [])
-        if k > len(opcoes):
-            return None
-        if k:
-            partes.extend(rnd.sample(opcoes, k))
-    combo = tuple(sorted(partes))
-    if len(combo) != PERFIL.jogo or len(set(combo)) != PERFIL.jogo:
-        return None
-    return combo
-
-
-def _amostrar_dia(pools, need, fixas_opcoes, ultimo, proibido, freq, forma, semente: str, anteriores=(), usados=()):
-    """Sorteia combinações espalhadas. Cada uma leva no máximo uma das repetidas marcadas."""
-    rnd = random.Random(semente)
+def _listar_dia(pools, need, fixas_opcoes, ultimo, proibido, freq, forma):
+    """Cada combinação do padrão nas dezenas que não saíram e que passa nas regras baratas."""
     opcoes = [()] if not fixas_opcoes else [(int(n),) for n in fixas_opcoes]
     vistos = set()
     validos = []
-    tentativas = 0
-    teto = _AMOSTRA_DIA * 80
-    ja = list(anteriores)
-    while len(validos) < _AMOSTRA_DIA and tentativas < teto:
-        tentativas += 1
-        fixas = opcoes[rnd.randrange(len(opcoes))]
+    for fixas in opcoes:
         falta = _need_com_fixas(need, fixas)
         if falta is None:
             continue
-        combo = _sortear_combo(rnd, _linhas_pool(fixas, pools), falta, fixas)
-        if combo is None or combo in vistos or combo in usados:
+        pools_g = _linhas_pool(fixas, pools)
+        grupos = []
+        impossivel = False
+        for i in range(4):
+            k = int(falta.get(i) or 0)
+            bruto = list(pools_g.get(i) or [])
+            if k > len(bruto):
+                impossivel = True
+                break
+            grupos.append(list(combinations(bruto, k)) if k else [()])
+        if impossivel:
             continue
-        if not _faixa_ok(combo, ja):
-            continue
-        vistos.add(combo)
-        bonus = _bonus_forma(combo, forma)
-        if bonus < 0:
-            continue
-        medida = _medida_barata(combo, ultimo)
-        if _chocou(medida, proibido, _BARATOS):
-            continue
-        validos.append((_pontuar(medida, freq) + bonus, combo, medida))
-    validos.sort(key=lambda item: -item[0])
+        for parts in product(*grupos):
+            combo = tuple(sorted(list(fixas) + [n for parte in parts for n in parte]))
+            if len(combo) != PERFIL.jogo or len(set(combo)) != PERFIL.jogo or combo in vistos:
+                continue
+            bonus = _bonus_forma(combo, forma)
+            if bonus < 0:
+                continue
+            medida = _medida_barata(combo, ultimo)
+            if _chocou(medida, proibido, _BARATOS):
+                continue
+            vistos.add(combo)
+            validos.append((_pontuar(medida, freq) + bonus, combo))
     return validos
 
 
-def _pegar_faixa(validos, qtd, usados, anteriores, ultimo, proibido, refs, layout, texto_geo, indicadores_de):
-    pegos = []
-    for _nota, combo, _medida in validos:
-        if len(pegos) >= qtd:
-            break
-        if combo in usados:
-            continue
-        ja = list(anteriores) + [set(item[0]) for item in pegos]
-        if not _faixa_ok(combo, ja):
-            continue
-        cheia = _completo(combo, ultimo, refs, layout, texto_geo, indicadores_de)
-        if PERFIL.key == "diadesorte" and _cruza_diagonal(cheia, proibido):
-            continue
-        pegos.append((combo, cheia))
-    return pegos
+def _diag_recusa(combo: Sequence[int], proibido: Dict[str, Any]) -> bool:
+    if PERFIL.key != "diadesorte":
+        return False
+    try:
+        alt = _diag_volante(combo)
+        chaves = {g.get("key") for g in alt if g.get("key")}
+    except Exception:
+        return False
+    ultimo = set(proibido.get("diag_chaves") or [])
+    return bool(chaves and ultimo and chaves & ultimo)
+
+
+def _mascara(nums: Sequence[int]) -> int:
+    bits = 0
+    for n in nums:
+        bits |= 1 << int(n)
+    return bits
+
+
+def _faixa_bits(mask: int, anteriores: Sequence[int]) -> bool:
+    lo, hi = _FAIXA
+    for prev in anteriores:
+        k = (mask & prev).bit_count()
+        if k < lo or k > hi:
+            return False
+    return True
+
+
+def _repartir_faixa(tarefas, usados, anteriores, proibido, semente: str = ""):
+    """Reparte a faixa entre os padrões. Cada volta dá uma aposta a quem ainda tem cota."""
+    preparados = []
+    for numero, padrao, qtd, grupo, validos in tarefas:
+        livres = [(combo, _mascara(combo)) for _nota, combo in validos if combo not in usados]
+        preparados.append((numero, grupo, int(qtd), livres))
+    vazio = {(numero, grupo): [] for numero, grupo, _qtd, _livres in preparados}
+    if not preparados or not any(item[3] for item in preparados):
+        return vazio
+    base_bits = [_mascara(grupo) for grupo in anteriores]
+    rnd = random.Random(semente)
+    melhor = vazio
+    melhor_chave = (-1, -1)
+    for _rodada in range(8):
+        ordem = []
+        for numero, grupo, qtd, livres in preparados:
+            seq = list(livres)
+            rnd.shuffle(seq)
+            ordem.append([numero, grupo, qtd, seq, 0])
+        bits = list(base_bits)
+        usados_local = set(usados)
+        bags = {(numero, grupo): [] for numero, grupo, _qtd, _livres in preparados}
+        while True:
+            progresso = False
+            for item in ordem:
+                numero, grupo, qtd, seq, cursor = item
+                chave = (numero, grupo)
+                if len(bags[chave]) >= qtd:
+                    continue
+                i = cursor
+                achou = None
+                while i < len(seq):
+                    combo, mask = seq[i]
+                    i += 1
+                    if combo in usados_local or not _faixa_bits(mask, bits) or _diag_recusa(combo, proibido):
+                        continue
+                    achou = (combo, mask)
+                    break
+                item[4] = i
+                if achou is None:
+                    continue
+                combo, mask = achou
+                bags[chave].append(combo)
+                bits.append(mask)
+                usados_local.add(combo)
+                progresso = True
+            if not progresso:
+                break
+        total = sum(len(v) for v in bags.values())
+        cobertos = sum(1 for v in bags.values() if v)
+        chave_sol = (cobertos, total)
+        if chave_sol > melhor_chave:
+            melhor_chave = chave_sol
+            melhor = {k: list(v) for k, v in bags.items()}
+    return melhor
 
 
 def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, Any]:
@@ -795,6 +851,7 @@ def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, An
 
     if dia:
         tarefas = []
+        lista_cache: Dict[Tuple, List] = {}
         for numero, padrao, qtd, need in planos:
             for grupo, fixas in (("A", repetidas), ("B", [])):
                 opcoes = _fixas_que_cabem(need, fixas) if fixas else []
@@ -803,30 +860,27 @@ def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, An
                         f"Padrão {numero:02d} não comporta as repetidas no grupo {grupo}."
                     )
                     continue
-                referencia = (opcoes[0],) if opcoes else ()
-                falta = _need_com_fixas(need, referencia)
-                forma_g = _forma_viavel(
-                    _linhas_pool(referencia, pools), falta, referencia, forma,
-                    f"{grupo}-{numero}-{padrao}", qtd,
-                )
-                validos = _amostrar_dia(
-                    pools, need, opcoes, ultimo, proibido, freq, forma_g,
-                    f"{grupo}-{numero}-{padrao}",
-                )
-                tarefas.append((len(validos), numero, padrao, qtd, grupo, validos))
-        tarefas.sort(key=lambda item: (item[0], item[1], item[4]))
-        for _qtd_validos, numero, padrao, qtd, grupo, validos in tarefas:
-            livres = [(nota, combo, med) for nota, combo, med in validos if combo not in usados_geral]
-            pegos = _pegar_faixa(
-                livres, qtd, usados_geral, anteriores, ultimo, proibido, refs, layout,
-                _texto_geometria, indicadores_de,
-            )
-            if len(pegos) < qtd:
+                chave_lista = (padrao, tuple(int(n) for n in opcoes))
+                validos = lista_cache.get(chave_lista)
+                if validos is None:
+                    forma_g = {k: v for k, v in forma.items() if k != "regras_rota"}
+                    validos = _listar_dia(pools, need, opcoes, ultimo, proibido, freq, forma_g)
+                    lista_cache[chave_lista] = validos
+                tarefas.append((numero, padrao, qtd, grupo, validos))
+        escolha = _repartir_faixa(tarefas, usados_geral, anteriores, proibido, "dia")
+        for numero, padrao, qtd, grupo, _validos in tarefas:
+            combos = escolha.get((numero, grupo)) or []
+            if len(combos) < qtd:
                 avisos.append(
                     f"Padrão {numero:02d}, grupo {grupo}: a quantidade pedida é {qtd} "
-                    f"e as condições só fecharam {len(pegos)}. A quantidade não foi alterada."
+                    f"e as condições fecharam {len(combos)}."
                 )
+            if not combos:
                 continue
+            pegos = [
+                (combo, _completo(combo, ultimo, refs, layout, _texto_geometria, indicadores_de))
+                for combo in combos
+            ]
             _guardar(numero, padrao, grupo, pegos)
     else:
         for numero, padrao, qtd, need in planos:
@@ -1030,13 +1084,13 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         (int(p["n"]) for p in base["padroes"] if str(p.get("padrao") or "").strip() == padrao_atual and p.get("n")),
         None,
     )
+    proximo, insight_itens = seis_pela_hora(base["padroes"], padrao_atual, int(base["concurso"] or 0))
     if PERFIL.key == "diadesorte":
         sugestao = [{"n": n, "qtd": 1} for n in range(1, 7)]
     elif livres and all(int(p["n"]) in livres_n for p in PADROES_PADRAO):
         sugestao = list(PADROES_PADRAO)
     else:
         sugestao = [{"n": int(p["n"]), "qtd": 1} for p in livres[:6]]
-    proximo, insight_itens = seis_pela_hora(base["padroes"], padrao_atual, int(base["concurso"] or 0))
     meses = meses_opcoes(base["freq_mes"], base["mes_num"]) if PERFIL.mes else []
     mes_cor = ""
     if PERFIL.mes and base.get("mes_num"):

@@ -1,0 +1,18 @@
+<script>
+window.slugArquivo = window.slugArquivo || function (chave) {
+    var mapa = {
+        diadesorte: "dia-de-sorte",
+        maismilionaria: "mais-milionaria",
+        supersete: "supersete",
+        super7: "supersete",
+        lotofacil: "lotofacil",
+        quina: "quina",
+        megasena: "megasena",
+        lotomania: "lotomania",
+        timemania: "timemania",
+        duplasena: "duplasena"
+    };
+    chave = String(chave || "").toLowerCase();
+    return mapa[chave] || chave;
+};
+</script>

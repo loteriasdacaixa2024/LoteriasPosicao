@@ -9,9 +9,11 @@
     'timemania': {'jogo': 10, 'min': 1, 'max': 80, 'cols': 10, 'criterios': 1}
 } %}
 {% set DL_LINHAS = dl_linhas_mapa[nav_cfg.key] %}
+{% include '_slug_arquivo.html' %}
 <script>
 (function () {
     const CFG = {{ DL_LINHAS|tojson }};
+    const SLUG_ARQ = window.slugArquivo({{ nav_cfg.key|tojson }});
     const JOGO = CFG.jogo;
     const DMIN = CFG.min;
     const DMAX = CFG.max;
@@ -754,10 +756,11 @@
         URL.revokeObjectURL(a.href);
     }
     function nomeArquivo(ext) {
-        if (editorModo === 'todos') return 'linhas_todos.' + ext;
+        const suf = SLUG_ARQ ? '_' + SLUG_ARQ : '';
+        if (editorModo === 'todos') return 'linhas_todos' + suf + '.' + ext;
         const item = itemAtual();
         const miolo = item ? item.padrao.replace(/\s+/g, '-') : 'linhas';
-        return 'linhas_' + miolo + '.' + ext;
+        return 'linhas_' + miolo + suf + '.' + ext;
     }
     function baixarEditado(tipo) {
         if (!linhasEditor().length) {
@@ -1102,7 +1105,7 @@
             desenharPagina();
             return;
         }
-        if (btn.getAttribute('data-acao') === 'baixar') baixarItens([it], 'aposta_' + it.n + '.csv', 'csv');
+        if (btn.getAttribute('data-acao') === 'baixar') baixarItens([it], 'aposta_' + it.n + (SLUG_ARQ ? '_' + SLUG_ARQ : '') + '.csv', 'csv');
     });
     document.getElementById('dlChkPagina').addEventListener('change', function (ev) {
         paginaItens.forEach(function (it) {
@@ -1136,9 +1139,9 @@
             status.textContent = itens.length + ' apostas colocadas no arquivo, para copiar.';
         }
     });
-    document.getElementById('dlExportTxt').addEventListener('click', function () { baixarItens(itensEscopo(), 'apostas_filtro.txt', 'txt'); });
-    document.getElementById('dlExportCsv').addEventListener('click', function () { baixarItens(itensEscopo(), 'apostas_filtro.csv', 'csv'); });
-    document.getElementById('dlExportXls').addEventListener('click', function () { baixarItens(itensEscopo(), 'apostas_filtro.xls', 'xls'); });
+    document.getElementById('dlExportTxt').addEventListener('click', function () { baixarItens(itensEscopo(), 'apostas_filtro' + (SLUG_ARQ ? '_' + SLUG_ARQ : '') + '.txt', 'txt'); });
+    document.getElementById('dlExportCsv').addEventListener('click', function () { baixarItens(itensEscopo(), 'apostas_filtro' + (SLUG_ARQ ? '_' + SLUG_ARQ : '') + '.csv', 'csv'); });
+    document.getElementById('dlExportXls').addEventListener('click', function () { baixarItens(itensEscopo(), 'apostas_filtro' + (SLUG_ARQ ? '_' + SLUG_ARQ : '') + '.xls', 'xls'); });
     document.getElementById('dlBuscaLimpar').addEventListener('click', function () {
         document.getElementById('dlBuscaDez').value = '';
         lerFiltros();

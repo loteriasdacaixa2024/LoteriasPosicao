@@ -2981,6 +2981,11 @@
   const EXTRA_MES = String(root.dataset.extraMes || '') === '1';
   const MODALITY_KEY = root.dataset.modalityKey || '';
   const MODALITY_NOME = root.dataset.modalityNome || MODALITY_KEY || 'Modalidade';
+  function slugMod() {
+    const mapa = { diadesorte: 'dia-de-sorte', maismilionaria: 'mais-milionaria', supersete: 'supersete', super7: 'supersete', lotofacil: 'lotofacil', quina: 'quina', megasena: 'megasena', lotomania: 'lotomania', timemania: 'timemania', duplasena: 'duplasena' };
+    const k = String(MODALITY_KEY || '').toLowerCase();
+    return mapa[k] || k || 'modalidade';
+  }
   if (MODALITY_KEY !== 'supersete') {
     try {
       const qAba = String(new URLSearchParams(window.location.search).get('aba') || '').toLowerCase();
@@ -3631,7 +3636,7 @@
     });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'}));
-    a.download = `analises_inteligentes_${String(MODALITY_KEY || 'modalidade').replace(/[^\w-]+/g, '_')}.csv`;
+    a.download = `analises_inteligentes_${slugMod()}.csv`;
     a.click();
   }
 
@@ -3741,7 +3746,7 @@
       + '</WorksheetOptions></Worksheet></Workbook>';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\uFEFF', xml], { type: 'application/vnd.ms-excel;charset=utf-8' }));
-    a.download = `Analises_Inteligentes_${String(MODALITY_KEY || 'modalidade').replace(/[^\w-]+/g, '_')}.xls`;
+    a.download = `Analises_Inteligentes_${slugMod()}.xls`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -7422,7 +7427,7 @@
     });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/plain; charset=utf-8' }));
-    a.download = 'checagem_sequencias.txt';
+    a.download = 'checagem_sequencias_' + slugMod() + '.txt';
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -7519,7 +7524,7 @@
       const body = header + rows.map(j => j.dezenas_fmt).join('\n') + '\n';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([body], { type: 'text/plain;charset=utf-8' }));
-      a.download = `apostas_padrao_${p.replace(/\s+/g, '')}_dentro.txt`;
+      a.download = `apostas_padrao_${p.replace(/\s+/g, '')}_${slugMod()}.txt`;
       a.click();
       return;
     }

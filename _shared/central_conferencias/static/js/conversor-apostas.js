@@ -304,6 +304,12 @@
         return s;
     }
 
+    function nomeConversor(ext) {
+        var chave = (window.__CC_MODALIDADE__ && window.__CC_MODALIDADE__.key) || '';
+        var slug = window.slugArquivo ? window.slugArquivo(chave) : String(chave || '');
+        return slug ? ('apostas_' + slug + '.' + ext) : ('apostas.' + ext);
+    }
+
     async function converterParaTexto() {
         if (!dadosAtuais) return;
         try {
@@ -334,7 +340,7 @@
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'apostas.json';
+            a.download = nomeConversor('json');
             a.click();
         } catch (error) {
             showNotification('Erro ao baixar: ' + error.message, 'error');
@@ -353,7 +359,7 @@
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'apostas.txt';
+            a.download = nomeConversor('txt');
             a.click();
         } catch (error) {
             showNotification('Erro ao baixar: ' + error.message, 'error');

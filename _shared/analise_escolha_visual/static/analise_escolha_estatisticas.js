@@ -1447,7 +1447,8 @@
     avisoAposta('');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([`${linhas.join('\n')}\n`], { type: 'text/plain' }));
-    a.download = 'escolha_visual_apostas.txt';
+    const pasta = PASTA_MODALIDADE[MODALIDADE] || '';
+    a.download = pasta ? ('escolha_visual_apostas_' + pasta + '.txt') : 'escolha_visual_apostas.txt';
     a.click();
   }
 

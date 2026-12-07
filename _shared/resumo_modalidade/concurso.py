@@ -114,6 +114,27 @@ def _texto_finais(grupos: Sequence[Sequence[int]], pad: int = 2) -> str:
     return " · ".join(partes) if partes else "—"
 
 
+def _com_conta(qtd: int, corpo: str) -> str:
+    n = f"{max(0, int(qtd)):02d}"
+    texto = (corpo or "").strip()
+    if not texto or texto == "—":
+        return n
+    return f"{n} | {texto}"
+
+
+def _qtd_em_grupos(grupos: Sequence[Sequence[int]]) -> int:
+    return sum(len(g) for g in grupos if len(g) >= 2)
+
+
+def _qtd_diagonais(grupos: Sequence[Dict[str, Any]]) -> int:
+    vistos = []
+    for g in grupos:
+        for n in g.get("nums") or []:
+            if n not in vistos and len(g.get("nums") or []) >= 2:
+                vistos.append(n)
+    return len(vistos)
+
+
 def _texto_diagonais(grupos: Sequence[Dict[str, Any]], pad: int = 2) -> str:
     partes = []
     for g in grupos:
@@ -356,10 +377,19 @@ def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[
         ),
         "pares": _qtd_linha(len(pares), pares, pad),
         "impares": _qtd_linha(len(impares), impares, pad),
-        "repetido": _juntar(fora.get("repetidos") or [], pad=pad) or "—",
-        "sequencia": _texto_sequencias(fora.get("sequencias") or [], pad),
-        "finais": _texto_finais(fora.get("finais") or [], pad),
-        "diagonais": _texto_diagonais(fora.get("diagonais") or [], pad),
+        "repetido": _qtd_linha(len(fora.get("repetidos") or []), fora.get("repetidos") or [], pad),
+        "sequencia": _com_conta(
+            _qtd_em_grupos(fora.get("sequencias") or []),
+            _texto_sequencias(fora.get("sequencias") or [], pad),
+        ),
+        "finais": _com_conta(
+            _qtd_em_grupos(fora.get("finais") or []),
+            _texto_finais(fora.get("finais") or [], pad),
+        ),
+        "diagonais": _com_conta(
+            _qtd_diagonais(fora.get("diagonais") or []),
+            _texto_diagonais(fora.get("diagonais") or [], pad),
+        ),
         "gaps_classificado": classificado.split() if classificado and classificado != "—" else [],
         "gaps_ordem": ordem_gaps.split() if ordem_gaps and ordem_gaps != "—" else [],
         "soma": str(det.get("soma") if det.get("soma") is not None else "—"),
@@ -457,10 +487,19 @@ def retrato_dezenas(
         ),
         "pares": _qtd_linha(len(pares), pares, pad),
         "impares": _qtd_linha(len(impares), impares, pad),
-        "repetido": _juntar(fora.get("repetidos") or [], pad=pad) or "—",
-        "sequencia": _texto_sequencias(fora.get("sequencias") or [], pad),
-        "finais": _texto_finais(fora.get("finais") or [], pad),
-        "diagonais": _texto_diagonais(fora.get("diagonais") or [], pad),
+        "repetido": _qtd_linha(len(fora.get("repetidos") or []), fora.get("repetidos") or [], pad),
+        "sequencia": _com_conta(
+            _qtd_em_grupos(fora.get("sequencias") or []),
+            _texto_sequencias(fora.get("sequencias") or [], pad),
+        ),
+        "finais": _com_conta(
+            _qtd_em_grupos(fora.get("finais") or []),
+            _texto_finais(fora.get("finais") or [], pad),
+        ),
+        "diagonais": _com_conta(
+            _qtd_diagonais(fora.get("diagonais") or []),
+            _texto_diagonais(fora.get("diagonais") or [], pad),
+        ),
         "gaps_classificado": classificado.split() if classificado and classificado != "—" else [],
         "gaps_ordem": ordem_gaps.split() if ordem_gaps and ordem_gaps != "—" else [],
         "soma": str(det.get("soma") if det.get("soma") is not None else "—"),

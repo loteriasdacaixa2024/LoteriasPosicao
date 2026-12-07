@@ -547,6 +547,7 @@
 </script>
 
 <script src="{{ url_for('geradores_elite.static', filename='mes_sorte_select.js') }}?v=3"></script>
+{% include '_slug_arquivo.html' %}
 <script>
 (function () {
   const root = document.getElementById('get-root');
@@ -929,7 +930,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'apostas_escolha_tubular.txt';
+    a.download = 'apostas_escolha_tubular_' + window.slugArquivo(MOD_KEY) + '.txt';
     a.click();
     URL.revokeObjectURL(url);
   }

@@ -8,6 +8,7 @@ from flask import jsonify, request, send_file
 from .conversor_service import ConversorApostasService
 from .folder_service import ConferenciaApostasFolderService, proximo_concurso
 from .config import get_conf
+from arquivo_modalidade import slug_modalidade
 
 
 def register_central_conferencias_extras(bp, modality_key: str) -> None:
@@ -85,7 +86,7 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
                 buffer,
                 mimetype="application/json",
                 as_attachment=True,
-                download_name="apostas.json",
+                download_name=f"apostas_{slug_modalidade(modality_key)}.json",
             )
         except Exception as e:
             return jsonify({"sucesso": False, "erro": str(e)}), 500
@@ -103,7 +104,7 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
                 buffer,
                 mimetype="text/plain",
                 as_attachment=True,
-                download_name="apostas.txt",
+                download_name=f"apostas_{slug_modalidade(modality_key)}.txt",
             )
         except Exception as e:
             return jsonify({"sucesso": False, "erro": str(e)}), 500

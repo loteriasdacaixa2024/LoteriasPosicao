@@ -608,6 +608,7 @@
 {% endblock %}
 
 {% block scripts %}
+{% include '_slug_arquivo.html' %}
 <script>
 (function () {
     const POS_CFG = {{ pos_cfg | tojson }};
@@ -1130,7 +1131,7 @@
         const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'posicao_apostas.txt';
+        a.download = 'posicao_apostas_' + window.slugArquivo(POS_CFG.key) + '.txt';
         a.click();
     }
 

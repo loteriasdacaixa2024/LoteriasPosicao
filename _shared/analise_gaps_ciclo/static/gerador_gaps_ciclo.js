@@ -195,7 +195,11 @@
     const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'gaps_ciclo_apostas.txt';
+    a.download = 'gaps_ciclo_apostas_' + (function (chave) {
+      var mapa = { diadesorte: 'dia-de-sorte', maismilionaria: 'mais-milionaria', supersete: 'supersete', super7: 'supersete', lotofacil: 'lotofacil', quina: 'quina', megasena: 'megasena', lotomania: 'lotomania', timemania: 'timemania', duplasena: 'duplasena' };
+      chave = String(chave || '').toLowerCase();
+      return mapa[chave] || chave || 'modalidade';
+    })(SPEC.modality_key || SPEC.key) + '.txt';
     a.click();
     URL.revokeObjectURL(a.href);
   }
