@@ -269,5 +269,6 @@
   window.__GCG_API__ = {{ api_base | tojson }};
   window.__GCG_HAS_MES__ = {{ 'true' if has_mes else 'false' }};
 </script>
-<script src="/geradores-elite/gaps-ciclo-apostas/static/gerador_gaps_ciclo.js?v=regua2"></script>
+{% include '_slug_arquivo.html' %}
+<script src="/geradores-elite/gaps-ciclo-apostas/static/gerador_gaps_ciclo.js?v=regua3"></script>
 {% endblock %}

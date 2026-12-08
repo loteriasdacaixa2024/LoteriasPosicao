@@ -6,7 +6,11 @@
             <input type="checkbox" id="gpCinco" checked>
             Sugestão
         </label>
-        <button type="button" class="ico-atualizar" id="gpInsightAbre" hidden title="6 números" aria-label="6 números">
+        <label class="gp-cinco gp-liberar" for="gpLiberarAtual" title="Desligado: o padrão que acabou de sair fica bloqueado. Ligado: a geração pode repetir esse mesmo padrão.">
+            <input type="checkbox" id="gpLiberarAtual" role="switch">
+            Liberar padrão que acabou de sair
+        </label>
+        <button type="button" class="ico-atualizar" id="gpInsightAbre" title="Recarregar a página" aria-label="Recarregar a página">
             <i class="fas fa-rotate-right" aria-hidden="true"></i>
         </button>
         <label class="small mb-0" id="gpGeracaoWrap" for="gpGeracaoSel" hidden>Geração

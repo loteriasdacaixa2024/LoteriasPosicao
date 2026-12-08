@@ -368,8 +368,9 @@
 {% if extra_time or extra_trevo %}
 <script src="{{ url_for('geradores_elite.static', filename='extra_analise_select.js') }}?v=1"></script>
 {% endif %}
-<script src="{{ url_for('geradores_elite.static', filename='gerador_estatisticas_ciclo.js') }}?v=cruz2b"></script>
-<script src="{{ url_for('geradores_elite.static', filename='gerador_2a1.js') }}?v=2a1rep"></script>
+{% include '_slug_arquivo.html' %}
+<script src="{{ url_for('geradores_elite.static', filename='gerador_estatisticas_ciclo.js') }}?v=cruz2c"></script>
+<script src="{{ url_for('geradores_elite.static', filename='gerador_2a1.js') }}?v=2a1rota"></script>
 <script>
 (function () {
   const tab2a = document.getElementById('gecTab2a');

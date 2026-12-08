@@ -117,5 +117,6 @@
     </div>
   </div>
 </div>
-<script src="{{ url_for('geradores_elite.static', filename='gerador_2a1.js') }}?v=2a1pool"></script>
+{% include '_slug_arquivo.html' %}
+<script src="{{ url_for('geradores_elite.static', filename='gerador_2a1.js') }}?v=2a1rota"></script>
 {% endblock %}

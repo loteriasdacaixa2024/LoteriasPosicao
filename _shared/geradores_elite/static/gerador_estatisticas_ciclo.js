@@ -563,7 +563,7 @@
         body: JSON.stringify({ apostas: lastApostas }),
       });
       const data = await r.json();
-      const txt = data.txt || textoApostas();
+      const txt = window.comRotaExport ? window.comRotaExport(data.txt || textoApostas()) : (data.txt || textoApostas());
       const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

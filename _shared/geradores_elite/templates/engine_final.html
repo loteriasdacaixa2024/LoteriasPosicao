@@ -512,5 +512,6 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('geradores_elite.static', filename='engine_final.js') }}?v=leitura6"></script>
+{% include '_slug_arquivo.html' %}
+<script src="{{ url_for('geradores_elite.static', filename='engine_final.js') }}?v=leitura7"></script>
 {% endblock %}

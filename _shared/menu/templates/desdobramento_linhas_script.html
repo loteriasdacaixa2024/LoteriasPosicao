@@ -778,7 +778,7 @@
                 : ['n;aposta'].concat(linhas.map(function (ln, i) { return (i + 1) + ';' + ln; })).join('\n') + '\n';
             baixar(nomeArquivo('csv'), csv);
         } else {
-            baixar(nomeArquivo('txt'), linhas.join('\r\n') + '\r\n');
+            baixar(nomeArquivo('txt'), window.comRotaExport ? window.comRotaExport(linhas.join('\n')) : (linhas.join('\r\n') + '\r\n'));
         }
         status.textContent = linhas.length + ' linhas baixadas.';
     }
@@ -1049,7 +1049,7 @@
             return;
         }
         if (tipo === 'txt') {
-            baixar(nome, textoItens(itens) + '\n');
+            baixar(nome, window.comRotaExport ? window.comRotaExport(textoItens(itens)) : (textoItens(itens) + '\n'));
         } else if (tipo === 'xls') {
             const corpo = itens.map(function (it, i) {
                 return '<tr><td>' + csvDe(it, i + 1).split(';').map(function (c) { return esc(c); }).join('</td><td>') + '</td></tr>';

@@ -344,7 +344,8 @@
     }
 
     function downloadTxt(nome, texto) {
-        const blob = new Blob([texto], { type: 'text/plain;charset=utf-8' });
+        const corpo = window.comRotaExport ? window.comRotaExport(texto) : texto;
+        const blob = new Blob([corpo], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;

@@ -688,7 +688,7 @@
                     alert(j.erro || 'Falha na exportação');
                     return;
                 }
-                const blob = new Blob([j.texto], { type: 'text/plain;charset=utf-8' });
+                const blob = new Blob([window.comRotaExport ? window.comRotaExport(j.texto) : j.texto], { type: 'text/plain;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 const stamp = new Date();

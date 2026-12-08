@@ -638,6 +638,7 @@
 {% endblock %}
 
 {% block scripts %}
+{% include '_slug_arquivo.html' %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 (function () {
@@ -1039,7 +1040,13 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ resultado: ultimoResultado, nome: 'Des2_Estrutural' }),
         });
-        const blob = await r.blob();
+        let blob;
+        if (tipo === 'txt') {
+            const bruto = await r.text();
+            blob = new Blob([window.comRotaExport ? window.comRotaExport(bruto) : bruto], { type: 'text/plain;charset=utf-8' });
+        } else {
+            blob = await r.blob();
+        }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'Des2_Estrutural.' + (tipo === 'txt' ? 'txt' : 'csv');

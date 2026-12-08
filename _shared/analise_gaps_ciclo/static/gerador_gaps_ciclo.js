@@ -189,10 +189,11 @@
     const linhas = apostas.map((a) => {
       const dez = (a.dezenas || []).map(pad).join(' ');
       const mn = a.mes_num != null ? Number(a.mes_num) : (lastMes != null ? Number(lastMes) : null);
-      const mes = a.mes_abrev || MESES_ABREV[mn] || a.mes_nome || '';
+      const mes = a.mes_abrev || MESES_ABREV[mn] || '';
       return mes ? `${dez} ${mes}` : dez;
     });
-    const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+    const corpo = window.comRotaExport ? window.comRotaExport(linhas.join('\n')) : (linhas.join('\n') + '\n');
+    const blob = new Blob([corpo], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'gaps_ciclo_apostas_' + (function (chave) {

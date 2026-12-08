@@ -21,6 +21,7 @@
 <div class="container-fluid py-3" id="ge-gc"
      data-api="{{ api_base }}"
      data-modality="{{ modality_key }}"
+     data-extra="{{ cfg.extra or '' }}"
      data-digitos="{{ digitos_inicial }}"
      data-concurso="{{ concurso_inicial }}">
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
@@ -150,10 +151,31 @@
     renderJogos(JOGOS);
   }
   document.getElementById('geBtnGerarGc').addEventListener('click', gerarGc);
-  document.getElementById('geBtnExportGc').addEventListener('click', () => {
-    const txt = (JOGOS||[]).map(j => j.dezenas_fmt).join('\n');
+  const MESES_ABREV_GC = ['', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  function linhaGc(j, meses, i) {
+    let linha = String(j.dezenas_fmt || '').trim();
+    if ((root.dataset.extra || '') !== 'mes') return linha;
+    let ab = String(j.mes_abrev || '').trim();
+    const mn = Number(j.mes_num);
+    if (!ab && mn >= 1 && mn <= 12) ab = MESES_ABREV_GC[mn];
+    if (!ab && meses.length) ab = meses[i % meses.length];
+    if (!ab || new RegExp('\\s' + ab + '$').test(linha)) return linha;
+    return (linha + ' ' + ab).trim();
+  }
+  document.getElementById('geBtnExportGc').addEventListener('click', async () => {
+    if (!JOGOS.length) { alert('Gere apostas antes de exportar.'); return; }
+    let meses = [];
+    if ((root.dataset.extra || '') === 'mes') {
+      try {
+        const r = await fetch('/geradores-elite/api/meses-indicados');
+        const d = await r.json();
+        meses = (d.meses_indicados || []).map(m => m.mes_abrev).filter(Boolean);
+      } catch (e) { meses = []; }
+    }
+    const corpo = JOGOS.map((j, i) => linhaGc(j, meses, i)).join('\n');
+    const txt = window.comRotaExport(corpo);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([txt], {type:'text/plain'}));
+    a.href = URL.createObjectURL(new Blob([txt], {type:'text/plain;charset=utf-8'}));
     a.download = 'gc_' + window.slugArquivo(root.dataset.modality) + '.txt';
     a.click();
   });

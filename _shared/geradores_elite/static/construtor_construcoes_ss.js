@@ -605,7 +605,8 @@
             } else if (btn.classList.contains('cc-btn-export')) {
                 const data = await apiPost('/construcao/' + id + '/export-txt', {});
                 if (data.sucesso) {
-                    const blob = new Blob([data.texto], { type: 'text/plain;charset=utf-8' });
+                    const corpo = window.comRotaExport ? window.comRotaExport(data.texto) : data.texto;
+                    const blob = new Blob([corpo], { type: 'text/plain;charset=utf-8' });
                     const a = document.createElement('a');
                     a.href = URL.createObjectURL(blob);
                     a.download = data.nome_arquivo || 'construcao.txt';

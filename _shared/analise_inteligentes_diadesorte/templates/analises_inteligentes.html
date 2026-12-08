@@ -2965,6 +2965,7 @@
 {% endblock %}
 
 {% block scripts %}
+{% include '_slug_arquivo.html' %}
 {% if extra_mes %}
 <script src="{{ url_for('geradores_elite.static', filename='mes_sorte_select.js') }}?v=3"></script>
 {% endif %}
@@ -7426,7 +7427,8 @@
       return ab ? `${dez} ${ab}` : dez;
     });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/plain; charset=utf-8' }));
+    const corpoCheq = window.comRotaExport ? window.comRotaExport(lines.join('\n')) : (lines.join('\n') + '\n');
+    a.href = URL.createObjectURL(new Blob([corpoCheq], { type: 'text/plain; charset=utf-8' }));
     a.download = 'checagem_sequencias_' + slugMod() + '.txt';
     a.click();
     URL.revokeObjectURL(a.href);
@@ -7521,7 +7523,9 @@
     }
     if (formato === 'txt') {
       const header = `# Padrao: ${p} (${JOGOS_PAD.descricao || ''})\n# Soma media: ${JOGOS_PAD.soma_media ?? ''}\n# Filtro: ${JOGOS_PAD.filtroMedia || 'dentro'}\n# Total exportado: ${rows.length}\n`;
-      const body = header + rows.map(j => j.dezenas_fmt).join('\n') + '\n';
+      const body = window.comRotaExport
+        ? window.comRotaExport(header + rows.map(j => j.dezenas_fmt).join('\n'))
+        : (header + rows.map(j => j.dezenas_fmt).join('\n') + '\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([body], { type: 'text/plain;charset=utf-8' }));
       a.download = `apostas_padrao_${p.replace(/\s+/g, '')}_${slugMod()}.txt`;

@@ -34,6 +34,7 @@
     function padraoDe(n) {
         if (n === '' || n == null) return '—';
         if (!ctx) return '…';
+        if (Number(ctx.padrao_atual_n) === Number(n) && ctx.padrao_atual) return ctx.padrao_atual;
         var achou = (ctx.padroes || []).filter(function (p) { return Number(p.n) === Number(n); })[0];
         return achou ? achou.padrao : 'escolha';
     }
@@ -48,7 +49,7 @@
             : [{n: 1}, {n: 2}, {n: 3}, {n: 4}, {n: 5}, {n: 6}];
         return fonte.map(function (p) {
             var n = Number(p.n);
-            if (atual && n === atual) return {n: '', qtd: 1};
+            if (atual && n === atual && !liberarAtual()) return {n: '', qtd: 1};
             return {n: n, qtd: 1};
         });
     }
@@ -75,8 +76,8 @@
     }
     function desenharLinhas() {
         corpo.innerHTML = linhas.map(function (item, i) {
-            return '<tr draggable="true" data-i="' + i + '">'
-                + '<td class="gp-pega" title="Arraste para reordenar">⋮⋮</td>'
+            return '<tr data-i="' + i + '">'
+                + '<td class="gp-pega" draggable="true" title="Arraste para reordenar">⋮⋮</td>'
                 + '<td class="c-np"><span class="gp-num">' + selectPadrao(item.n) + '</span></td>'
                 + '<td class="c-rep"><span class="gp-num"><input type="number" min="0" max="20" step="1" data-campo="qtd" value="' + item.qtd + '" title="Repetição. As setas aumentam ou diminuem quantas vezes este padrão entra em cada grupo."></span></td>'
                 + '<td class="c-pad gp-padrao"><span class="gp-num">' + esc(padraoDe(item.n)) + '</span></td>'
@@ -87,10 +88,8 @@
     }
     function mostrarInsight() {
         var box = document.getElementById('gpInsight');
-        var abre = document.getElementById('gpInsightAbre');
         var insight = ctx && ctx.insight;
         var itens = (insight && insight.itens) || [];
-        if (abre) abre.hidden = !itens.length || modoHistorico;
         if (!box) return;
         if (!itens.length || modoHistorico) {
             box.hidden = true;
@@ -296,17 +295,75 @@
         });
         return cargaPagina;
     }
+    function liberarAtual() {
+        var el = document.getElementById('gpLiberarAtual');
+        return !!(el && el.checked);
+    }
+    function numeroBloqueado(n) {
+        if (liberarAtual()) return false;
+        var atual = Number(ctx && ctx.padrao_atual_n);
+        return !!(atual && Number(n) === atual);
+    }
+    function avisoBloqueado(n) {
+        document.getElementById('gpAvisos').textContent = 'O padrão ' + n + ' acabou de sair e não pode ser usado.';
+    }
+    function limparAvisoBloqueado() {
+        var aviso = document.getElementById('gpAvisos');
+        if (aviso && aviso.textContent.indexOf('não pode ser usado') >= 0) aviso.textContent = '';
+    }
+    function pintarPadrao(input) {
+        var tr = input.closest('tr');
+        if (!tr) return;
+        var cel = tr.querySelector('.gp-padrao .gp-num') || tr.querySelector('.gp-padrao');
+        if (cel) cel.textContent = padraoDe(input.value);
+    }
+    function passoSeta(input, sobe) {
+        var min = Number(input.min);
+        var max = Number(input.max);
+        if (!Number.isFinite(min)) min = 1;
+        if (!Number.isFinite(max)) max = 85;
+        var bruto = String(input.value || '');
+        var atual = bruto === '' ? NaN : Number(bruto);
+        var dir = sobe ? 1 : -1;
+        var prox = Number.isFinite(atual) ? atual + dir : (sobe ? min : max);
+        var campo = input.getAttribute('data-campo');
+        if (campo === 'n') {
+            var pulou = null;
+            while (prox >= min && prox <= max && numeroBloqueado(prox)) {
+                pulou = prox;
+                prox += dir;
+            }
+            if (prox < min || prox > max) {
+                if (pulou != null) avisoBloqueado(pulou);
+                return;
+            }
+        } else if (prox < min || prox > max) {
+            return;
+        }
+        input.value = String(prox);
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+        if (campo === 'n') {
+            if (pulou != null) avisoBloqueado(pulou);
+            else limparAvisoBloqueado();
+        }
+    }
     function aoEditar(ev) {
         if (modoHistorico) return;
         var campo = ev.target.getAttribute('data-campo');
         if (!campo) return;
         if (campo === 'n') {
-            var atual = Number(ctx && ctx.padrao_atual_n);
-            if (atual && Number(ev.target.value) === atual) {
-                ev.target.value = '';
-                document.getElementById('gpAvisos').textContent = 'O padrão ' + atual + ' acabou de sair e não entra na lista.';
+            if (numeroBloqueado(ev.target.value)) {
+                var min = Number(ev.target.min) || 1;
+                var max = Number(ev.target.max) || 85;
+                var saiu = Number(ev.target.value);
+                var prox = saiu + 1;
+                while (prox <= max && numeroBloqueado(prox)) prox += 1;
+                avisoBloqueado(saiu);
+                ev.target.value = prox <= max ? String(prox) : '';
+            } else {
+                limparAvisoBloqueado();
             }
-            ev.target.closest('tr').querySelector('.gp-padrao').textContent = padraoDe(ev.target.value);
+            pintarPadrao(ev.target);
         }
         lerLinhas();
         document.getElementById('gpTotal').textContent = String(linhas.reduce(function (s, item) { return s + (Number(item.qtd) || 0); }, 0));
@@ -340,6 +397,32 @@
         linhas = cincoLigado() ? linhasAutomaticas() : linhasManuais();
         desenharLinhas();
     });
+    var liberarEl = document.getElementById('gpLiberarAtual');
+    if (liberarEl) liberarEl.addEventListener('change', function () {
+        if (modoHistorico || !ctx) return;
+        var atual = Number(ctx.padrao_atual_n);
+        lerLinhas();
+        if (liberarAtual()) {
+            limparAvisoBloqueado();
+            if (cincoLigado() && atual) {
+                var auto = linhasAutomaticas();
+                linhas = linhas.map(function (item, i) {
+                    if (item.n === '' && auto[i] && auto[i].n !== '') return {n: auto[i].n, qtd: item.qtd || 1};
+                    return item;
+                });
+            }
+        } else {
+            var avisou = false;
+            linhas = linhas.map(function (item) {
+                if (!atual || Number(item.n) !== atual) return item;
+                avisou = true;
+                var prox = atual + 1;
+                return {n: prox <= 85 ? prox : '', qtd: item.qtd};
+            });
+            if (avisou) avisoBloqueado(atual);
+        }
+        desenharLinhas();
+    });
     var insightFechar = document.getElementById('gpInsightFechar');
     if (insightFechar) insightFechar.addEventListener('click', function () {
         var box = document.getElementById('gpInsight');
@@ -348,16 +431,36 @@
     });
     var insightAbre = document.getElementById('gpInsightAbre');
     if (insightAbre) insightAbre.addEventListener('click', function () {
-        sessionStorage.removeItem('gpInsightFechado');
-        mostrarInsight();
+        var url = new URL(location.href);
+        url.searchParams.set('aba', 'geracao');
+        if (url.pathname + url.search === location.pathname + location.search) location.reload();
+        else location.assign(url.toString());
     });
     var insightUsar = document.getElementById('gpInsightUsar');
     if (insightUsar) insightUsar.addEventListener('click', usarInsight);
     corpo.addEventListener('input', aoEditar);
     corpo.addEventListener('change', aoEditar);
+    corpo.addEventListener('mousedown', function (ev) {
+        var input = ev.target.closest('input[type="number"]');
+        if (!input || modoHistorico) return;
+        ev.stopPropagation();
+        var rect = input.getBoundingClientRect();
+        if (ev.clientX < rect.right - 18) return;
+        ev.preventDefault();
+        passoSeta(input, ev.clientY < rect.top + rect.height / 2);
+    });
+    corpo.addEventListener('keydown', function (ev) {
+        var input = ev.target.closest('input[data-campo="n"]');
+        if (!input || modoHistorico) return;
+        if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
+        ev.preventDefault();
+        passoSeta(input, ev.key === 'ArrowUp');
+    });
     corpo.addEventListener('dragstart', function (ev) {
         if (modoHistorico) { ev.preventDefault(); return; }
-        var tr = ev.target.closest('tr');
+        var pega = ev.target.closest('.gp-pega');
+        if (!pega) { ev.preventDefault(); return; }
+        var tr = pega.closest('tr');
         if (!tr) return;
         arraste = tr;
         tr.classList.add('gp-arrastando');
@@ -1468,7 +1571,7 @@
         document.getElementById('gpSaida').innerHTML = '';
         setAcoes(false);
         var repetidas = repetidasMarcadas();
-        var pedido = {linhas: linhas, repetidas: repetidas};
+        var pedido = {linhas: linhas, repetidas: repetidas, liberar_padrao_atual: liberarAtual()};
         fetch('/desdobramento/api/geracao-padrao', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},

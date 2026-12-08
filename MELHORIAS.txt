@@ -154,3 +154,59 @@ Atualizar os ícones da área de trabalho:
 
 Stop-Process -Name explorer -Force
 Start-Process explorer.exe
+
+
+
+----------------------------------------------------------------------------------
+MELHORIAS 
+A ROTA http://127.0.0.1:5153/analise/analises-inteligentes/ ABA 4 MOSTRA QUE SÃO 85  PADRÕES (Exibindo 85 de 85 padrões)
+A ROTA http://127.0.0.1:5153/analise/analises-inteligentes/ ABA 7 MOSTRA QUE 72 PADRÕES JA SAIRAM E 13 NÃO
+NA ROTA http://127.0.0.1:5153/analise/analises-inteligentes/ o simbulo RELOAD não esta funcionando e precisa inserir um botão LIMPAR
+NA ROTA http://127.0.0.1:5153/desdobramento/ ABA Geração por padrão coluna Numero do padrão PRECISA IR ATÉ O NUMERO TOTAL 85 ATÉ PORQUE OS 13  QUE NÃO SAIRAM UMA HORA PODE SAIRA
+----------------------# PROMPT – VERIFICAÇÃO E MELHORIAS PONTUAIS
+
+Analise e verifique exclusivamente os itens solicitados abaixo, sem modificar qualquer outra funcionalidade do sistema.
+
+**ATENÇÃO: NÃO ALTERAR NADA QUE JÁ ESTEJA FUNCIONANDO.** Preserve integralmente as regras de negócio, cálculos, estrutura, layout, funcionalidades e comportamentos existentes. Não faça refatorações, mudanças desnecessárias ou melhorias fora do escopo.
+
+### 1. Rota `/analise/analises-inteligentes/` – ABA 4
+- Verificar se a exibição dos padrões está correta.
+- Atualmente apresenta: **Exibindo 85 de 85 padrões**.
+- Confirmar se os 85 padrões estão sendo considerados corretamente.
+
+### 2. Rota `/analise/analises-inteligentes/` – ABA 7
+- Verificar se a contabilização está correta.
+- Atualmente apresenta:
+  - 72 padrões que já saíram.
+  - 13 padrões que ainda não saíram.
+- Confirmar se os números correspondem ao histórico completo de concursos e se a soma totaliza os 85 padrões.
+
+### 3. Rota `/analise/analises-inteligentes/` – Botões
+- Verificar e corrigir o funcionamento do símbolo **RELOAD**, que atualmente não está funcionando.
+- Inserir um botão **LIMPAR**, permitindo limpar os filtros e seleções dessa tela, sem interferir nos dados históricos ou em outras funcionalidades.
+- Preservar o comportamento dos demais controles existentes.
+
+### 4. Rota `/desdobramento/` – ABA Geração por padrão
+- Na coluna **Número do padrão**, permitir selecionar todos os padrões existentes, de **1 até 85**.
+- Atualmente, a seleção não contempla necessariamente todos os padrões.
+- Os 13 padrões que ainda não apareceram nos concursos históricos também precisam estar disponíveis para geração, pois poderão ocorrer em concursos futuros.
+- Não limitar a geração somente aos padrões que já saíram.
+
+### ORIENTAÇÃO FINAL
+Primeiro, faça uma verificação técnica dos pontos solicitados e identifique a origem de cada problema.
+
+Depois, realize somente as correções necessárias dentro desse escopo.
+
+**Não alterar outras rotas, abas, botões, cálculos, estilos ou funcionalidades. Não modificar nada que já esteja funcionando corretamente.**
+
+Ao finalizar, apresente um resumo objetivo contendo:
+1. O que foi verificado.
+2. Quais problemas foram encontrados.
+3. O que foi corrigido.
+4. Confirmação de que os 85 padrões estão disponíveis, inclusive os 13 ainda não sorteados.
+5. Resultado dos testes realizados.
+
+Se algum item já estiver correto, apenas informe, sem modificar seu funcionamento.
+
+
+

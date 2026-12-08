@@ -477,6 +477,31 @@
         cursor: pointer;
     }
     .gp-cinco input { width: 2.1rem; height: 1.05rem; margin: 0; cursor: pointer; accent-color: var(--primary, #c9a227); }
+    .gp-liberar input {
+        appearance: none;
+        -webkit-appearance: none;
+        position: relative;
+        width: 2.15rem;
+        height: 1.15rem;
+        border: 0;
+        border-radius: 999px;
+        background: #c4bbae;
+        vertical-align: middle;
+    }
+    .gp-liberar input::after {
+        content: "";
+        position: absolute;
+        top: .12rem;
+        left: .12rem;
+        width: .9rem;
+        height: .9rem;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+    }
+    .gp-liberar input:checked { background: var(--primary, #c9a227); }
+    .gp-liberar input:checked::after { left: 1.1rem; }
+    .gp-liberar input:focus-visible { outline: 2px solid var(--primary-xdark, #664a00); outline-offset: 2px; }
     .gp-insight {
         position: fixed;
         right: 1rem;

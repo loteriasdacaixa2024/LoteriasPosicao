@@ -534,7 +534,7 @@
                 alert(data.erro || 'Erro ao exportar');
                 return;
             }
-            const blob = new Blob([data.texto], { type: 'text/plain' });
+            const blob = new Blob([window.comRotaExport ? window.comRotaExport(data.texto) : data.texto], { type: 'text/plain' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `${CFG.key || 'modalidade'}_comportamento_composto_${Date.now()}.txt`;
@@ -1406,7 +1406,8 @@
     function exportarTxt() {
         if (!ultimasApostas.length) return;
         const linhas = ultimasApostas.map(a => fmtLinhaDezenasMes(a));
-        const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain' });
+        const corpo = window.comRotaExport ? window.comRotaExport(linhas.join('\n')) : (linhas.join('\n') + '\n');
+        const blob = new Blob([corpo], { type: 'text/plain' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const rankSlug = isModoPanorama() && rankPanoramaGerado ? `_rank${rankPanoramaGerado}` : '';

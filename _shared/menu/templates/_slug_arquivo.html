@@ -15,4 +15,17 @@ window.slugArquivo = window.slugArquivo || function (chave) {
     chave = String(chave || "").toLowerCase();
     return mapa[chave] || chave;
 };
+window.rotaOrigemExport = window.rotaOrigemExport || function () {
+    var path = window.location.pathname || "/";
+    if (path.slice(-1) !== "/") path += "/";
+    return window.location.origin + path;
+};
+window.comRotaExport = window.comRotaExport || function (corpo) {
+    var rota = window.rotaOrigemExport();
+    var txt = String(corpo == null ? "" : corpo).replace(/^\uFEFF/, "");
+    var first = txt.replace(/\r\n/g, "\n").split("\n", 1)[0];
+    if (first === rota) return /[\r\n]$/.test(txt) ? txt : txt + "\n";
+    if (txt && !/[\r\n]$/.test(txt)) txt += "\n";
+    return rota + "\n" + txt;
+};
 </script>

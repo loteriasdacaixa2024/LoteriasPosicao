@@ -1552,7 +1552,7 @@
     });
     const j = await parseJson(r);
     if(!j.sucesso){ alert(j.erro||'Falha no export'); return; }
-    const blob = new Blob([j.texto], {type:'text/plain;charset=utf-8'});
+    const blob = new Blob([window.comRotaExport ? window.comRotaExport(j.texto) : j.texto], {type:'text/plain;charset=utf-8'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = j.nome_arquivo || 'ciclo_apostas.txt';
@@ -2852,6 +2852,7 @@
 </script>
 {% endblock %}
 {% block scripts %}
+{% include '_slug_arquivo.html' %}
 <script>
 (function(){
   const params = new URLSearchParams(location.search);

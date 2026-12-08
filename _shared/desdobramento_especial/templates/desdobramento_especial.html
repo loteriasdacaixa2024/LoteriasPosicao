@@ -411,6 +411,7 @@
 {% endblock %}
 
 {% block scripts %}
+{% include '_slug_arquivo.html' %}
 <script>
 const API = '/desdobramento-especial/api';
 const PAGE = {{ page|tojson }};
@@ -896,7 +897,8 @@ function exportarTxt() {
         body: JSON.stringify({ resultado: resultadoAtual, nome }),
     }).then(async r => {
         if (!r.ok) { Swal.fire('Erro', 'Exportação falhou.', 'error'); return; }
-        const blob = await r.blob();
+        const bruto = await r.text();
+        const blob = new Blob([window.comRotaExport ? window.comRotaExport(bruto) : bruto], { type: 'text/plain;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = nome.replace(/\s+/g, '_') + '.txt';

@@ -501,7 +501,7 @@
         const apostas = extrairApostasDiferencial(difDataAtual);
         const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
         downloadBlobText(
-            textoApostasDiferencial(apostas),
+            window.comRotaExport ? window.comRotaExport(textoApostasDiferencial(apostas)) : textoApostasDiferencial(apostas),
             `diferencial_apostas_${baseAtual}_j${janelaAtual}_${stamp}.txt`
         );
     }

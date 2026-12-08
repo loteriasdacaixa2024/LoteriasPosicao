@@ -762,6 +762,7 @@ def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, An
 
     catalogo = {int(p["n"]): p for p in base["padroes"]}
     padrao_atual = str((base.get("proibido") or {}).get("padrao_inicial") or "").strip()
+    liberar_atual = bool(pedido.get("liberar_padrao_atual"))
     linhas_pedido = pedido.get("linhas") or PADROES_PADRAO
     repetidas = []
     for n in pedido.get("repetidas") or []:
@@ -802,7 +803,7 @@ def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, An
             avisos.append(f"Padrão {numero:02d} não está na lista desta modalidade.")
             continue
         padrao = str(reg.get("padrao") or "").strip()
-        if padrao == padrao_atual:
+        if padrao == padrao_atual and not liberar_atual:
             avisos.append(f"Padrão {numero:02d} acabou de sair e não entra na lista.")
             continue
         if "ocorrencias" in reg and int(reg.get("ocorrencias") or 0) <= 0:
@@ -1120,7 +1121,7 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         "proibido": base["proibido"],
         "padrao_atual": padrao_atual,
         "padrao_atual_n": atual_n,
-        "padroes": livres,
+        "padroes": list(base["padroes"]),
         "ranking": list(base.get("ranking") or []),
         "meses": meses,
         "sugestao": sugestao,

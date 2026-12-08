@@ -862,7 +862,8 @@
     const escolhidas = exigirSelecao();
     if (!escolhidas) return;
     const corpo = textoDe(escolhidas);
-    const blob = new Blob([corpo], { type: 'text/plain;charset=utf-8' });
+    const arquivo = window.comRotaExport ? window.comRotaExport(corpo) : corpo;
+    const blob = new Blob([arquivo], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'resumo-geral-apostas_' + window.slugArquivo(document.getElementById('rga-root').dataset.modality) + '.txt';
@@ -1155,7 +1156,8 @@
       return;
     }
     aviso.textContent = '';
-    const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+    const arquivo = window.comRotaExport ? window.comRotaExport(linhas.join('\n')) : (linhas.join('\n') + '\n');
+    const blob = new Blob([arquivo], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'selecao-estrategica_' + window.slugArquivo(document.getElementById('rga-root').dataset.modality) + '.txt';

@@ -149,7 +149,7 @@
     });
     const data = await r.json();
     if (!data.sucesso) return;
-    const blob = new Blob([data.txt || ''], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([window.comRotaExport ? window.comRotaExport(data.txt || '') : (data.txt || '')], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = data.filename || 'apostas_2a1.txt';

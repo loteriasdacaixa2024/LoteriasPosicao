@@ -909,7 +909,8 @@
       }
       const linhas = apostasAtuais.map((ln) => ln.ordem.map(padNum).join(' '));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([linhas.join('\n') + '\n'], { type: 'text/plain' }));
+      const corpo = window.comRotaExport ? window.comRotaExport(linhas.join('\n')) : (linhas.join('\n') + '\n');
+      a.href = URL.createObjectURL(new Blob([corpo], { type: 'text/plain' }));
       a.download = 'gaps_apostas_' + window.slugArquivo(gapsBox.dataset.modality) + '.txt';
       a.click();
     }

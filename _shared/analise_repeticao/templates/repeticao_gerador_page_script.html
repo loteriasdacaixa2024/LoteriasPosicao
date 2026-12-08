@@ -644,7 +644,8 @@
 
     function exportarTxt() {
         if (!ultimasApostas.length) return;
-        const blob = new Blob([ultimasApostas.map(a => a.texto).join('\n')], { type: 'text/plain' });
+        const corpo = window.comRotaExport ? window.comRotaExport(ultimasApostas.map(a => a.texto).join('\n')) : ultimasApostas.map(a => a.texto).join('\n');
+        const blob = new Blob([corpo], { type: 'text/plain' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `${CFG.key}_repeticao_${Date.now()}.txt`;

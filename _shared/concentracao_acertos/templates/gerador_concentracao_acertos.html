@@ -500,6 +500,7 @@
 {% endblock %}
 
 {% block scripts %}
+{% include '_slug_arquivo.html' %}
 <script>
 (function () {
     const CFG = {{ conc_cfg | tojson }};
@@ -730,7 +731,8 @@
     function exportarTxt(estId) {
         const linhas = linhasExport(estId);
         if (!linhas.length) return;
-        const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+        const corpo = window.comRotaExport ? window.comRotaExport(linhas.join('\n')) : (linhas.join('\n') + '\n');
+        const blob = new Blob([corpo], { type: 'text/plain;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const key = CFG.key || 'concentracao';

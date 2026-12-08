@@ -20,6 +20,7 @@
 </style>
 <div class="container-fluid py-3" id="ge-elite"
      data-api="{{ api_base }}"
+     data-extra="{{ cfg.extra or '' }}"
      data-n="{{ n_inicial }}"
      data-digitos="{{ digitos_inicial }}"
      data-concurso="{{ concurso_inicial }}">
@@ -159,10 +160,31 @@
     renderJogos(JOGOS);
   }
   document.getElementById('geBtnGerarElite').addEventListener('click', gerarElite);
-  document.getElementById('geBtnExportElite').addEventListener('click', () => {
-    const txt = (JOGOS||[]).map(j => j.dezenas_fmt).join('\n');
+  const MESES_ABREV_EL = ['', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  function linhaElite(j, meses, i) {
+    let linha = String(j.dezenas_fmt || '').trim();
+    if ((root.dataset.extra || '') !== 'mes') return linha;
+    let ab = String(j.mes_abrev || '').trim();
+    const mn = Number(j.mes_num);
+    if (!ab && mn >= 1 && mn <= 12) ab = MESES_ABREV_EL[mn];
+    if (!ab && meses.length) ab = meses[i % meses.length];
+    if (!ab || new RegExp('\\s' + ab + '$').test(linha)) return linha;
+    return (linha + ' ' + ab).trim();
+  }
+  document.getElementById('geBtnExportElite').addEventListener('click', async () => {
+    if (!JOGOS.length) { alert('Gere apostas antes de exportar.'); return; }
+    let meses = [];
+    if ((root.dataset.extra || '') === 'mes') {
+      try {
+        const r = await fetch('/geradores-elite/api/meses-indicados');
+        const d = await r.json();
+        meses = (d.meses_indicados || []).map(m => m.mes_abrev).filter(Boolean);
+      } catch (e) { meses = []; }
+    }
+    const corpo = JOGOS.map((j, i) => linhaElite(j, meses, i)).join('\n');
+    const txt = window.comRotaExport(corpo);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([txt], {type:'text/plain'}));
+    a.href = URL.createObjectURL(new Blob([txt], {type:'text/plain;charset=utf-8'}));
     a.download = 'elite_' + window.slugArquivo(DIAG_CFG.key) + '.txt';
     a.click();
   });

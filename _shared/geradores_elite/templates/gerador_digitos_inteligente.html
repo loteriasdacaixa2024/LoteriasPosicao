@@ -295,6 +295,7 @@ window.__CC_DIGITOS_PAGE__ = 'intel';
 {% endblock %}
 
 {% block scripts %}
+{% include '_slug_arquivo.html' %}
 {% if ui_config.has_mes %}
 <script src="{{ url_for('geradores_elite.static', filename='mes_sorte_select.js') }}?v=3"></script>
 {% endif %}
