@@ -95,6 +95,28 @@
   #ai-root #tab-padroes-ii .ai-pad-ii-tabela {
     overflow: visible;
   }
+  #ai-root .ai-tabela-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .2rem .55rem;
+    margin: 0 0 .35rem;
+    padding: .28rem .55rem;
+    background: #f6ead2;
+    border: 1px solid #e0c48a;
+    border-radius: .35rem;
+    color: #3d2208;
+  }
+  #ai-root .ai-tabela-id strong {
+    font-size: .82rem;
+    letter-spacing: .01em;
+  }
+  #ai-root #aiTabelaPadroesII thead th[title]:not(.ai-chk-th),
+  #ai-root .ai-prev-estr thead th[title] {
+    cursor: help;
+    text-decoration: underline dotted rgba(61, 34, 8, .45);
+    text-underline-offset: .14em;
+  }
   #ai-root #aiTabelaPadroesII {
     width: 100%;
     margin-bottom: 0;
@@ -1667,8 +1689,7 @@
   }
   #ai-root #tab-panorama .ai-pan-seq .ai-pan-table-wrap {
     max-height: 70vh;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: auto;
   }
   #ai-root #aiTabelaPanResumo { margin-bottom: 0; width: 100%; font-size: .78rem; }
   #ai-root #aiTabelaPanResumo th,
@@ -1790,9 +1811,15 @@
     text-align: right !important;
   }
   #ai-root #aiTabelaPanSeq td.td-pan-pad .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-npad .ai-col-alinha,
   #ai-root #aiTabelaPanSeq td.td-pan-jogos .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-valido .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-rest .ai-col-alinha,
   #ai-root #aiTabelaPanSeq td.td-pan-seqn .ai-col-alinha,
-  #ai-root #aiTabelaPanSeq td.td-pan-soma .ai-col-alinha {
+  #ai-root #aiTabelaPanSeq td.td-pan-soma .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-dig .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-qtd .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-pi .ai-col-alinha {
     display: inline-block;
     font-variant-numeric: tabular-nums;
   }
@@ -1805,9 +1832,29 @@
     text-align: right !important;
     white-space: nowrap;
   }
+  #ai-root #aiTabelaPanSeq .ai-th-sub {
+    display: block;
+    font-size: .62rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: .9;
+  }
+  #ai-root #aiTabelaPanSeq td.td-pan-npad .ai-col-alinha,
   #ai-root #aiTabelaPanSeq td.td-pan-jogos .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-valido .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-rest .ai-col-alinha,
   #ai-root #aiTabelaPanSeq td.td-pan-seqn .ai-col-alinha,
-  #ai-root #aiTabelaPanSeq td.td-pan-soma .ai-col-alinha { text-align: right; }
+  #ai-root #aiTabelaPanSeq td.td-pan-soma .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-dig .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-qtd .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-pi .ai-col-alinha { text-align: right; }
+  #ai-root #aiTabelaPanSeq td.td-pan-npad .ai-col-alinha { min-width: 2.2rem; }
+  #ai-root #aiTabelaPanSeq td.td-pan-valido .ai-col-alinha,
+  #ai-root #aiTabelaPanSeq td.td-pan-rest .ai-col-alinha { min-width: 5.8rem; }
+  #ai-root #aiTabelaPanSeq td.td-pan-qtd .ai-col-alinha { min-width: 1.6rem; }
+  #ai-root #aiTabelaPanSeq td.td-pan-pi .ai-col-alinha { min-width: 4.2rem; }
+  #ai-root #aiTabelaPanSeq td.td-pan-dig .ai-col-alinha { min-width: 6.5rem; }
   #ai-root #aiTabelaPanSeq td.td-pan-npad,
   #ai-root #aiTabelaPanSeq td.td-pan-jogos {
     font-variant-numeric: tabular-nums;
@@ -1881,6 +1928,71 @@
     padding-top: 1rem;
     border-top: 2px solid rgba(192,139,0,.28);
   }
+  #ai-root .ai-prev-estr {
+    margin-top: 1.35rem;
+    padding-top: 1rem;
+    border-top: 2px solid rgba(192,139,0,.28);
+  }
+  #ai-root .ai-prev-estr .ai-prev-texto {
+    background: #fffdf6;
+    border: 1px solid rgba(192,139,0,.28);
+    border-radius: 8px;
+    padding: .65rem .8rem;
+    margin-bottom: .8rem;
+  }
+  #ai-root .ai-prev-decisao {
+    background: #fffdf6;
+    border: 1px solid rgba(192,139,0,.45);
+    border-left: 4px solid #c08b00;
+    border-radius: 8px;
+    padding: .8rem .95rem .65rem;
+    margin-bottom: .9rem;
+  }
+  #ai-root .ai-prev-decisao h3 {
+    font-size: .98rem;
+    font-weight: 800;
+    margin: 0 0 .35rem;
+    color: var(--primary-xdark, #664a00);
+  }
+  #ai-root .ai-prev-decisao p,
+  #ai-root .ai-prev-decisao li {
+    margin: 0 0 .4rem;
+    font-size: .86rem;
+  }
+  #ai-root .ai-prev-decisao .lbl {
+    display: block;
+    margin: .7rem 0 .25rem;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #8a6a00;
+  }
+  #ai-root .ai-prev-decisao ul,
+  #ai-root .ai-prev-decisao ol {
+    margin: 0 0 .2rem;
+    padding-left: 1.15rem;
+  }
+  #ai-root .ai-prev-decisao code { white-space: nowrap; }
+  #ai-root .ai-prev-decisao .btn {
+    margin-left: .35rem;
+    white-space: nowrap;
+  }
+  #ai-root #aiTabelaPrevBack tr.ai-prev-vence > td { background: rgba(25,135,84,.12); }
+  #ai-root .ai-prev-estr table.ai-table {
+    width: max-content;
+    min-width: 100%;
+  }
+  #ai-root .ai-prev-estr table.ai-table th,
+  #ai-root .ai-prev-estr table.ai-table td,
+  #ai-root .ai-prev-estr .ai-col-alinha {
+    white-space: nowrap;
+  }
+  #ai-root .ai-prev-estr table.ai-table th,
+  #ai-root .ai-prev-estr table.ai-table td {
+    width: 1%;
+    vertical-align: middle;
+  }
   #ai-root .ai-evo-title {
     font-size: 1.02rem;
     font-weight: 800;
@@ -1941,12 +2053,23 @@
   #ai-root tr.tr-evo-mudou > td { background: rgba(253, 126, 20, .08); }
   #ai-root .ai-evo-sit-mudou { color: #c2410c; font-weight: 700; white-space: nowrap; }
   #ai-root .ai-evo-sit-ok { color: #6c757d; white-space: nowrap; }
-  #ai-root #aiTabelaEvoHist { width: max-content; min-width: 100%; }
+  #ai-root #aiTabelaEvoHist,
+  #ai-root #aiTabelaEvoCons { width: max-content; min-width: 100%; }
   #ai-root #aiTabelaEvoHist th,
-  #ai-root #aiTabelaEvoHist td {
+  #ai-root #aiTabelaEvoHist td,
+  #ai-root #aiTabelaEvoCons th,
+  #ai-root #aiTabelaEvoCons td {
     white-space: nowrap;
     width: 1%;
     vertical-align: middle;
+  }
+  #ai-root #aiTabelaEvoCons td.td-padrao code {
+    display: inline-block;
+    min-width: 7.6rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+    white-space: nowrap;
   }
   #ai-root .badge-ainda_nao_saiu { background: #6c757d; color: #fff; }
 
@@ -2285,25 +2408,29 @@
       </div>
       <div id="aiPadIISugestao" class="ai-pad-sugestao mb-2" hidden></div>
       <div class="ai-pad-ii-tabela">
+        <div class="ai-tabela-id" id="aiCatalogoPadroesII">
+          <strong>Catálogo · Padrões II</strong>
+          <span class="small">os 85 padrões iniciais. O Nº daqui é o número do padrão — o mesmo que aparece depois da barra em Pos./Nº.</span>
+        </div>
         <table class="table table-sm table-bordered ai-table" id="aiTabelaPadroesII">
           <thead>
             <tr>
               <th class="ai-chk-th" title="Selecionar / desmarcar todos visíveis">
                 <input type="checkbox" class="form-check-input" id="aiPadIIChkTodos">
               </th>
-              <th class="ai-sort text-center" data-sort="n_padrao" data-table="p2" title="Nº fixo do padrão, na ordem por frequência. Acompanha a linha em qualquer ordenação ou filtro.">Nº <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort text-center" data-sort="padrao" data-table="p2">Padrão <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-dist" data-sort="descricao" data-table="p2">Distribuição <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-jogos" data-sort="jogos_possiveis" data-table="p2">Jogos <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-freq" data-sort="frequencia" data-table="p2">Freq. <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort text-center" data-sort="n_padrao" data-table="p2" title="Número do padrão. Fica fixo, na ordem por frequência, e acompanha a linha em qualquer ordenação ou filtro. É o número depois da barra em Pos./Nº.">Nº <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort text-center" data-sort="padrao" data-table="p2" title="Os 7 dígitos de faixa, na ordem das dezenas. 0 = baixa (01–09), 1 = média (10–19), 2 = alta (20–31).">Padrão <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-dist" data-sort="descricao" data-table="p2" title="Quantas dezenas em cada faixa. B = baixa, M = média, A = alta. Ex.: 2B + 1M + 4A.">Distribuição <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-jogos" data-sort="jogos_possiveis" data-table="p2" title="Combinações possíveis deste padrão. Clique no número para abrir as apostas.">Jogos <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-freq" data-sort="frequencia" data-table="p2" title="Quantas vezes o padrão já saiu, e essa quantidade sobre o total de concursos.">Freq. <span class="ai-sort-ind">⇅</span></th>
               <th class="ai-sort col-cada" data-sort="cada_concursos" data-table="p2" title="Média histórica do espaço entre uma saída deste padrão e a próxima. É o que já aconteceu, não uma previsão do próximo concurso.">Frequência <span class="ai-th-sub">a cada X concursos</span><span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-condiag" data-sort="n_com_diagonal" data-table="p2" title="Quantos concursos deste padrão saíram com pelo menos uma diagonal no volante. Ex.: 40 de 55. Não diz quais diagonais — isso fica na coluna Diag.">Con/Diag <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-dif" data-sort="dif_diagonal" data-table="p2" title="Freq. menos Con/Diag. É quantas vezes o padrão saiu sem diagonal. Ex.: Freq. 55 e Con/Diag 40 → Dif 15.">Dif <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-diag" data-sort="diag_top" data-table="p2" title="Até 3 diagonais que mais saíram junto com este padrão. ↘ desce para a direita; ↗ desce para a esquerda. Os números são as dezenas (ex.: 14-25). O | separa uma diagonal da outra. O vazio à esquerda é lugar reservado para caber 3. Con/Diag, ao lado, conta quantas vezes o padrão saiu com alguma diagonal.">Diag <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-atraso" data-sort="atraso" data-table="p2">Atraso <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-apostar" data-sort="para_apostar" data-table="p2" title="Dentro da média e ainda não saíram">Para apostar <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-ja-saiu" data-sort="ja_sairam_dentro" data-table="p2" title="Dentro da média e já saíram no histórico">Já saíram <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort" data-sort="status" data-table="p2">Status <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-condiag" data-sort="n_com_diagonal" data-table="p2" title="Concursos com diagonal: quantas vezes este padrão saiu com pelo menos uma diagonal no volante. Ex.: 40 de 55. Quais diagonais ficam na coluna Diag.">Con/Diag <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-dif" data-sort="dif_diagonal" data-table="p2" title="Diferença: Freq. menos Con/Diag. Quantas vezes o padrão saiu sem diagonal. Ex.: Freq. 55 e Con/Diag 40 → Dif 15.">Dif <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-diag" data-sort="diag_top" data-table="p2" title="Até 3 diagonais que mais saíram junto com este padrão. ↘ desce para a direita; ↗ desce para a esquerda. Os números são as dezenas (ex.: 14-25). O | separa uma diagonal da outra.">Diag <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-atraso" data-sort="atraso" data-table="p2" title="Concursos desde a última saída deste padrão. Zero = saiu no último concurso.">Atraso <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-apostar" data-sort="para_apostar" data-table="p2" title="Jogos dentro da média que ainda não saíram no histórico.">Para apostar <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-ja-saiu" data-sort="ja_sairam_dentro" data-table="p2" title="Jogos dentro da média que já saíram no histórico.">Já saíram <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort" data-sort="status" data-table="p2" title="Frequente, atrasado ou faltante, comparado ao atraso típico dos padrões.">Status <span class="ai-sort-ind">⇅</span></th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -2440,6 +2567,64 @@
         </div>
         <div class="ai-evo-nao mb-2" id="aiEvoNaoUtilizados"></div>
       </div>
+      {% if modality_key == 'diadesorte' %}
+      <div class="ai-prev-estr" id="aiPrevEstr">
+        <h2 class="ai-evo-title mb-2">Previsão estrutural dos 85 padrões</h2>
+        <p class="small text-muted mb-2">
+          A lista de partida é a probabilidade teórica: combinações do padrão divididas pelas
+          combinações do volante. Os outros sinais — frequência encolhida, transição da forma
+          01–09 / 10–19 / 20–31, janelas de 10, 20, 50 e 100, e atraso contra a espera —
+          só substituem essa lista se cobrirem o top 5 mais vezes num teste para frente.
+          Cada concurso do teste usa somente os sorteios anteriores. Os 100 primeiros ficam de fora, para as janelas terem histórico.
+        </p>
+        <p class="small text-muted mb-2" id="aiPrevEstrStatus">Aguardando a abertura desta aba…</p>
+        <div id="aiPrevEstrCorpo" hidden>
+          <div class="ai-prev-decisao" id="aiPrevEstrDecisao"></div>
+          <div class="ai-prev-texto" id="aiPrevEstrTexto" hidden></div>
+          <div class="table-responsive mb-3">
+            <table class="table table-sm table-bordered ai-table mb-0" id="aiTabelaPrevBack">
+              <thead>
+                <tr>
+                  <th title="Lugar do método na comparação. A probabilidade teórica é a lista de partida.">Ordem do teste</th>
+                  <th title="Forma de ordenar os 85 padrões usando só os concursos anteriores.">Método</th>
+                  <th title="Vezes em que o padrão sorteado era o 1º da lista feita só com concursos anteriores.">Top 1</th>
+                  <th title="Vezes em que o padrão sorteado estava entre os 5 primeiros.">Top 5</th>
+                  <th title="Vezes em que o padrão sorteado estava entre os 10 primeiros.">Top 10</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="aiPrevEstrTops" class="mb-3"></div>
+          <div class="mb-3" id="aiPrevEstrTrans"></div>
+          <div class="small mb-1"><strong>Os 85 padrões, na ordem da probabilidade teórica</strong></div>
+          <div class="table-responsive mb-2">
+            <table class="table table-sm table-bordered ai-table mb-0" id="aiTabelaPrevEstr">
+              <thead>
+                <tr>
+                  <th title="Posição nesta lista teórica. Não é o Nº do Catálogo · Padrões II.">Nº</th>
+                  <th title="Os 7 dígitos de faixa, na ordem das dezenas. 0 = baixa (01–09), 1 = média (10–19), 2 = alta (20–31).">Padrão</th>
+                  <th title="Quantas dezenas em cada faixa. B = baixa, M = média, A = alta.">Distribuição</th>
+                  <th title="Combinações possíveis deste padrão no volante.">Jogos</th>
+                  <th title="Parte do volante: jogos deste padrão divididos por todas as combinações.">P teórica</th>
+                  <th title="Quantas vezes este padrão já saiu no histórico.">Vezes</th>
+                  <th title="O que a probabilidade teórica esperava: concursos × essa parte do volante.">Esperado</th>
+                  <th title="Vezes menos o esperado. Positivo = saiu mais do que a conta teórica.">Diferença</th>
+                  <th title="Concursos desde a última saída. Traço = este padrão ainda não saiu.">Atraso</th>
+                  <th title="Espera natural: 1 dividido pela probabilidade teórica.">Espera</th>
+                  <th title="Atraso menos a espera. Negativo = saiu há menos tempo do que a espera.">Excesso</th>
+                  <th title="Saídas nos últimos 10 concursos.">10</th>
+                  <th title="Saídas nos últimos 20 concursos.">20</th>
+                  <th title="Saídas nos últimos 50 concursos.">50</th>
+                  <th title="Saídas nos últimos 100 concursos.">100</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {% endif %}
     </div>
 
     {% if modality_key == 'diadesorte' %}
@@ -2712,10 +2897,11 @@
       <div class="ai-pan-seq" id="aiPanSeqWrap">
         <div class="ai-pan-col-title" id="aiPanSeqTitulo">Sequência sorteada em cada concurso</div>
         <p class="small text-muted mb-2">
-          Do concurso <strong>1</strong> ao atual: o <strong>nº da sequência</strong> é o mesmo que
-          <strong>Apostas por Padrão</strong> mostra ao clicar em <strong>Mostrar vencedor</strong> — a posição da aposta sorteada dentro do padrão.
-          Clique no número para abrir essa sequência.
-          O <strong>Nº</strong> é o mesmo da aba 4 (ordem por frequência) e <strong>Jogos</strong> é a quantidade de apostas possíveis daquele padrão.
+          Uma linha por concurso, do <strong>1</strong> ao atual.
+          O <strong>Nº</strong> é o mesmo da aba 4 (ordem por frequência).
+          <strong>Jogos</strong> abre as apostas possíveis do padrão.
+          <strong>Sequência</strong> é a posição em Apostas por Padrão; clique para abrir.
+          <strong>Nº válido</strong> é a posição na lista completa, e <strong>Restantes</strong> é Jogos menos esse número.
         </p>
         <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
           <input type="search" id="aiPanSeqBusca" class="form-control form-control-sm" style="max-width:18rem"
@@ -2726,6 +2912,10 @@
             <option value="250">250 / pág.</option>
             <option value="0">Todos</option>
           </select>
+          <button type="button" class="btn btn-sm btn-outline-success" id="aiPanSeqXlsx" disabled
+                  title="Baixa esta tabela em Excel (.xlsx), com colunas ajustadas. Usa o filtro e a ordem da tela, todas as linhas, não só a página visível.">
+            <i class="fas fa-file-excel"></i> Excel
+          </button>
           <button type="button" class="btn btn-sm btn-outline-secondary" id="aiPanSeqPrev" disabled>‹</button>
           <button type="button" class="btn btn-sm btn-outline-secondary" id="aiPanSeqNext" disabled>›</button>
           <span class="small text-muted" id="aiPanSeqInfo">—</span>
@@ -2738,57 +2928,23 @@
                 <th class="ai-sort" data-sort="data" data-table="panSeq" title="Clique para ordenar">Data <span class="ai-sort-ind">⇅</span></th>
                 <th class="ai-sort col-pan-npad" data-sort="n_padrao" data-table="panSeq" title="Mesmo Nº da aba 4 · Padrões II, na ordem por frequência">Nº <span class="ai-sort-ind">⇅</span></th>
                 <th class="ai-sort col-pan-pad" data-sort="padrao" data-table="panSeq" title="Clique para ordenar">Padrão <span class="ai-sort-ind">⇅</span></th>
-                <th class="ai-sort col-pan-jogos" data-sort="jogos_possiveis" data-table="panSeq" title="Jogos possíveis deste padrão, a coluna Jogos da aba 4">Jogos <span class="ai-sort-ind">⇅</span></th>
+                <th class="ai-sort col-pan-jogos" data-sort="jogos_possiveis" data-table="panSeq" title="Jogos possíveis deste padrão, a coluna Jogos da aba 4">Jogos<span class="ai-th-sub">apostas possíveis</span> <span class="ai-sort-ind">⇅</span></th>
+                <th class="ai-sort col-pan-valido" data-sort="aposta_n" data-table="panSeq" title="Posição da aposta sorteada na lista completa do padrão">Nº válido<span class="ai-th-sub">aposta vencedora</span> <span class="ai-sort-ind">⇅</span></th>
+                <th class="ai-sort col-pan-rest" data-sort="restantes" data-table="panSeq" title="Jogos menos o Nº válido">Restantes <span class="ai-sort-ind">⇅</span></th>
                 <th class="ai-sort col-pan-seqn ai-col-medida" data-sort="sequencia_n" data-table="panSeq" title="Nº da aposta em Apostas por Padrão, ao clicar em Mostrar vencedor">Sequência <span class="ai-sort-ind">⇅</span></th>
                 <th class="ai-sort" data-sort="dezenas_fmt" data-table="panSeq" title="Clique para ordenar">Dezenas <span class="ai-sort-ind">⇅</span></th>
                 <th title="Diagonais deste concurso no volante. ↘ desce para a direita; ↗ desce para a esquerda. Os números são as dezenas. O | separa uma diagonal da outra.">Diagonais</th>
                 <th class="ai-sort col-pan-soma" data-sort="soma" data-table="panSeq" title="Clique para ordenar">Soma <span class="ai-sort-ind">⇅</span></th>
                 <th class="ai-sort col-pan-status" data-sort="status_media" data-table="panSeq" title="Clique para ordenar">Status <span class="ai-sort-ind">⇅</span></th>
+                <th class="ai-sort col-pan-dig" data-sort="digitos_ord" data-table="panSeq" title="Dígitos distintos das dezenas, em ordem">Dígitos <span class="ai-sort-ind">⇅</span></th>
+                <th class="ai-sort col-pan-qtd" data-sort="qtd_digitos" data-table="panSeq" title="Quantidade de dígitos distintos">Qtd <span class="ai-sort-ind">⇅</span></th>
+                <th class="ai-sort col-pan-pi" data-sort="par_imp" data-table="panSeq" title="Pares e ímpares do concurso">Par/Ímpar <span class="ai-sort-ind">⇅</span></th>
               </tr>
             </thead>
             <tbody>
-              <tr><td colspan="10" class="text-muted">Carregando sequências sorteadas…</td></tr>
+              <tr><td colspan="15" class="text-muted">Carregando sequências sorteadas…</td></tr>
             </tbody>
           </table>
-        </div>
-        <div class="ai-pan-resumo-ultimo">
-          <div class="ai-pan-col-title" id="aiPanResumoTitulo">Resumo de todos os concursos</div>
-          <p class="small text-muted mb-2">Uma linha por concurso, do primeiro ao atual. Quando entra um sorteio novo, a linha correspondente entra junto.</p>
-          <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
-            <select id="aiPanResumoPageSize" class="form-select form-select-sm" style="width:auto">
-              <option value="50" selected>50 / pág.</option>
-              <option value="100">100 / pág.</option>
-              <option value="250">250 / pág.</option>
-              <option value="0">Todos</option>
-            </select>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="aiPanResumoPrev" disabled>‹</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="aiPanResumoNext" disabled>›</button>
-            <span class="small text-muted" id="aiPanResumoInfo">—</span>
-          </div>
-          <div class="ai-pan-table-wrap">
-            <table class="table table-sm table-bordered ai-table mb-2" id="aiTabelaPanResumo">
-              <thead>
-                <tr>
-                  <th class="ai-sort" data-sort="concurso" data-table="panResumo">Concurso <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="n_padrao" data-table="panResumo" title="Nº do padrão na aba 4, ordem por frequência">Nº <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="padrao" data-table="panResumo">Padrão <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="jogos_possiveis" data-table="panResumo" title="Quantidade de apostas possíveis deste padrão">Jogos<span class="ai-th-sub">apostas possíveis</span> <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="aposta_n" data-table="panResumo" title="Posição da aposta sorteada na lista completa do padrão">Nº válido<span class="ai-th-sub">aposta vencedora</span> <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="restantes" data-table="panResumo" title="Jogos menos o Nº válido">Restantes <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="sequencia_n" data-table="panResumo" title="Nº em Apostas por Padrão ao clicar em Mostrar vencedor">Sequência <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="aposta_n" data-table="panResumo" title="Mesma posição da aposta sorteada na lista completa do padrão">Aposta<span class="ai-th-sub">vencedora</span> <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="soma" data-table="panResumo">Soma <span class="ai-sort-ind">⇅</span></th>
-                  <th title="Diagonais deste concurso no volante. ↘ desce para a direita; ↗ desce para a esquerda. Os números são as dezenas. O | separa uma diagonal da outra.">Diagonais</th>
-                  <th class="ai-sort" data-sort="digitos_ord" data-table="panResumo">Dígitos <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="qtd_digitos" data-table="panResumo">Qtd <span class="ai-sort-ind">⇅</span></th>
-                  <th class="ai-sort" data-sort="par_imp" data-table="panResumo">Par/Ímpar <span class="ai-sort-ind">⇅</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td colspan="13" class="text-muted">Carregando resumo…</td></tr>
-              </tbody>
-            </table>
-          </div>
         </div>
       </div>
       {% if modality_key == 'diadesorte' %}
@@ -4112,9 +4268,11 @@
 
   function indiceBuscaPanSeq(r) {
     if (!r) return;
+    camposResumoConcurso(r);
     r._busca = [
       r.concurso, r.n_padrao, r.padrao, r.jogos_possiveis, r.descricao,
       r.dezenas_fmt, r.sequencia_n, r.data, r.status_media_label,
+      r.aposta_n, r.restantes, r.digitos_ord, r.qtd_digitos, r.par_imp,
     ].join(' ').toLowerCase();
     r._buscaDig = `${String(r.dezenas_fmt || '').replace(/\D/g, '')}|${String(r.padrao || '').replace(/\D/g, '')}`;
   }
@@ -4150,7 +4308,7 @@
         va = stOrd[a.status_media] ?? 9;
         vb = stOrd[b.status_media] ?? 9;
         if (va !== vb) return (va - vb) * mul;
-      } else if (key === 'concurso' || key === 'sequencia_n' || key === 'soma' || key === 'n_padrao' || key === 'jogos_possiveis') {
+      } else if (key === 'concurso' || key === 'sequencia_n' || key === 'soma' || key === 'n_padrao' || key === 'jogos_possiveis' || key === 'aposta_n' || key === 'restantes' || key === 'qtd_digitos') {
         va = Number(a[key]);
         vb = Number(b[key]);
         const na = Number.isFinite(va) ? va : -1;
@@ -4342,9 +4500,11 @@
     const ini = (PAN_SEQ.page - 1) * size;
     const pageRows = rows.slice(ini, ini + size);
     if (!rows.length) {
-      tb.innerHTML = `<tr><td colspan="10" class="text-muted">${totalHist ? 'Nenhum concurso neste filtro.' : 'Sem concursos.'}</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="15" class="text-muted">${totalHist ? 'Nenhum concurso neste filtro.' : 'Sem concursos.'}</td></tr>`;
     } else {
       tb.innerHTML = pageRows.map((r) => {
+        const infoR = camposResumoConcurso(r);
+        const aposta = infoR.aposta;
         const seq = r.sequencia_n
           ? `<a href="#" class="ai-pan-link-pad" data-act="ir-sequencia" data-padrao="${esc(r.padrao)}" data-dezenas="${esc(r.dezenas_fmt)}" title="Abrir esta sequência em Apostas por Padrão">${fmtVol(r.sequencia_n)}</a>`
           : '—';
@@ -4352,17 +4512,23 @@
           ? `<a href="#" class="ai-pan-link-pad" data-act="ver-jogos-padrao" data-padrao="${esc(r.padrao)}" title="Ver as ${fmtVol(r.jogos_possiveis)} apostas possíveis">${fmtVol(r.jogos_possiveis)}</a>`
           : '—';
         const ult = ultimo && Number(r.concurso) === Number(ultimo) ? ' class="tr-padrao-ultimo"' : '';
+        const bloco = (cls, html) => `<td class="${cls}"><span class="ai-col-alinha">${html}</span></td>`;
         return `<tr${ult}>
           <td><a href="#" data-act="ir-concurso" data-concurso="${esc(r.concurso)}">${esc(r.concurso)}</a></td>
           <td>${esc(r.data || '—')}</td>
-          <td class="td-pan-npad">${r.n_padrao != null ? fmtVol(r.n_padrao) : '—'}</td>
+          ${bloco('td-pan-npad', r.n_padrao != null ? fmtVol(r.n_padrao) : '—')}
           <td class="td-pan-pad td-padrao"><span class="ai-col-alinha"><a href="#" class="ai-pan-link-pad" data-act="ir-padrao-ii" data-padrao="${esc(r.padrao)}" title="${esc(r.descricao || '')}">${esc(r.padrao)}</a></span></td>
           <td class="td-pan-jogos"><span class="ai-col-alinha">${jogos}</span></td>
+          ${bloco('td-pan-valido', Number.isFinite(aposta) ? fmtVol(aposta) : '—')}
+          ${bloco('td-pan-rest', infoR.restantes != null ? fmtVol(infoR.restantes) : '—')}
           <td class="td-pan-seqn ai-col-medida"><span class="ai-col-alinha">${seq}</span></td>
           <td class="td-pan-dez"><input class="ai-pan-dez" data-concurso="${esc(r.concurso)}" value="${esc(r.dezenas_fmt || '')}" inputmode="numeric" autocomplete="off" title="Edite as dezenas de 01 a 31. Padrão, soma, status e diagonais acompanham."></td>
           <td class="td-diag"><span class="ai-col-alinha">${(typeof htmlDiagTexto === 'function') ? htmlDiagTexto(diagsDaAposta(r), { lado: 'dir' }) : '—'}</span></td>
           <td class="td-pan-soma"><span class="ai-col-alinha">${esc(r.soma != null ? r.soma : '—')}</span></td>
           <td class="td-pan-status"><span class="ai-col-alinha">${statusPill(r.status_media, r.status_media_label)}</span></td>
+          ${bloco('td-pan-dig', esc(r.digitos_ord || '—'))}
+          ${bloco('td-pan-qtd', r.qtd_digitos || '—')}
+          ${bloco('td-pan-pi', esc(r.par_imp || '—'))}
         </tr>`;
       }).join('');
     }
@@ -4373,9 +4539,86 @@
     }
     if (prev) prev.disabled = PAN_SEQ.page <= 1;
     if (next) next.disabled = PAN_SEQ.page >= pages;
+    const xlsxBtn = document.getElementById('aiPanSeqXlsx');
+    if (xlsxBtn && xlsxBtn.dataset.busy !== '1') xlsxBtn.disabled = !rows.length;
     atualizarIndicadoresSort();
     bindPanSeqEdit();
     if (!opcoes || opcoes.resumo !== false) renderPanResumo();
+  }
+
+  function textoDiagonaisPanSeq(r) {
+    const list = (typeof diagsDaAposta === 'function') ? diagsDaAposta(r) : [];
+    return (list || []).slice(0, 3).map((d) => {
+      const nums = (typeof numsDiagVista === 'function') ? numsDiagVista(d) : '';
+      const dir = String((d && d.dir_sym) || '').trim();
+      if (!nums) return '';
+      return `${dir}${nums}`;
+    }).filter(Boolean).join(' | ');
+  }
+
+  function numPanSeq(v) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  async function baixarPanSeqXlsx() {
+    const btn = document.getElementById('aiPanSeqXlsx');
+    const rows = linhasPanSeq();
+    if (!rows.length || !btn || btn.dataset.busy === '1') return;
+    const busca = (document.getElementById('aiPanSeqBusca')?.value || '').trim();
+    const linhas = rows.map((r) => {
+      const info = camposResumoConcurso(r);
+      return {
+        concurso: numPanSeq(r.concurso),
+        data: r.data || '',
+        n_padrao: numPanSeq(r.n_padrao),
+        padrao: r.padrao || '',
+        jogos: numPanSeq(r.jogos_possiveis),
+        aposta_n: Number.isFinite(info.aposta) ? info.aposta : null,
+        restantes: info.restantes != null ? info.restantes : null,
+        sequencia_n: numPanSeq(r.sequencia_n),
+        dezenas: r.dezenas_fmt || '',
+        diagonais: textoDiagonaisPanSeq(r),
+        soma: numPanSeq(r.soma),
+        status: r.status_media_label || '',
+        status_media: r.status_media || '',
+        digitos: r.digitos_ord || '',
+        qtd: numPanSeq(r.qtd_digitos),
+        par_imp: r.par_imp || '',
+      };
+    });
+    const rotulo = btn.innerHTML;
+    btn.dataset.busy = '1';
+    btn.disabled = true;
+    btn.textContent = 'Gerando…';
+    try {
+      const resp = await fetch(`${API}/sequencias-sorteadas/xlsx`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          completo: !busca && linhas.length === (PAN_SEQ.all || []).length,
+          linhas,
+        }),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.erro || `Falha HTTP ${resp.status}`);
+      }
+      const blob = await resp.blob();
+      const cd = resp.headers.get('Content-Disposition') || '';
+      const m = /filename="?([^";]+)"?/i.exec(cd);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (m && m[1]) || 'sequencia-sorteada.xlsx';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      alert(e.message || e);
+    } finally {
+      btn.innerHTML = rotulo;
+      btn.dataset.busy = '';
+      btn.disabled = !linhasPanSeq().length;
+    }
   }
 
   function bindPanSeqEdit() {
@@ -4409,6 +4652,9 @@
       return;
     }
     const padraoAntes = row.padrao;
+    delete row._resumo;
+    delete row.aposta_n;
+    delete row.restantes;
     row.dezenas = nums;
     row.dezenas_fmt = nums.map((n) => String(n).padStart(2, '0')).join(' ');
     row.soma = nums.reduce((s, n) => s + n, 0);
@@ -5870,6 +6116,7 @@
     if (info) info.textContent = `Exibindo ${rows.length} de ${CAT_PAD_II.length} padrões`;
     pintarSugestaoPadII();
     atualizarSelPadII();
+    aplicarNumeroCandidatos();
   }
 
   function pintarSugestaoPadII() {
@@ -7893,6 +8140,266 @@
   document.getElementById('aiRecBusca')?.addEventListener('input', () => { if (REC.carregado) renderRecorrencia(); });
   document.getElementById('aiRecUso')?.addEventListener('change', () => { if (REC.carregado) renderRecorrencia(); });
 
+  const PREV_ESTR = { carregado: false, carregando: false };
+  function fmtPrevDec(n, casas) {
+    if (n == null || n === '') return '—';
+    const v = Number(n);
+    if (!Number.isFinite(v)) return '—';
+    return v.toLocaleString('pt-BR', {
+      minimumFractionDigits: casas,
+      maximumFractionDigits: casas,
+    });
+  }
+  function fmtPrevDif(n) {
+    if (n == null || n === '') return '—';
+    const v = Number(n);
+    if (!Number.isFinite(v)) return '—';
+    const corpo = fmtPrevDec(Math.abs(v), 2);
+    if (v > 0) return '+' + corpo;
+    if (v < 0) return '−' + corpo;
+    return fmtPrevDec(0, 2);
+  }
+  function celPrev(valor) {
+    return `<td><span class="ai-col-alinha">${valor}</span></td>`;
+  }
+  function mapaNumeroPelaPrevisao(padroes) {
+    const ordem = [...(padroes || [])].sort((a, b) => {
+      const df = (Number(b.vezes) || 0) - (Number(a.vezes) || 0);
+      if (df) return df;
+      const dj = (Number(b.jogos) || 0) - (Number(a.jogos) || 0);
+      if (dj) return dj;
+      return String(a.padrao || '').localeCompare(String(b.padrao || ''), 'pt-BR');
+    });
+    const m = new Map();
+    ordem.forEach((p, i) => m.set(normalizarPadrao(p.padrao), i + 1));
+    return m;
+  }
+  function numeroCandidato(padrao, it, mapaCalc) {
+    const pad = normalizarPadrao(padrao);
+    const cat = mapaNumeroPadrao();
+    if (cat.has(pad)) return cat.get(pad);
+    if (it && it.n_padrao != null && it.n_padrao !== '') return Number(it.n_padrao);
+    if (mapaCalc && mapaCalc.has(pad)) return mapaCalc.get(pad);
+    return null;
+  }
+  function rotuloCandidato(pos, n) {
+    if (n == null || n === '') return '—';
+    const lugar = pos == null || pos === '' ? '—' : fmtVol(pos);
+    return `${lugar}/${fmtVol(n)}`;
+  }
+  function aplicarNumeroCandidatos() {
+    document.querySelectorAll('#aiPrevEstrTops tbody tr[data-padrao]').forEach((tr) => {
+      const n = numeroCandidato(tr.getAttribute('data-padrao'), null, null);
+      if (n == null) return;
+      const span = tr.cells[0] && tr.cells[0].querySelector('.ai-col-alinha');
+      if (span) span.textContent = rotuloCandidato(tr.getAttribute('data-pos'), n);
+    });
+    if (PREV_ESTR.dados) renderDecisaoPrevisao(PREV_ESTR.dados);
+  }
+  function somaJogosPrev(itens) {
+    return (itens || []).reduce((s, it) => s + (Number(it.jogos) || 0), 0);
+  }
+  function pctUniversoPrev(jogos, universo) {
+    const u = Number(universo) || 0;
+    if (!u) return 0;
+    return (100 * Number(jogos || 0)) / u;
+  }
+  function renderDecisaoPrevisao(d) {
+    const box = document.getElementById('aiPrevEstrDecisao');
+    if (!box || !d) return;
+    const ver = d.veredito || {};
+    const back = d.backtest || [];
+    const escolhido = back.find((r) => r.id === ver.metodo) || {};
+    const teoria = back.find((r) => r.id === 'teoria') || {};
+    const atraso = back.find((r) => r.id === 'atraso');
+    const encolhida = back.find((r) => r.id === 'encolhida');
+    const mapaCalc = mapaNumeroPelaPrevisao(d.padroes);
+    const itens = ((d.proximos && d.proximos[ver.metodo]) || []).map((it) => Object.assign({}, it, {
+      nCat: numeroCandidato(it.padrao, it, mapaCalc),
+    }));
+    if (!itens.length) {
+      box.innerHTML = '';
+      return;
+    }
+    const lider = itens[0];
+    const largada = ver.metodo === 'teoria'
+      ? itens.filter((it) => Number(it.jogos) === Number(lider.jogos))
+      : itens.slice(0, 1);
+    const cinco = itens.slice(0, 5);
+    const dez = itens.slice(0, 10);
+    const universo = Number(d.universo) || 0;
+    const testados = escolhido.testados || d.testados;
+    const rotulos = largada.map((it) => rotuloCandidato(it.pos, it.nCat));
+    const nomes = rotulos.join(' e ');
+    const freqPerdeu = encolhida && teoria.top5 != null && Number(encolhida.top5) <= Number(teoria.top5);
+    const vezesTxt = largada.map((it) => `${rotuloCandidato(it.pos, it.nCat)} saiu ${fmtVol(it.vezes)} vezes`).join(' e ');
+    let decisao;
+    if (ver.metodo === 'teoria') {
+      decisao = `Começar pelos padrões com mais combinações. No teste, a probabilidade teórica colocou o padrão seguinte entre os 5 primeiros em ${fmtPrevDec(teoria.pct5, 1)}% dos concursos (${fmtVol(teoria.top5)} de ${fmtVol(testados)}). Nenhum outro método passou disso.`;
+    } else {
+      decisao = `Começar pela lista de ${esc(ver.titulo)}. No teste, ela colocou o padrão seguinte entre os 5 primeiros em ${fmtPrevDec(escolhido.pct5, 1)}% dos concursos (${fmtVol(escolhido.top5)} de ${fmtVol(testados)}), acima da probabilidade teórica (${fmtPrevDec(teoria.pct5, 1)}%).`;
+    }
+    if (atraso && ver.metodo !== 'atraso') {
+      decisao += ` O atraso fez o mesmo em ${fmtPrevDec(atraso.pct5, 1)}% (${fmtVol(atraso.top5)} de ${fmtVol(atraso.testados || testados)}). Não escolha o padrão porque está atrasado.`;
+    }
+    const empate = largada.length > 1
+      ? `Há empate na frente. ${nomes} têm os mesmos ${fmtVol(lider.jogos)} jogos (${fmtPrevDec(lider.p_teo_pct, 2)}% do volante cada um).`
+      : `O primeiro da lista é ${nomes}, com ${fmtVol(lider.jogos)} jogos (${fmtPrevDec(lider.p_teo_pct, 2)}% do volante).`;
+    const freqNota = (largada.length > 1 && freqPerdeu)
+      ? ` ${vezesTxt}. A lista que usa a frequência não passou a teórica no teste, então o empate fica: comece por ${nomes}.`
+      : '';
+    const cobertura = largada.length > 1
+      ? `Juntos, ${fmtVol(somaJogosPrev(largada))} jogos — ${fmtPrevDec(pctUniversoPrev(somaJogosPrev(largada), universo), 1)}% das combinações do volante.`
+      : `Esse padrão é ${fmtPrevDec(pctUniversoPrev(somaJogosPrev(largada), universo), 1)}% das combinações do volante.`;
+    const linhas = largada.map((it) => `<li>
+      <strong>${esc(rotuloCandidato(it.pos, it.nCat))}</strong>
+      <code>${esc(it.padrao)}</code>
+      <span class="text-muted">${esc(it.forma)} · ${fmtVol(it.jogos)} jogos · ${fmtPrevDec(it.p_teo_pct, 2)}% · ${fmtVol(it.vezes)} vezes</span>
+      <button type="button" class="btn btn-sm btn-outline-primary" data-act="ir-padrao-ii" data-padrao="${esc(it.padrao)}">Ver o padrão</button>
+    </li>`).join('');
+    box.innerHTML = `
+      <h3>Decisão</h3>
+      <p>${decisao}</p>
+      <strong class="lbl">Por onde começar</strong>
+      <p>${empate} ${cobertura} É o menor grupo que esta conta coloca na frente.${freqNota}</p>
+      <ul>${linhas}</ul>
+      <strong class="lbl">O que fazer</strong>
+      <ol>
+        <li>Monte a aposta dentro de ${esc(nomes)}. O padrão não fecha o jogo: cada um da largada ainda tem ${fmtVol(lider.jogos)} combinações.</li>
+        <li>Se precisar de mais padrões, desça a tabela na ordem Pos./Nº. Até a 5ª linha são ${fmtVol(somaJogosPrev(cinco))} jogos, ${fmtPrevDec(pctUniversoPrev(somaJogosPrev(cinco), universo), 1)}% do volante. O padrão sorteado esteve nesse grupo em ${fmtPrevDec(escolhido.pct5, 1)}% dos concursos testados.</li>
+        <li>Até a 10ª linha o grupo chega a ${fmtVol(somaJogosPrev(dez))} jogos, ${fmtPrevDec(pctUniversoPrev(somaJogosPrev(dez), universo), 1)}% do volante. Isso cobre cerca de metade das combinações e quase não corta o espaço.</li>
+      </ol>
+      <p class="text-muted mb-0">Pos./Nº é a posição nesta lista e o número do padrão na tabela Catálogo · Padrões II. O teste que sustenta a decisão está na tabela abaixo. Ele não aponta o padrão do próximo sorteio.</p>
+    `;
+  }
+  function renderPrevisaoEstrutural(d) {
+    const corpo = document.getElementById('aiPrevEstrCorpo');
+    const texto = document.getElementById('aiPrevEstrTexto');
+    const status = document.getElementById('aiPrevEstrStatus');
+    if (!corpo || !d) return;
+    PREV_ESTR.dados = d;
+    const ver = d.veredito || {};
+    renderDecisaoPrevisao(d);
+    if (texto) {
+      texto.innerHTML = `<strong>${esc(ver.titulo || '')}.</strong> ${esc(ver.texto || '')}`;
+    }
+    const back = document.querySelector('#aiTabelaPrevBack tbody');
+    if (back) {
+      back.innerHTML = (d.backtest || []).map((row) => {
+        const vence = row.id === ver.metodo ? ' class="ai-prev-vence"' : '';
+        const cob = (qtd, pct) => `${fmtVol(qtd)} <span class="text-muted">· ${fmtPrevDec(pct, 1)}%</span>`;
+        return `<tr${vence}>
+          ${celPrev(esc(row.ordem))}
+          <td><span class="ai-col-alinha">${esc(row.titulo)}</span></td>
+          ${celPrev(cob(row.top1, row.pct1))}
+          ${celPrev(cob(row.top5, row.pct5))}
+          ${celPrev(cob(row.top10, row.pct10))}
+        </tr>`;
+      }).join('');
+    }
+    const tops = document.getElementById('aiPrevEstrTops');
+    if (tops) {
+      const lista = (d.proximos && d.proximos[ver.metodo]) || [];
+      const mapaCalc = mapaNumeroPelaPrevisao(d.padroes);
+      const linhas = lista.map((it) => {
+        const n = numeroCandidato(it.padrao, it, mapaCalc);
+        return `<tr data-padrao="${esc(it.padrao)}" data-pos="${esc(it.pos)}">
+        ${celPrev(rotuloCandidato(it.pos, n))}
+        <td><span class="ai-col-alinha">${esc(it.padrao)}</span></td>
+        <td><span class="ai-col-alinha">${esc(it.forma)}</span></td>
+        ${celPrev(fmtVol(it.jogos))}
+        ${celPrev(fmtPrevDec(it.p_teo_pct, 2) + '%')}
+        ${celPrev(fmtVol(it.vezes))}
+      </tr>`;
+      }).join('');
+      tops.innerHTML = `<div class="small mb-1"><strong>10 candidatos para o próximo concurso</strong> · ${esc(ver.titulo || '')}</div>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered ai-table mb-0">
+            <thead><tr>
+              <th title="Posição nesta lista / Número do padrão na tabela Catálogo · Padrões II.">Pos./Nº</th>
+              <th title="Os 7 dígitos de faixa, na ordem das dezenas. 0 = baixa (01–09), 1 = média (10–19), 2 = alta (20–31).">Padrão</th>
+              <th title="Quantas dezenas em cada faixa. B = baixa, M = média, A = alta. Ex.: 2B + 1M + 4A.">Distribuição</th>
+              <th title="Combinações possíveis deste padrão no volante.">Jogos</th>
+              <th title="Parte do volante: jogos deste padrão divididos por todas as combinações.">P teórica</th>
+              <th title="Quantas vezes este padrão já saiu no histórico.">Vezes</th>
+            </tr></thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>`;
+    }
+    const transBox = document.getElementById('aiPrevEstrTrans');
+    if (transBox) {
+      const itens = d.transicoes || [];
+      const cabeca = `O último concurso, ${fmtVol(d.ultimo_concurso)}, saiu no padrão ${d.ultimo_padrao} (${d.ultimo_forma}).`;
+      if (!itens.length) {
+        transBox.innerHTML = `<p class="small text-muted mb-0">${esc(cabeca)} Essa forma ainda não teve um concurso seguinte no histórico.</p>`;
+      } else {
+        const linhas = itens.map((it) => `<tr>
+          <td><span class="ai-col-alinha">${esc(it.forma)}</span></td>
+          ${celPrev(fmtVol(it.vezes))}
+          ${celPrev(fmtPrevDec(it.pct, 1) + '%')}
+        </tr>`).join('');
+        transBox.innerHTML = `<div class="small mb-1"><strong>Transição da forma</strong> · ${esc(cabeca)} Nas ${fmtVol(d.transicoes_total)} vezes anteriores em que essa forma saiu e houve concurso seguinte:</div>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered ai-table mb-0">
+              <thead><tr>
+                <th title="Distribuição (baixa, média, alta) que veio depois da forma do último concurso.">Forma seguinte</th>
+                <th title="Quantas vezes essa forma veio logo em seguida.">Vezes</th>
+                <th title="Parte das vezes em que a forma do último concurso teve um concurso seguinte.">%</th>
+              </tr></thead>
+              <tbody>${linhas}</tbody>
+            </table>
+          </div>`;
+      }
+    }
+    const tb = document.querySelector('#aiTabelaPrevEstr tbody');
+    if (tb) {
+      tb.innerHTML = (d.padroes || []).map((p) => {
+        const marca = p.padrao === d.ultimo_padrao ? ' class="tr-padrao-ultimo"' : '';
+        return `<tr${marca}>
+          ${celPrev(esc(p.pos))}
+          <td><span class="ai-col-alinha">${esc(p.padrao)}</span></td>
+          <td><span class="ai-col-alinha">${esc(p.forma)}</span></td>
+          ${celPrev(fmtVol(p.jogos))}
+          ${celPrev(fmtPrevDec(p.p_teo_pct, 2) + '%')}
+          ${celPrev(fmtVol(p.vezes))}
+          ${celPrev(fmtPrevDec(p.esperado, 2))}
+          ${celPrev(fmtPrevDif(p.diferenca))}
+          ${celPrev(p.atraso == null ? '—' : fmtVol(p.atraso))}
+          ${celPrev(fmtPrevDec(p.espera, 1))}
+          ${celPrev(p.excesso == null ? '—' : fmtPrevDif(p.excesso))}
+          ${celPrev(fmtVol(p.j10))}
+          ${celPrev(fmtVol(p.j20))}
+          ${celPrev(fmtVol(p.j50))}
+          ${celPrev(fmtVol(p.j100))}
+        </tr>`;
+      }).join('');
+    }
+    if (status) {
+      status.textContent = `${fmtVol(d.total_concursos)} concursos · ${fmtVol(d.total_padroes)} padrões · teste em ${fmtVol(d.testados)} concursos`;
+    }
+    corpo.hidden = false;
+  }
+  async function carregarPrevisaoEstrutural() {
+    if (MODALITY_KEY !== 'diadesorte') return;
+    if (!document.getElementById('aiPrevEstr')) return;
+    if (PREV_ESTR.carregando || PREV_ESTR.carregado) return;
+    const status = document.getElementById('aiPrevEstrStatus');
+    PREV_ESTR.carregando = true;
+    if (status) status.textContent = 'Calculando o teste para frente dos 85 padrões…';
+    try {
+      const r = await fetch(`${API}/previsao-estrutural`);
+      const d = await r.json();
+      if (!d.sucesso) throw new Error(d.erro || 'Falha ao calcular a previsão estrutural');
+      renderPrevisaoEstrutural(d);
+      PREV_ESTR.carregado = true;
+    } catch (e) {
+      if (status) status.textContent = e.message || String(e);
+    } finally {
+      PREV_ESTR.carregando = false;
+    }
+  }
+
   // Auto-carrega Padrões II / Combinações ao clicar na aba
   document.querySelectorAll('#aiTabs [data-bs-toggle="tab"]').forEach(btn => {
     btn.addEventListener('shown.bs.tab', () => {
@@ -7900,6 +8407,7 @@
       if (aba === 'padroes-ii') {
         if (!CAT_PAD_II.length) carregarPadroesII();
         else if (!EVO.carregado || !PAD_II_SUGESTAO_PRONTA) carregarEvolucaoPadroes();
+        carregarPrevisaoEstrutural();
       }
       if (aba === 'jogos-padrao') {
         if (!ULTIMO_RESULTADO) carregarPadroesII();
@@ -8242,6 +8750,9 @@
     PAN_SEQ.page = 1;
     renderPanSeq({ resumo: false });
   });
+  document.getElementById('aiPanSeqXlsx')?.addEventListener('click', () => {
+    baixarPanSeqXlsx();
+  });
   document.getElementById('aiPanResumoPrev')?.addEventListener('click', () => {
     if (PAN_SEQ.resumoPage > 1) { PAN_SEQ.resumoPage -= 1; renderPanResumo(); }
   });
@@ -8335,6 +8846,7 @@
       carregarPadroesII().then(() => {
         if (pad) abrirPadraoNaAba4(pad);
       });
+      carregarPrevisaoEstrutural();
     }
     if (aba0 === 'jogos-padrao') {
       const qs = new URLSearchParams(window.location.search);

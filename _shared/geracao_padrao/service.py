@@ -1042,6 +1042,10 @@ def montar_base(linhas: Sequence[Dict[str, Any]], padroes: Sequence[Dict[str, An
     }
 
 
+def _norm_padrao(texto: Any) -> str:
+    return " ".join(str(texto or "").replace(",", " ").split())
+
+
 def seis_pela_hora(
     padroes: Sequence[Dict[str, Any]],
     padrao_atual: str,
@@ -1049,10 +1053,10 @@ def seis_pela_hora(
 ) -> Tuple[int, List[Dict[str, Any]]]:
     """Os 6 padrões cuja hora (última saída + espaço médio) está mais perto do próximo concurso."""
     proximo = int(concurso or 0) + 1
-    atual = str(padrao_atual or "").strip()
+    atual = _norm_padrao(padrao_atual)
     fila: List[Tuple[int, int, int, Dict[str, Any]]] = []
     for p in padroes:
-        texto = str(p.get("padrao") or "").strip()
+        texto = _norm_padrao(p.get("padrao"))
         if not texto or texto == atual or not p.get("n"):
             continue
         if int(p.get("ocorrencias") or 0) <= 0:
@@ -1073,6 +1077,114 @@ def seis_pela_hora(
     return proximo, [row[3] for row in fila[:6]]
 
 
+def serie_numeros(
+    linhas: Sequence[Dict[str, Any]],
+    padroes: Sequence[Dict[str, Any]],
+) -> List[int]:
+    """Nº do padrão em cada concurso, do primeiro ao atual. O mesmo Nº da coluna Nº."""
+    por_texto: Dict[str, int] = {}
+    for p in padroes:
+        texto = _norm_padrao(p.get("padrao"))
+        if texto and p.get("n"):
+            por_texto[texto] = int(p["n"])
+    ordenadas = sorted(linhas, key=lambda linha: int(linha.get("concurso") or 0))
+    serie: List[int] = []
+    for linha in ordenadas:
+        pad = _norm_padrao(linha.get("padrao_inicial"))
+        if pad not in por_texto:
+            dez: List[int] = []
+            for item in linha.get("dezenas") or []:
+                try:
+                    dez.append(int(item))
+                except (TypeError, ValueError):
+                    continue
+            if dez:
+                pad = _norm_padrao(_padrao_inicial(sorted(dez)))
+        n = por_texto.get(pad)
+        if n:
+            serie.append(n)
+    return serie
+
+
+def seis_pela_sucessao(
+    padroes: Sequence[Dict[str, Any]],
+    serie: Sequence[int],
+    padrao_atual: str,
+    atual_n: Optional[int],
+    concurso: int,
+) -> List[Dict[str, Any]]:
+    """Seis números: alterna o que veio depois do Nº atual com os que estão na hora.
+
+    O Nº que acabou de sair fica de fora. Empate na sucessão desempata pela hora,
+    e depois pelo próprio número.
+    """
+    _proximo, hora_itens = seis_pela_hora(padroes, padrao_atual, concurso)
+    atual_txt = _norm_padrao(padrao_atual)
+    por_n: Dict[int, Dict[str, Any]] = {}
+    for p in padroes:
+        if not p.get("n"):
+            continue
+        texto = _norm_padrao(p.get("padrao"))
+        if not texto or texto == atual_txt:
+            continue
+        if int(p.get("ocorrencias") or 0) <= 0:
+            continue
+        por_n[int(p["n"])] = p
+
+    def distancia(n: int) -> int:
+        p = por_n.get(int(n)) or {}
+        media = p.get("intervalo_medio")
+        ultimo = p.get("ultimo_concurso")
+        if media is None or not ultimo:
+            return 10**9
+        hora = int(ultimo) + int(round(float(media)))
+        return abs(hora - (int(concurso or 0) + 1))
+
+    cont: Counter = Counter()
+    if atual_n:
+        marcado = int(atual_n)
+        for anterior, seguinte in zip(serie, serie[1:]):
+            if int(anterior) == marcado:
+                cont[int(seguinte)] += 1
+    seguidores = [
+        n
+        for n, _vezes in sorted(cont.items(), key=lambda kv: (-kv[1], distancia(kv[0]), kv[0]))
+        if n in por_n
+    ]
+    hora_ns = [int(item["n"]) for item in hora_itens if int(item["n"]) in por_n]
+    resto = sorted(por_n, key=lambda n: (distancia(n), n))
+    escolhidos: List[int] = []
+    vistos = set()
+
+    def por(n: int) -> None:
+        numero = int(n)
+        if numero in vistos or numero not in por_n or len(escolhidos) >= 6:
+            return
+        vistos.add(numero)
+        escolhidos.append(numero)
+
+    i = j = 0
+    vez_seguidor = True
+    while len(escolhidos) < 6 and (i < len(seguidores) or j < len(hora_ns)):
+        if vez_seguidor and i < len(seguidores):
+            por(seguidores[i])
+            i += 1
+        elif j < len(hora_ns):
+            por(hora_ns[j])
+            j += 1
+        elif i < len(seguidores):
+            por(seguidores[i])
+            i += 1
+        else:
+            break
+        vez_seguidor = not vez_seguidor
+    for n in resto:
+        if len(escolhidos) >= 6:
+            break
+        por(n)
+    return [{"n": n, "qtd": 1} for n in escolhidos]
+
+
 def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
     pools = []
     for i in sorted(base["pools"]):
@@ -1086,6 +1198,13 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         None,
     )
     proximo, insight_itens = seis_pela_hora(base["padroes"], padrao_atual, int(base["concurso"] or 0))
+    sucessao = seis_pela_sucessao(
+        base["padroes"],
+        base.get("serie_n") or [],
+        padrao_atual,
+        atual_n,
+        int(base["concurso"] or 0),
+    )
     if PERFIL.key == "diadesorte":
         sugestao = [{"n": n, "qtd": 1} for n in range(1, 7)]
     elif livres and all(int(p["n"]) in livres_n for p in PADROES_PADRAO):
@@ -1125,6 +1244,7 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         "ranking": list(base.get("ranking") or []),
         "meses": meses,
         "sugestao": sugestao,
+        "sugestao_sucessao": sucessao,
         "insight": {"proximo": proximo, "itens": insight_itens},
     }
 
@@ -1175,6 +1295,7 @@ class GeracaoPadraoService:
             if p.get("n_padrao")
         ]
         base = montar_base(linhas, padroes, layout_de(PERFIL.key))
+        base["serie_n"] = serie_numeros(linhas, padroes)
         base["historico"] = _historico(linhas)
         base["ranking"] = ranking_repetidas(linhas, base["leitura"]["candidatas"])
         base["forma"] = forma_seq_fin(linhas)

@@ -480,6 +480,16 @@ def register_analise_inteligentes(analise_bp: Blueprint, modality_key: str) -> N
             except Exception as e:
                 return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+        @analise_bp.route("/api/inteligentes/previsao-estrutural")
+        def api_inteligentes_previsao_estrutural():
+            """Ranking teórico dos 85 padrões e o backtest dos outros sinais."""
+            try:
+                base = request.args.get("base", "geral")
+                out = Svc.previsao_estrutural(base=base)
+                return jsonify(out), (200 if out.get("sucesso") else 500)
+            except Exception as e:
+                return jsonify({"sucesso": False, "erro": str(e)}), 500
+
     @analise_bp.route("/api/inteligentes/sequencias-sorteadas")
     def api_inteligentes_sequencias_sorteadas():
         """Concurso → Nº da sequência sorteada no padrão (aba 7)."""
@@ -487,6 +497,27 @@ def register_analise_inteligentes(analise_bp: Blueprint, modality_key: str) -> N
             base = request.args.get("base", "geral")
             out = Svc.sequencias_sorteadas(base=base)
             return jsonify(out), (200 if out.get("sucesso") else 500)
+        except Exception as e:
+            return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+    @analise_bp.route("/api/inteligentes/sequencias-sorteadas/xlsx", methods=["POST"])
+    def api_inteligentes_sequencias_sorteadas_xlsx():
+        """Excel da tabela Sequência sorteada, na ordem e no filtro enviados pela tela."""
+        try:
+            from analise_inteligentes_diadesorte.sequencia_xlsx import build_xlsx_sequencia
+
+            data = request.get_json(silent=True) or {}
+            linhas = data.get("linhas")
+            if not isinstance(linhas, list):
+                return jsonify({"sucesso": False, "erro": "Nenhuma linha para exportar."}), 400
+            blob, nome = build_xlsx_sequencia(linhas, completo=bool(data.get("completo")))
+            return Response(
+                blob,
+                mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                headers={"Content-Disposition": f'attachment; filename="{nome}"'},
+            )
+        except ValueError as e:
+            return jsonify({"sucesso": False, "erro": str(e)}), 400
         except Exception as e:
             return jsonify({"sucesso": False, "erro": str(e)}), 500
 

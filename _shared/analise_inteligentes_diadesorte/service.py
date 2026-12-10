@@ -1763,6 +1763,14 @@ class AnaliseInteligentesService:
         return montar_recorrencia(cls, base=base)
 
     @classmethod
+    def previsao_estrutural(cls, base: str = "geral") -> Dict[str, Any]:
+        """Ranking teórico dos padrões e o teste para frente dos outros sinais."""
+        from analise_inteligentes_diadesorte.previsao_estrutural import (
+            montar_previsao_estrutural,
+        )
+        return montar_previsao_estrutural(cls, base=base)
+
+    @classmethod
     def sequencias_sorteadas(cls, base: str = "geral") -> Dict[str, Any]:
         """Concurso → Nº da sequência sorteada no padrão (aba Panorama)."""
         from analise_inteligentes_diadesorte.sequencias_sorteadas import (

@@ -1,212 +1,46 @@
-Tenho alguns projetos  em python na pasta D:\projetos\python
-Tenho tambem alguns aplicativos que se concidetar ferramentas  (tools)
-
-São eles
-PATT-AudioToTxt
-PMF-MergeFiles
-PRBG-RemoveBackgroungImage
-SCEP-SistemaConversaoExcelPowerPoint
-
-Se vc olhar bem transformar audio em tx é  um servicom, mistruar arquivos  é um serviço, remover fundos de imagens assim como converter um excel em apresentação 
-por isso  preciso alinha com vc a troca da litra que inicia a app.. pela letra T de tools
-ex: aoinves de  ser..
-PATT-AudioToTxt
-PMF-MergeFiles
-PRBG-RemoveBackgroungImage
-SCEP-SistemaConversaoExcelPowerPoint
-
-seria
-
-TATT-AudioToTxt
-TMF-MergeFiles
-TRBG-RemoveBackgroungImage
-TCEP-SistemaConversaoExcelPowerPoint
-
-ASSIM consigo  identificar de imediato  que a  app se trata de um serviço (tools)
-
-esta troca vai exigir  que seja alterado vários  lugares como  mostro abaixo...
-
-PASTA  DA APP	
-STATIC/IMG	
-*.HTML/TEMPLATE	
-*_VENV	
-*.PY	
-DESKTOP/ATALHO	
-NSSM	
-NGINX	
-DOORS			
-PC DESENVOLVIMENTO													
-PC  PRODÇÃO													
-De default.conf	 Para tools.conf
-
-D:\projetos\python\PAD-AplicationsDoors\docs\Doors.xlsx e remoto https://marciofernandomaia.com.br/DOORS
-
-
-CLOUDFLARED		(farei manual) - SÓ SE TIVER  NA PRODUÇÃO
-GITHUB          (farei manual)		
-D:\projetos\python\TATT-AudioToTxt\static\img  (farei manual)
-
-
-Stop-Process -Name explorer -Force
-Start-Process explorer.exe
-
-
-		
-
-
-vc pode fazer o levantamento do que deve ser alterado  tanto no pc aqui como  no de produçção
-## PCs ENVOLVIDOS
-
-### PC DE PRODUÇÃO ATUAL — atualmente será colocado OFFLINE
-
-* Hostname: `DESKTOP-V9OCCLC`
-* IPv4: `10.0.0.10`
-* Porta da aplicação: `5051`
-* Status desejado neste momento: **OFFLINE / DESENVOLVIMENTO**
-
-### PC RESERVA — será colocado ONLINE
-
-* Hostname: `DESKTOP-JSI11HH`
-* IPv4: `10.0.0.52`
-* Porta da aplicação: `5051`
-* Status desejado neste momento: **ONLINE / ATIVO**
-
-
-
-
-96249545965013Mfm@@
-
-
-
-
-
-
-
-------------------------------------------------------------------
-vamos agora para a app  PMF-MergeFiles vamos trocar para TMF-MergeFiles
-
-Checklist da troca PATT-AudioToTxt para TATT-AudioToTxt.
-
-Feito neste PC (DESKTOP-V9OCCLC)
-
-Pasta da app: D:\projetos\python\TATT-AudioToTxt
-*.py e *.spec: TATT.py, TATT.spec
-*_venv: TATT_venv (caminhos do pyvenv.cfg e do activate)
-Atalho na pasta da app e TATT.lnk na área de trabalho
-NSSM: serviço TATT-AudioToTxt, porta 5222, automático
-Nginx: proxy saiu do default.conf e foi para tools.conf; /tatt/ no ar; /patt/ redireciona para /tatt/
-Doors: nome, caminho e nginx https://marciofernandomaia.com.br/tatt
-Plano Tools (letra T): site ?plan=tools e aba Tools de docs\Doors.xlsx
-Produção (DESKTOP-JSI11HH)
-
-Conferido: a app não está instalada lá. Se estiver, você faz as alterações e eu executo. CLOUDFLARED só se estiver na produção — não está, então não há o que alterar.
-Nginx da reserva: só comentário e alias; o bloco do TATT ficou comentado e não publica
-Manual
-
-GITHUB
-D:\projetos\python\TATT-AudioToTxt\static\img
-Atualizar os ícones da área de trabalho:
-
-Stop-Process -Name explorer -Force
-Start-Process explorer.exe
-
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\projetos\python\TATT-AudioToTxt\scripts\preparar_producao.ps1"
-------------------------
-PATT-AudioToTxt
-PMF-MergeFiles
-PRBG-RemoveBackgroungImage
-SCEP-SistemaConversaoExcelPowerPoint
-
-
-
-TATT-AudioToTxt 						(feito) 
-TMF-MergeFiles							(feito)	
-TRBG-RemoveBackgroungImage
-TCEP-SistemaConversaoExcelPowerPoint
-
-a troca de PRBG-RemoveBackgroungImage para TRBG-RemoveBackgroungImage e  esta  troca de  PMF-MergeFiles para 
-foi rapidinho.. então vou postar aqui os passos 
-
-vamos agora para a app  SCEP-SistemaConversaoExcelPowerPoint
- vamos trocar para TCEP-SistemaConversaoExcelPowerPoint inclusive la na produção.. mas vamos por  partes...tem que ser  rápido ok.. sem enrolação
-
-Checklist da troca PATT-AudioToTxt para TATT-AudioToTxt.
-
-Feito neste PC (DESKTOP-V9OCCLC)
-
-Pasta da app: D:\projetos\python\TATT-AudioToTxt
-*.py e *.spec: TATT.py, TATT.spec
-*_venv: TATT_venv (caminhos do pyvenv.cfg e do activate)
-Atalho na pasta da app e TATT.lnk na área de trabalho
-NSSM: serviço TATT-AudioToTxt, porta 5222, automático
-Nginx: proxy saiu do default.conf e foi para tools.conf; /tatt/ no ar; /patt/ redireciona para /tatt/
-Doors: nome, caminho e nginx https://marciofernandomaia.com.br/tatt
-Plano Tools (letra T): site ?plan=tools e aba Tools de docs\Doors.xlsx
-Produção (DESKTOP-JSI11HH)
-
-Conferido: a app não está instalada lá. Se estiver, você faz as alterações e eu executo. CLOUDFLARED só se estiver na produção — não está, então não há o que alterar.
-Nginx da reserva: só comentário e alias; o bloco do TATT ficou comentado e não publica
-Manual
-
-GITHUB
-D:\projetos\python\TATT-AudioToTxt\static\img
-Atualizar os ícones da área de trabalho:
-
-Stop-Process -Name explorer -Force
-Start-Process explorer.exe
-
-
-
-----------------------------------------------------------------------------------
-MELHORIAS 
-A ROTA http://127.0.0.1:5153/analise/analises-inteligentes/ ABA 4 MOSTRA QUE SÃO 85  PADRÕES (Exibindo 85 de 85 padrões)
-A ROTA http://127.0.0.1:5153/analise/analises-inteligentes/ ABA 7 MOSTRA QUE 72 PADRÕES JA SAIRAM E 13 NÃO
-NA ROTA http://127.0.0.1:5153/analise/analises-inteligentes/ o simbulo RELOAD não esta funcionando e precisa inserir um botão LIMPAR
-NA ROTA http://127.0.0.1:5153/desdobramento/ ABA Geração por padrão coluna Numero do padrão PRECISA IR ATÉ O NUMERO TOTAL 85 ATÉ PORQUE OS 13  QUE NÃO SAIRAM UMA HORA PODE SAIRA
-----------------------# PROMPT – VERIFICAÇÃO E MELHORIAS PONTUAIS
-
-Analise e verifique exclusivamente os itens solicitados abaixo, sem modificar qualquer outra funcionalidade do sistema.
-
-**ATENÇÃO: NÃO ALTERAR NADA QUE JÁ ESTEJA FUNCIONANDO.** Preserve integralmente as regras de negócio, cálculos, estrutura, layout, funcionalidades e comportamentos existentes. Não faça refatorações, mudanças desnecessárias ou melhorias fora do escopo.
-
-### 1. Rota `/analise/analises-inteligentes/` – ABA 4
-- Verificar se a exibição dos padrões está correta.
-- Atualmente apresenta: **Exibindo 85 de 85 padrões**.
-- Confirmar se os 85 padrões estão sendo considerados corretamente.
-
-### 2. Rota `/analise/analises-inteligentes/` – ABA 7
-- Verificar se a contabilização está correta.
-- Atualmente apresenta:
-  - 72 padrões que já saíram.
-  - 13 padrões que ainda não saíram.
-- Confirmar se os números correspondem ao histórico completo de concursos e se a soma totaliza os 85 padrões.
-
-### 3. Rota `/analise/analises-inteligentes/` – Botões
-- Verificar e corrigir o funcionamento do símbolo **RELOAD**, que atualmente não está funcionando.
-- Inserir um botão **LIMPAR**, permitindo limpar os filtros e seleções dessa tela, sem interferir nos dados históricos ou em outras funcionalidades.
-- Preservar o comportamento dos demais controles existentes.
-
-### 4. Rota `/desdobramento/` – ABA Geração por padrão
-- Na coluna **Número do padrão**, permitir selecionar todos os padrões existentes, de **1 até 85**.
-- Atualmente, a seleção não contempla necessariamente todos os padrões.
-- Os 13 padrões que ainda não apareceram nos concursos históricos também precisam estar disponíveis para geração, pois poderão ocorrer em concursos futuros.
-- Não limitar a geração somente aos padrões que já saíram.
-
-### ORIENTAÇÃO FINAL
-Primeiro, faça uma verificação técnica dos pontos solicitados e identifique a origem de cada problema.
-
-Depois, realize somente as correções necessárias dentro desse escopo.
-
-**Não alterar outras rotas, abas, botões, cálculos, estilos ou funcionalidades. Não modificar nada que já esteja funcionando corretamente.**
-
-Ao finalizar, apresente um resumo objetivo contendo:
-1. O que foi verificado.
-2. Quais problemas foram encontrados.
-3. O que foi corrigido.
-4. Confirmação de que os 85 padrões estão disponíveis, inclusive os 13 ainda não sorteados.
-5. Resultado dos testes realizados.
-
-Se algum item já estiver correto, apenas informe, sem modificar seu funcionamento.
-
-
-
+Quero que vc crie  um script para que eu possa abrir diariamente.
+O que este  scrit tem que fazer...
+abrir primeiramente
+http://localhost:8083/ ou https://marciofernandomaia.com.br/centralmodalidades/
+aguardar alguns segundos setado por mim em segundos
+abrir as  seguintes modalidade
+http://localhost:5152/ ou https://marciofernandomaia.com.br/centralmodalidades/m/lotofacil/
+http://localhost:5153/ ou https://marciofernandomaia.com.br/centralmodalidades/m/diadesorte/
+http://localhost:5154/ ou https://marciofernandomaia.com.br/centralmodalidades/m/lotomania/
+http://localhost:5155/ ou https://marciofernandomaia.com.br/centralmodalidades/m/quina/
+http://localhost:5156/ ou https://marciofernandomaia.com.br/centralmodalidades/m/megasena/
+http://localhost:5157/ ou https://marciofernandomaia.com.br/centralmodalidades/m/maismilionaria/
+http://localhost:5158/ ou https://marciofernandomaia.com.br/centralmodalidades/m/duplasena/
+http://localhost:5159/ ou https://marciofernandomaia.com.br/centralmodalidades/m/timemania/
+http://localhost:5160/ ou https://marciofernandomaia.com.br/centralmodalidades/m/supersete/
+
+e para cada uma delas apos efeturar a sincronizaÃ§Ã£o seguir para 
+http://localhost:5152/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/lotofacil/desdobramento/ seÃ§Ã£o "GeraÃ§Ã£o por padrÃ£o"
+http://localhost:5153/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/diadesorte/desdobramento/ seÃ§Ã£o "GeraÃ§Ã£o por padrÃ£o"
+http://localhost:5154/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/lotomania/desdobramento/ seÃ§Ã£o "GeraÃ§Ã£o por padrÃ£o"
+http://localhost:5155/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/quina/desdobramento/ seÃ§Ã£o "GeraÃ§Ã£o por padrÃ£o"
+http://localhost:5156/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/megasena/desdobramento/ seÃ§Ã£o "GeraÃ§Ã£o por padrÃ£o"
+http://localhost:5157/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/maismilionaria/desdobramento/ seÃ§Ã£o "GeraÃ§Ã£o por padrÃ£o"
+http://localhost:5158/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/duplasena/desdobramento/ seÃ§Ã£o "GeraÃ§Ã£o por padrÃ£o"
+http://localhost:5159/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/timemania/desdobramento/ seÃ§Ã£o "GeraÃ§Ã£o por padrÃ£o"
+http://localhost:5160/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/supersete/desdobramento/ seÃ§Ã£o "GeraÃ§Ã£o por padrÃ£o"
+
+
+Vou escolher as apostas manual (depois quero clicar em algo tipo Seguir/Continuar algo assim
+
+Depois que escolher manual e clicar ou em Seguir ou em Continuar
+
+Quero clicar no botÃ£o  enviar para o proximo concurso no endereÃ§o (de cada modalidade) 
+
+http://localhost:5152/central-conferencias/#concursos ou https://marciofernandomaia.com.br/centralmodalidades/m/lotofacil/central-conferencias/#concursos
+http://localhost:5153/central-conferencias/#concursos ou https://marciofernandomaia.com.br/centralmodalidades/m/diadesorte/central-conferencias/#concursos
+http://localhost:5154/central-conferencias/#concursos ou https://marciofernandomaia.com.br/centralmodalidades/m/lotomania/central-conferencias/#concursos
+http://localhost:5155/central-conferencias/#concursos ou https://marciofernandomaia.com.br/centralmodalidades/m/quina/central-conferencias/#concursos
+http://localhost:5156/central-conferencias/#concursos ou https://marciofernandomaia.com.br/centralmodalidades/m/megasena/central-conferencias/#concursos
+http://localhost:5157/central-conferencias/#concursos ou https://marciofernandomaia.com.br/centralmodalidades/m/maismilionaria/central-conferencias/#concursos
+http://localhost:5158/central-conferencias/#concursos ou https://marciofernandomaia.com.br/centralmodalidades/m/duplasena/central-conferencias/#concursos
+http://localhost:5159/central-conferencias/#concursos ou https://marciofernandomaia.com.br/centralmodalidades/m/timemania/central-conferencias/#concursos
+http://localhost:5160/central-conferencias/#concursos ou https://marciofernandomaia.com.br/centralmodalidades/m/supersete/central-conferencias/#concursos
+
+e para cada modalidade referente inserir as apostas  na seÃ§Ã£o apostas
+clicar no botÃ£o salvar... fim

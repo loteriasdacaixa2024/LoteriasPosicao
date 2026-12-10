@@ -2,14 +2,20 @@
     <div class="gp-concurso">
         <label class="small mb-0" for="gpConcursoSel">Concurso</label>
         <select id="gpConcursoSel" class="form-select form-select-sm gp-concurso-sel" title="Do concurso atual até o 1. O número é o último sorteio já saído."></select>
-        <label class="gp-cinco" for="gpCinco" title="Ligado: preenche os padrões 1 a 6, cada um com repetição 1. Desligado: a escolha do padrão fica manual.">
-            <input type="checkbox" id="gpCinco" checked>
-            Padrões 1 a 6
-        </label>
-        <label class="gp-cinco gp-liberar" for="gpLiberarAtual" title="Desligado: o padrão que acabou de sair fica bloqueado. Ligado: a geração pode repetir esse mesmo padrão.">
-            <input type="checkbox" id="gpLiberarAtual" role="switch">
-            Liberar padrão que acabou de sair
-        </label>
+        <div class="gp-modos">
+            <label class="gp-cinco" for="gpCinco" title="Preenche 1, 2, 3, 4, 5 e 6, cada um com repetição 1. São os seis padrões que mais saíram.">
+                <input type="checkbox" id="gpCinco" role="switch" checked>
+                Padrões 1 a 6
+            </label>
+            <label class="gp-cinco" for="gpSucessao" title="Seis números a partir da sucessão do Nº: o que costuma vir depois do que acabou de sair, junto com os que estão na hora. Só um preenchimento fica ligado. Os dois desligados deixam a escolha manual.">
+                <input type="checkbox" id="gpSucessao" role="switch">
+                Sucessão
+            </label>
+            <label class="gp-cinco" for="gpLiberarAtual" title="Desligado, o padrão que acabou de sair fica bloqueado. Ligado, a geração pode repetir esse padrão.">
+                <input type="checkbox" id="gpLiberarAtual" role="switch">
+                Liberar padrão
+            </label>
+        </div>
         <button type="button" class="ico-atualizar" id="gpInsightAbre" title="Recarregar a página" aria-label="Recarregar a página">
             <i class="fas fa-rotate-right" aria-hidden="true"></i>
         </button>

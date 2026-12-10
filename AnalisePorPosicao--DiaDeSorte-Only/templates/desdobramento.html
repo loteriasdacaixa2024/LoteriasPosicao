@@ -1021,6 +1021,12 @@
     }
     .gp-acoes { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: flex-start; margin: 0; }
     .gp-tabela { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .75rem; }
+    .gp-modos {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .28rem;
+    }
     .gp-cinco {
         display: inline-flex;
         align-items: center;
@@ -1031,7 +1037,31 @@
         color: var(--primary-xdark, #664a00);
         cursor: pointer;
     }
-    .gp-cinco input { width: 2.1rem; height: 1.05rem; margin: 0; cursor: pointer; accent-color: var(--primary, #c9a227); }
+    .gp-cinco input {
+        appearance: none;
+        width: 2.1rem;
+        height: 1.05rem;
+        margin: 0;
+        border: 0;
+        border-radius: 999px;
+        background: #d9d0c3;
+        position: relative;
+        cursor: pointer;
+        flex: 0 0 auto;
+    }
+    .gp-cinco input::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: .78rem;
+        height: .78rem;
+        border-radius: 50%;
+        background: #fff;
+    }
+    .gp-cinco input:checked { background: #c9a227; }
+    .gp-cinco input:checked::after { transform: translateX(1.05rem); }
+    .gp-cinco input:focus-visible { outline: 2px solid #c9a227; outline-offset: 2px; }
     .gp-tabela select.gp-mes { width: 4.6rem; text-align: center; font-weight: 800; border-radius: 999px; border: 0; }
     .gp-tabela .gp-pick { margin-right: .2rem; }
     .gp-tabela th, .gp-tabela td { text-align: center; padding: .32rem .45rem; vertical-align: middle; }

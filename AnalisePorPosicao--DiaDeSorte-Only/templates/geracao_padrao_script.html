@@ -42,16 +42,29 @@
         var el = document.getElementById('gpCinco');
         return !el || !!el.checked;
     }
+    function modoAtivo() {
+        var suc = document.getElementById('gpSucessao');
+        if (suc && suc.checked) return 'sucessao';
+        if (cincoLigado()) return 'padroes';
+        return 'manual';
+    }
     function linhasAutomaticas() {
         var atual = Number(ctx && ctx.padrao_atual_n);
-        var fonte = (ctx && ctx.sugestao && ctx.sugestao.length)
-            ? ctx.sugestao
-            : [{n: 1}, {n: 2}, {n: 3}, {n: 4}, {n: 5}, {n: 6}];
-        return fonte.map(function (p) {
+        var fonte;
+        if (modoAtivo() === 'sucessao') {
+            fonte = (ctx && ctx.sugestao_sucessao) || [];
+        } else {
+            fonte = (ctx && ctx.sugestao && ctx.sugestao.length)
+                ? ctx.sugestao
+                : [{n: 1}, {n: 2}, {n: 3}, {n: 4}, {n: 5}, {n: 6}];
+        }
+        var saida = fonte.slice(0, 6).map(function (p) {
             var n = Number(p.n);
             if (atual && n === atual && !liberarAtual()) return {n: '', qtd: 1};
             return {n: n, qtd: 1};
         });
+        while (saida.length < 6) saida.push({n: '', qtd: 1});
+        return saida;
     }
     function linhasManuais() {
         return [{n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}];
@@ -114,7 +127,9 @@
         var itens = (ctx && ctx.insight && ctx.insight.itens) || [];
         if (!itens.length || modoHistorico) return;
         var chk = document.getElementById('gpCinco');
+        var suc = document.getElementById('gpSucessao');
         if (chk) chk.checked = false;
+        if (suc) suc.checked = false;
         linhas = itens.slice(0, 6).map(function (p) { return {n: Number(p.n), qtd: 1}; });
         desenharLinhas();
     }
@@ -124,7 +139,7 @@
             linhas = opcoes.linhas.map(function (p) {
                 return {n: Number(p.n) || '', qtd: Number(p.qtd) || 0};
             });
-        } else if (!cincoLigado()) {
+        } else if (modoAtivo() === 'manual') {
             linhas = linhasManuais();
         } else {
             linhas = linhasAutomaticas();
@@ -391,12 +406,20 @@
         desenharLinhas();
         marcarSeta();
     });
-    var cincoEl = document.getElementById('gpCinco');
-    if (cincoEl) cincoEl.addEventListener('change', function () {
+    function aplicarModo(origem) {
         if (modoHistorico || !ctx) return;
-        linhas = cincoLigado() ? linhasAutomaticas() : linhasManuais();
+        var cinco = document.getElementById('gpCinco');
+        var suc = document.getElementById('gpSucessao');
+        if (origem === 'padroes' && cinco && cinco.checked && suc) suc.checked = false;
+        if (origem === 'sucessao' && suc && suc.checked && cinco) cinco.checked = false;
+        limparAvisoBloqueado();
+        linhas = modoAtivo() === 'manual' ? linhasManuais() : linhasAutomaticas();
         desenharLinhas();
-    });
+    }
+    var cincoEl = document.getElementById('gpCinco');
+    if (cincoEl) cincoEl.addEventListener('change', function () { aplicarModo('padroes'); });
+    var sucessaoEl = document.getElementById('gpSucessao');
+    if (sucessaoEl) sucessaoEl.addEventListener('change', function () { aplicarModo('sucessao'); });
     var liberarEl = document.getElementById('gpLiberarAtual');
     if (liberarEl) liberarEl.addEventListener('change', function () {
         if (modoHistorico || !ctx) return;
@@ -404,7 +427,7 @@
         lerLinhas();
         if (liberarAtual()) {
             limparAvisoBloqueado();
-            if (cincoLigado() && atual) {
+            if (modoAtivo() !== 'manual' && atual) {
                 var auto = linhasAutomaticas();
                 linhas = linhas.map(function (item, i) {
                     if (item.n === '' && auto[i] && auto[i].n !== '') return {n: auto[i].n, qtd: item.qtd || 1};
@@ -733,7 +756,7 @@
         return [].map.call(document.querySelectorAll('#gpReps input:checked'), function (el) { return Number(el.value); });
     }
     function travarEdicao(travar) {
-        [].forEach.call(raiz.querySelectorAll('#gpLinhas input, #gpLinhas select, #gpReps input'), function (el) {
+        [].forEach.call(raiz.querySelectorAll('#gpLinhas input, #gpLinhas select, #gpReps input, #gpCinco, #gpSucessao, #gpLiberarAtual'), function (el) {
             el.disabled = !!travar;
         });
         [].forEach.call(raiz.querySelectorAll('#gpLinhas tr'), function (tr) {

@@ -159,6 +159,7 @@
         white-space: normal;
         line-height: 1.25;
     }
+    #rg-res-folha .rg-lbl-vermelho { color: #c0392b; }
     #rg-res-folha td {
         font-weight: 400;
         text-align: left;
@@ -709,6 +710,22 @@
         if (i < 0) return esc(s);
         return '<strong class="rg-conta">' + esc(s.slice(0, i)) + '</strong>' + esc(s.slice(i));
     }
+    function fmtMilhar(n, tracoSeZero) {
+        if (n == null || n === '') return '—';
+        const num = Number(n);
+        if (!Number.isFinite(num)) return '—';
+        if (tracoSeZero && !num) return '—';
+        const neg = num < 0;
+        const digits = String(Math.trunc(Math.abs(num)));
+        const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return esc((neg ? '-' : '') + grouped);
+    }
+    function linhasSequenciaSorteada(data) {
+        if (!data.tem_sequencia_sorteada) return '';
+        return linha('<span class="rg-lbl-vermelho">Número:</span>', fmtMilhar(data.numero_padrao, false))
+            + linha('Jogos:', fmtMilhar(data.jogos_padrao, true))
+            + linha('Sequência:', fmtMilhar(data.sequencia_n, true));
+    }
     function blocoQtd(linhas) {
         return (linhas || []).map(function (t) {
             return '<span class="rg-res-linha">' + qtdLinha(t) + '</span>';
@@ -829,11 +846,12 @@
             + linha('Finais iguais:', qtdLinha(data.finais))
             + linha('Diagonais:', qtdLinha(data.diagonais))
             + linha('Dígitos:', qtdLinha(data.digitos))
-            + linha('Gaps:', gaps(data.gaps_classificado, 'Classificado') + gaps(data.gaps_ordem, 'Ordem de Sorteio'))
-            + linha('Soma:', esc(data.soma))
-            + linha(colunas ? 'Colunas:' : 'Padrão Inicial:', esc(data.padrao))
+            + linhasSequenciaSorteada(data)
+            + linha(colunas ? 'Colunas:' : '<span class="rg-lbl-vermelho">Padrão Inicial:</span>', esc(data.padrao))
             + (data.padrao_final ? linha('Padrão Final:', esc(data.padrao_final)) : '')
             + (data.situacao ? linha('Situação:', esc(data.situacao)) : '')
+            + linha('Gaps:', gaps(data.gaps_classificado, 'Classificado') + gaps(data.gaps_ordem, 'Ordem de Sorteio'))
+            + linha('Soma:', esc(data.soma))
             + linha('Geometria Analítica:', esc(data.geometria))
             + linha('Régua:', esc(data.regua))
             + '</table>'

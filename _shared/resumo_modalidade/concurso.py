@@ -262,6 +262,44 @@ def _texto_situacao(rows: Sequence[Dict[str, Any]], idx: int) -> str:
     return f"{sit} — este padrão ainda não repetiu"
 
 
+def _inteiro_ou_nada(valor: Any) -> Optional[int]:
+    if valor is None or valor == "":
+        return None
+    try:
+        return int(valor)
+    except (TypeError, ValueError):
+        return None
+
+
+def _sequencia_sorteada_do_concurso(modality_key: str, concurso: int) -> Dict[str, Optional[int]]:
+    """Nº, Jogos e Sequência da seção Sequência sorteada em cada concurso.
+
+    Reusa o cálculo já cacheado do Panorama. Não altera essa seção.
+    """
+    vazio = {"numero_padrao": None, "jogos_padrao": None, "sequencia_n": None}
+    try:
+        from analise_inteligentes_diadesorte.service import make_inteligentes_service
+
+        payload = make_inteligentes_service(modality_key).sequencias_sorteadas(base="geral")
+    except Exception:
+        return vazio
+    if not payload.get("sucesso"):
+        return vazio
+    alvo = int(concurso)
+    row = None
+    for item in payload.get("linhas") or []:
+        if _inteiro_ou_nada(item.get("concurso")) == alvo:
+            row = item
+            break
+    if not row:
+        return vazio
+    return {
+        "numero_padrao": _inteiro_ou_nada(row.get("n_padrao")),
+        "jogos_padrao": _inteiro_ou_nada(row.get("jogos_possiveis")),
+        "sequencia_n": _inteiro_ou_nada(row.get("sequencia_n")),
+    }
+
+
 def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[str, Any]:
     """Um concurso. A lista `itens` já sai na ordem em que a página mostra."""
     key = (modality_key or "").strip().lower()
@@ -353,7 +391,7 @@ def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[
         from diadesorte.meses_cores import cor_do_mes
 
         mes_cor = cor_do_mes(mes_nome=nome_mes)
-    return {
+    saida = {
         "sucesso": True,
         "concurso": int(alvo["concurso"]),
         "concursos": [int(s["concurso"]) for s in rows],
@@ -408,6 +446,10 @@ def retrato_concurso(modality_key: str, concurso: Optional[int] = None) -> Dict[
             leitura="coluna a coluna" if colunas else "na ordem de sorteio",
         ),
     }
+    if key == "diadesorte":
+        saida["tem_sequencia_sorteada"] = True
+        saida.update(_sequencia_sorteada_do_concurso(key, int(alvo["concurso"])))
+    return saida
 
 
 def retrato_dezenas(
