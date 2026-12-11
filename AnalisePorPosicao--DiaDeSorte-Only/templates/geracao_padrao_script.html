@@ -603,6 +603,11 @@
             var el = document.getElementById(id);
             if (el) el.disabled = !on;
         });
+        var envio = document.getElementById('gpConferencia');
+        if (envio) {
+            envio.hidden = !on;
+            envio.disabled = !on;
+        }
         var wrap = document.getElementById('gpTodasWrap');
         if (wrap) wrap.hidden = !on;
         if (on) syncTodas();
@@ -751,6 +756,49 @@
             return (a.dezenas_txt || '') + ' · conc. ' + (a.concurso_historico || '?') + (a.data_historico ? ' · ' + a.data_historico : '');
         }).join(' | ');
     });
+    function linhasGeradas() {
+        var lista = [];
+        var vistas = {};
+        ['A', 'B'].forEach(function (chave) {
+            (saida[chave].lista || []).slice().sort(function (a, b) {
+                return Number(a.ordem) - Number(b.ordem);
+            }).forEach(function (ap) { lista.push(ap); });
+        });
+        return textoDe(lista).split('\n').map(function (l) { return l.trim(); }).filter(function (l) {
+            if (!l || vistas[l]) return false;
+            vistas[l] = true;
+            return true;
+        });
+    }
+    function enviarConferencia() {
+        var botao = document.getElementById('gpConferencia');
+        var aviso = document.getElementById('gpAvisos');
+        var linhas = linhasGeradas();
+        if (!linhas.length) {
+            aviso.textContent = 'Não há apostas geradas para enviar.';
+            return;
+        }
+        var referencia = Number((ctx && ctx.concurso) || (document.getElementById('gpConcurso') || {}).textContent);
+        if (!referencia) {
+            aviso.textContent = 'Não foi possível identificar o concurso de referência.';
+            return;
+        }
+        try {
+            sessionStorage.setItem('gp_envio_conferencia', JSON.stringify({
+                concurso: referencia + 1,
+                linhas: linhas,
+                origem: 'geracao_padrao'
+            }));
+        } catch (err) {
+            aviso.textContent = 'Não foi possível preparar o envio para a conferência.';
+            return;
+        }
+        if (botao) botao.disabled = true;
+        aviso.textContent = linhas.length + ' apostas a caminho do concurso ' + (referencia + 1) + '.';
+        window.location.assign('/central-conferencias/#concursos');
+    }
+    var btnConferencia = document.getElementById('gpConferencia');
+    if (btnConferencia) btnConferencia.addEventListener('click', enviarConferencia);
 
     function repetidasMarcadas() {
         return [].map.call(document.querySelectorAll('#gpReps input:checked'), function (el) { return Number(el.value); });

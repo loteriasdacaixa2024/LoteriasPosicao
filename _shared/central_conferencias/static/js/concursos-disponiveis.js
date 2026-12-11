@@ -4,6 +4,7 @@
 (function (global) {
     const API = '/central-conferencias/api/conferencia-apostas';
     const ESCOPO_PESQUISA_KEY = 'cd-escopo-pesquisa';
+    const ENVIO_GERACAO_KEY = 'gp_envio_conferencia';
     let concursosDisponiveis = [];
     let concursosSelecionados = [];
     let apostaCarregada = { numero: null, texto: '', existe: false };
@@ -790,6 +791,131 @@
         el('cdBtnRecarregarTopo')?.addEventListener('click', carregarConcursos);
     }
 
+    function chaveAposta(linha) {
+        const meses = {
+            jan: 'jan', janeiro: 'jan',
+            fev: 'fev', fevereiro: 'fev',
+            mar: 'mar', marco: 'mar',
+            abr: 'abr', abril: 'abr',
+            mai: 'mai', maio: 'mai',
+            jun: 'jun', junho: 'jun',
+            jul: 'jul', julho: 'jul',
+            ago: 'ago', agosto: 'ago',
+            set: 'set', setembro: 'set',
+            out: 'out', outubro: 'out',
+            nov: 'nov', novembro: 'nov',
+            dez: 'dez', dezembro: 'dez'
+        };
+        const partes = String(linha || '').trim().toLowerCase().replace(/ç/g, 'c').split(/\s+/).filter(Boolean);
+        const nums = [];
+        let mes = '';
+        partes.forEach(parte => {
+            if (/^\d+$/.test(parte)) {
+                const n = parseInt(parte, 10);
+                if (n >= 1 && n <= 31) nums.push(n);
+                return;
+            }
+            if (meses[parte]) mes = meses[parte];
+        });
+        if (!nums.length) return '';
+        nums.sort((a, b) => a - b);
+        const corpo = nums.map(n => String(n).padStart(2, '0')).join(' ');
+        return mes ? `${corpo}|${mes}` : corpo;
+    }
+
+    function hintApostasPronta(texto) {
+        return /^Nenhuma aposta salva neste concurso\./.test(texto)
+            || /^\d+ aposta\(s\) salvas neste concurso\./.test(texto);
+    }
+
+    function lerEnvioGeracao() {
+        let bruto = '';
+        try {
+            bruto = sessionStorage.getItem(ENVIO_GERACAO_KEY) || '';
+            if (!bruto) return null;
+            sessionStorage.removeItem(ENVIO_GERACAO_KEY);
+            const dados = JSON.parse(bruto);
+            const concurso = parseInt(dados && dados.concurso, 10);
+            const linhas = Array.isArray(dados && dados.linhas)
+                ? dados.linhas.map(linha => String(linha).trim()).filter(Boolean)
+                : [];
+            if (!concurso || !linhas.length) return null;
+            return { concurso, linhas };
+        } catch (e) {
+            if (bruto) {
+                try { sessionStorage.setItem(ENVIO_GERACAO_KEY, bruto); } catch (err) { /* a página segue sem o envio */ }
+            }
+            return null;
+        }
+    }
+
+    function guardarEnvioGeracao(envio) {
+        try {
+            sessionStorage.setItem(ENVIO_GERACAO_KEY, JSON.stringify({
+                concurso: envio.concurso,
+                linhas: envio.linhas,
+                origem: 'geracao_padrao'
+            }));
+        } catch (e) { /* sem o rascunho, a mensagem na página explica o que faltou */ }
+    }
+
+    async function esperarEditorApostas(concurso) {
+        const limite = Date.now() + 30000;
+        while (Date.now() < limite) {
+            const n = parseInt(el('cdNumeroNovo')?.value, 10);
+            const hint = (el('cdHintSalvas')?.textContent || '').trim();
+            if (n === concurso && hintApostasPronta(hint)) return hint;
+            await new Promise(resolve => setTimeout(resolve, 200));
+        }
+        return '';
+    }
+
+    async function consumirEnvioGeracao() {
+        const envio = lerEnvioGeracao();
+        if (!envio) return;
+        const input = el('cdNumeroNovo');
+        const btn = el('cdBtnSalvarApostas');
+        if (!input || !btn) {
+            guardarEnvioGeracao(envio);
+            definirStatusSalvar('Não encontrei a seção de apostas para receber a geração.', false);
+            return;
+        }
+        const hintAtual = (el('cdHintSalvas')?.textContent || '').trim();
+        const numeroAtualInput = parseInt(input.value, 10);
+        if (numeroAtualInput !== envio.concurso || !hintApostasPronta(hintAtual)) {
+            input.value = String(envio.concurso);
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        const hint = await esperarEditorApostas(envio.concurso);
+        if (!hint) {
+            guardarEnvioGeracao(envio);
+            definirStatusSalvar(`O concurso ${envio.concurso} não terminou de carregar. As apostas geradas continuam guardadas para a próxima abertura desta aba.`, false);
+            return;
+        }
+        const atuais = coletarLinhas(false);
+        const vistas = new Set(atuais.map(chaveAposta));
+        const novas = [];
+        envio.linhas.forEach(linha => {
+            const chave = chaveAposta(linha);
+            if (!chave || vistas.has(chave)) return;
+            vistas.add(chave);
+            novas.push(String(linha).trim().replace(/\s+/g, ' '));
+        });
+        if (!novas.length) {
+            definirStatusSalvar(`As ${envio.linhas.length} apostas geradas já estavam no concurso ${envio.concurso}. Nenhuma linha foi repetida.`, true);
+            return;
+        }
+        aplicarLinhas(atuais.concat(novas), false);
+        const rotulo = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        if (atuais.length && !rotulo.includes('Atualizar apostas')) {
+            guardarEnvioGeracao(envio);
+            definirStatusSalvar('As apostas novas estão no editor, mas o botão Atualizar apostas não estava disponível. Nada foi gravado.', false);
+            return;
+        }
+        definirStatusSalvar(`Inserindo ${novas.length} aposta(s) no concurso ${envio.concurso}.`, true);
+        btn.click();
+    }
+
     function init() {
         if (_inicializado) {
             carregarConcursos();
@@ -801,6 +927,7 @@
         renderLista([]);
         sugerirProximoConcurso();
         carregarIndice().finally(() => carregarConcursos());
+        consumirEnvioGeracao();
     }
 
     global.ConcursosDisponiveis = { init, recarregar: carregarConcursos };
