@@ -61,6 +61,8 @@ ABAS: Tuple[AbaSpec, ...] = (
         icone="fas fa-exchange-alt",
         ordem=4,
         service_cls=DiferencialCruzadoAba,
+        # Super Sete é posicional (7 colunas, dígito repetível): sem dezenas distintas, sem ordem crescente.
+        modalidades=_MODS_ESTUDOS - {"supersete"},
     ),
     AbaSpec(
         id="soma-digitos",
@@ -69,6 +71,8 @@ ABAS: Tuple[AbaSpec, ...] = (
         icone="fas fa-plus-circle",
         ordem=5,
         service_cls=SomaDigitosAba,
+        # Em Super Sete cada número já é um dígito: a soma dos algarismos repete o próprio número.
+        modalidades=_MODS_ESTUDOS - {"supersete"},
     ),
     AbaSpec(
         id="combinacoes",

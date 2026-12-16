@@ -1,71 +1,25 @@
-﻿# Abre a central, entra na Geração por padrão, espera o ajuste manual e clica em Gerar.
-# O envio para a conferência é feito na página. O script só espera esse clique.
-# A próxima modalidade entra na lista abaixo. Hoje a operação termina no Dia de Sorte.
+# Abre a central, entra na Geração por padrão e aguarda você gerar e enviar na página.
+# Depois de Gerar, se a página não tiver envio para conferência, o script encerra.
+# Este arquivo é só da Quina.
+# A central já precisa estar aberta. Quem garante isso é CriarApostas.bat:
+# ele executa iniciar_lp.bat, confirma que a página respondeu e só então chama este arquivo.
 $ErrorActionPreference = 'Stop'
 
 if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
     $hostPath = (Get-Process -Id $PID).Path
-    $filho = Start-Process -FilePath $hostPath -ArgumentList @('-NoProfile', '-STA', '-File', $PSCommandPath) -Wait -PassThru
+    $filho = Start-Process -FilePath $hostPath -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', $PSCommandPath) -Wait -PassThru
     exit $filho.ExitCode
 }
 
 $Porta = 9333
 $Central = 'http://localhost:8083/'
 $Modalidades = @(
-    @{ Nome = 'Dia de Sorte'; Url = 'http://localhost:5153/desdobramento/?aba=geracao' }
+    @{ Nome = 'Quina'; Url = 'http://localhost:5155/desdobramento/?aba=geracao' }
 )
-$Perfil = Join-Path $env:LOCALAPPDATA 'CriandoApostas\edge'
+$Perfil = Join-Path $env:LOCALAPPDATA 'CriarApostas\edge'
 $script:CdpId = 0
 $script:Ws = $null
 $script:Cts = $null
-
-function Show-Aviso {
-    param([string]$Texto, [string]$Titulo = 'Criando apostas')
-    Add-Type -AssemblyName System.Windows.Forms
-    [System.Windows.Forms.MessageBox]::Show(
-        $Texto,
-        $Titulo,
-        [System.Windows.Forms.MessageBoxButtons]::OK,
-        [System.Windows.Forms.MessageBoxIcon]::Information
-    ) | Out-Null
-}
-
-function Read-Continuar {
-    param([string]$Texto)
-    Write-Host ''
-    Write-Host $Texto
-    Write-Host ''
-    Write-Host '  1 - Continuar'
-    Write-Host '  2 - Fechar'
-    Write-Host ''
-    Write-Host 'O script fica parado nesta escolha. Configure a página e só então digite 1.'
-    while ($true) {
-        $escolha = (Read-Host 'Escolha').Trim()
-        switch ($escolha) {
-            '1' { return $true }
-            '2' { return $false }
-            default { Write-Host 'Digite 1 para continuar ou 2 para fechar.' }
-        }
-    }
-}
-
-function Read-EnvioManual {
-    param([string]$Nome)
-    Write-Host ''
-    Write-Host "Geração de $Nome concluída. O botão Enviar apostas para conferência está na página."
-    Write-Host ''
-    Write-Host '  1 - Aguarde eu enviar manualmente'
-    Write-Host '  2 - Fechar'
-    Write-Host ''
-    while ($true) {
-        $escolha = (Read-Host 'Escolha').Trim()
-        switch ($escolha) {
-            '1' { return $true }
-            '2' { return $false }
-            default { Write-Host 'Digite 1 para aguardar o envio manual ou 2 para fechar.' }
-        }
-    }
-}
 
 function Get-Navegador {
     $candidatos = @(
@@ -105,7 +59,7 @@ function Wait-Depuracao {
             Start-Sleep -Milliseconds 400
         }
     }
-    throw 'O navegador não abriu a porta de automação. Feche uma janela antiga do Criando apostas e rode de novo.'
+    throw 'O navegador não abriu a porta de automação. Feche uma janela antiga do Criar Apostas e rode de novo.'
 }
 
 function Open-Navegador {
@@ -259,7 +213,7 @@ function Assert-Servicos {
             $resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 20
             if ($resp.StatusCode -ne 200) { throw "HTTP $($resp.StatusCode)" }
         } catch {
-            throw "Não consegui abrir $url. O serviço desta página precisa estar no ar. $($_.Exception.Message)"
+            throw "Não consegui abrir $url. A central precisa já estar no ar: execute CriarApostas.bat, que sobe iniciar_lp.bat e só continua depois que a página responde. $($_.Exception.Message)"
         }
     }
 }
@@ -357,30 +311,10 @@ try {
         if (-not ($pagina -and $pagina.pronto)) {
             throw "A página de $($mod.Nome) não ficou pronta. Confira se a aba Geração por padrão abriu e se os padrões apareceram."
         }
-        Write-Host "Concurso de referência $($pagina.concurso). Aguardando o ajuste manual."
+        Write-Host "Concurso de referência $($pagina.concurso)."
+        Write-Host "Ajuste o que precisar e clique em Gerar na página. O script não gera automaticamente."
 
-        $textoContinuar = 'A geração por padrão está aberta. Ajuste o que precisar. O Gerar só acontece depois da opção Continuar.'
-        $seguir = $false
-        while ($true) {
-            if (-not (Read-Continuar $textoContinuar)) {
-                Write-Host 'Interrompido antes de gerar.'
-                exit 0
-            }
-            $agora = Invoke-Js $ExprGeracao
-            if ($agora -and -not $agora.gerarOff) { $seguir = $true; break }
-            $textoContinuar = 'O botão Gerar está desativado. Selecione o concurso atual para voltar à geração ao vivo e clique em Continuar.'
-        }
-        if (-not $seguir) { exit 0 }
-
-        $clique = Invoke-Js $ExprClicar
-        if (-not ($clique -and $clique.ok)) {
-            $motivo = 'Não foi possível clicar em Gerar.'
-            if ($clique -and $clique.motivo) { $motivo = [string]$clique.motivo }
-            throw $motivo
-        }
-        Write-Host 'Gerar acionado. Aguardando as apostas.'
-
-        $fim = Wait-Js -Expr $ExprGerando -Segundos 600 -Espera 'A geração ainda está em andamento.'
+        $fim = Wait-Js -Expr $ExprGerando -Segundos 3600 -Espera 'Aguardando você gerar as apostas na página.'
         if (-not ($fim -and $fim.pronto)) {
             throw 'A geração não terminou no tempo esperado. A página continua aberta.'
         }
@@ -388,16 +322,14 @@ try {
             $detalhe = @($fim.badge, $fim.avisos) | Where-Object { $_ }
             $junto = ($detalhe -join ' ')
             if (-not $fim.temBotao) {
-                throw "A geração respondeu ($junto), mas o botão Enviar apostas para conferência não está na página. Atualize com Ctrl+F5."
+                Write-Host "Geração de $($mod.Nome) concluída. Esta página não envia para a conferência."
+                continue
             }
             Write-Host "Geração sem envio: $junto"
             continue
         }
         if ($fim.avisos) { Write-Host $fim.avisos }
-        if (-not (Read-EnvioManual $mod.Nome)) {
-            Write-Host 'Operação encerrada sem aguardar o envio.'
-            exit 0
-        }
+        Write-Host "Geração de $($mod.Nome) concluída. Aguardando envio para conferência."
         Wait-EnvioManual
         Write-Host "$($mod.Nome) concluído."
     }
@@ -406,7 +338,6 @@ try {
 } catch {
     $mensagem = $_.Exception.Message
     Write-Host "ERRO: $mensagem"
-    try { Show-Aviso $mensagem } catch {}
     exit 1
 } finally {
     if ($script:Ws) {

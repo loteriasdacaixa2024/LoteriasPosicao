@@ -7,6 +7,7 @@
     const API = window.__ASD_API__ || root.dataset.api;
     const UI = window.__ASD_UI__ || {};
 
+    const LBL_DZ = UI.posicional ? 'Colunas 1 a 7' : 'Dezenas';
     let base = 'geral';
     let janela = UI.janela_default != null ? UI.janela_default : 0;
     let loaded = { somas: false, digitos: false };
@@ -200,7 +201,7 @@
             <div class="table-responsive">
                 <table class="table table-sm table-bordered asd-table mb-0" id="asdTabelaHist">
                     <thead><tr>
-                        ${htmlTh('hist', 'concurso', 'Concurso')}${htmlTh('hist', 'dezenas', 'Dezenas')}${htmlTh('hist', 'soma', 'Soma')}${htmlTh('hist', 'faixa', 'Faixa')}${htmlTh('hist', 'par_impar', 'Par/Ímpar')}
+                        ${htmlTh('hist', 'concurso', 'Concurso')}${htmlTh('hist', 'dezenas', LBL_DZ)}${htmlTh('hist', 'soma', 'Soma')}${htmlTh('hist', 'faixa', 'Faixa')}${htmlTh('hist', 'par_impar', 'Par/Ímpar')}
                     </tr></thead>
                     <tbody id="asdBodyHist">${htmlHist(histData)}</tbody>
                 </table>
@@ -265,7 +266,7 @@
             <div class="table-responsive">
                 <table class="table table-sm table-bordered asd-table mb-0">
                     <thead><tr>
-                        ${htmlTh('media', 'concurso', 'Concurso')}${htmlTh('media', 'data', 'Data')}${htmlTh('media', 'dezenas', 'Dezenas')}${htmlTh('media', 'soma', 'Soma')}${htmlTh('media', 'status', 'Classificação')}
+                        ${htmlTh('media', 'concurso', 'Concurso')}${htmlTh('media', 'data', 'Data')}${htmlTh('media', 'dezenas', LBL_DZ)}${htmlTh('media', 'soma', 'Soma')}${htmlTh('media', 'status', 'Classificação')}
                     </tr></thead>
                     <tbody>${rows || '<tr><td colspan="5" class="text-muted">Sem dados</td></tr>'}</tbody>
                 </table>
@@ -352,7 +353,7 @@
             <div class="table-responsive">
                 <table class="table table-sm table-bordered asd-table tabela-ordenavel mb-0">
                     <thead><tr>
-                        <th>Concurso</th><th>Dezenas</th><th>Dígitos</th><th>Qtd.</th><th>Soma</th>
+                        <th>Concurso</th><th>${LBL_DZ}</th><th>Dígitos</th><th>Qtd.</th><th>Soma</th>
                     </tr></thead>
                     <tbody>${hist || '<tr><td colspan="5" class="text-muted">Sem dados</td></tr>'}</tbody>
                 </table>

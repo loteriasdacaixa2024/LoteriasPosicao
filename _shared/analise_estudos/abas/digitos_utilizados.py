@@ -147,7 +147,11 @@ class DigitosUtilizadosAba:
             "meta_bases": Base.meta_bases(),
             "links": {
                 **links,
-                "soma_digitos": f"{links.get('analises_gerais', '')}?aba=soma-digitos",
+                "soma_digitos": (
+                    links.get("somas_digitos", "/analise/somas-digitos/")
+                    if modality_key == "supersete"
+                    else f"{links.get('analises_gerais', '')}?aba=soma-digitos"
+                ),
                 "classificacao": f"{links.get('analises_gerais', '')}?aba=classificacao-numeros",
             },
         }

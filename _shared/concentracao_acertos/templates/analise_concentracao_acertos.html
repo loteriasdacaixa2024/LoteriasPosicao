@@ -70,7 +70,7 @@
                 <div class="small text-muted">Último sorteio</div>
                 <div class="small">Concurso <strong>{{ ultimo_sorteio.concurso }}</strong>{% if ultimo_sorteio.data %} · {{ ultimo_sorteio.data }}{% endif %}</div>
                 <div class="d-flex flex-wrap gap-1 justify-content-end mt-1">
-                    {% for d in ultimo_sorteio.dezenas %}<span class="dez-ball-mini">{{ '%02d'|format(d) }}</span>{% endfor %}
+                    {% for d in ultimo_sorteio.dezenas %}<span class="dez-ball-mini">{{ d if modality_key == 'supersete' else '%02d'|format(d) }}</span>{% endfor %}
                     {% if ultimo_sorteio.mes_abrev %}
                     <span class="cc-mes-badge mes-nome-{{ ultimo_sorteio.mes_nome|default('') }}">{{ ultimo_sorteio.mes_abrev }}</span>
                     {% endif %}
@@ -252,7 +252,7 @@
             const n = parseInt(d, 10);
             const hit = acertadas.has(n);
             return '<span class="dez-ball-mini ' + (hit ? 'cc-hit' : 'cc-miss') + '">'
-                + String(n).padStart(2, '0') + '</span>';
+                + {% if modality_key == 'supersete' %}String(n){% else %}String(n).padStart(2, '0'){% endif %} + '</span>';
         }).join('') + '</span>';
     }
 

@@ -17,7 +17,9 @@ from geradores_elite.validacao.validador_global import (
     ValidadorGeradoresElite,
     _extrair_dezenas,
     _load_model,
+    _chave_legivel,
     _normalizar_chave,
+    _posicional,
     dezenas_padrao_sorteio,
 )
 
@@ -60,7 +62,7 @@ def carregar_mapa_historico_detalhado(
         dz = fn(s)
         if not dz:
             continue
-        chave = frozenset(int(x) for x in dz)
+        chave = _normalizar_chave(dz, _posicional(key))
         mapa[chave].append({
             "concurso": int(getattr(s, "concurso", 0) or 0),
             "data": getattr(s, "data", "") or "",
@@ -168,7 +170,7 @@ def anotar_e_aplicar_politica(
         if dz is None:
             mantidas.append(item)
             continue
-        chave = _normalizar_chave(dz)
+        chave = _normalizar_chave(dz, _posicional(modality))
         ocorrencias = mapa.get(chave) or []
         if isinstance(item, dict):
             novo = dict(item)
@@ -184,7 +186,7 @@ def anotar_e_aplicar_politica(
             novo["historico_ocorrencias"] = list(ocorrencias)
             novo["modalidade_historico"] = modality
             ja_sorteadas_itens.append({
-                "dezenas": sorted(chave),
+                "dezenas": _chave_legivel(chave),
                 "concurso": ultima.get("concurso"),
                 "data": ultima.get("data") or "",
                 "ocorrencias": len(ocorrencias),

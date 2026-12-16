@@ -6,7 +6,9 @@
 
   const API = window.__GC_API__ || root.dataset.api;
   const SPEC = window.__GC_SPEC__ || {};
-  const padW = Math.max(2, Number(SPEC.pad_width) > 0 ? Number(SPEC.pad_width) : 2);
+  // Super Sete: 7 colunas, número de 0 a 9 em cada uma, só a ordem do sorteio (sem zero à esquerda).
+  const POS = !!SPEC.posicional;
+  const padW = POS ? 1 : Math.max(2, Number(SPEC.pad_width) > 0 ? Number(SPEC.pad_width) : 2);
 
   let base = 'geral';
   let janela = SPEC.janela_default != null ? Number(SPEC.janela_default) : 0;
@@ -129,12 +131,16 @@
     s1Data = s1;
     const ult = s1.ultimo || {};
     if (kpis && !keepKpis) {
-      kpis.innerHTML = [
+      const kpiLista = POS ? [
+        { label: 'Concursos', valor: s1.total_concursos ?? '—' },
+        { label: 'Último concurso (colunas 1 a 7)', valor: padLista(ult.dezenas_sorteio) || ult.dezenas_sorteio_fmt || '—' },
+      ] : [
         { label: 'Concursos', valor: s1.total_concursos ?? '—' },
         { label: 'Último classificado', valor: padLista(ult.dezenas_classificado || ult.dezenas) || ult.dezenas_fmt || '—' },
         { label: 'Último ordem sorteio', valor: padLista(ult.dezenas_sorteio) || ult.dezenas_sorteio_fmt || '—' },
         { label: 'Leituras iguais', valor: `${s1.coincidem ?? 0} / ${s1.total_concursos ?? 0}` },
-      ].map((k) => `
+      ];
+      kpis.innerHTML = kpiLista.map((k) => `
         <div class="col-6 col-md-3">
           <div class="gc-kpi"><div class="lbl">${k.label}</div><div class="val">${k.valor}</div></div>
         </div>`).join('');
@@ -145,8 +151,8 @@
       <tr class="${t.recomendado ? 'gc-rec' : ''}">
         <td>${t.rank ?? ''}</td>
         <td>${padraoHtml(t.padrao, t.gaps)}</td>
-        <td>${fonteLabel(t.fonte)}</td>
-        <td>${t.freq_classificado || 0}</td>
+        ${POS ? '' : `<td>${fonteLabel(t.fonte)}</td>
+        <td>${t.freq_classificado || 0}</td>`}
         <td>${t.freq_sorteio || 0}</td>
         <td><strong>${t.score}</strong></td>
       </tr>`).join('');
@@ -163,9 +169,9 @@
         <td>${row.concurso ?? '—'}</td>
         <td>${toksDezenas(row.dezenas_sorteio)}</td>
         <td>${gapsHtml(row.gaps_sorteio, 'sorteio')}</td>
-        <td>${toksDezenas(row.dezenas_classificado || row.dezenas)}</td>
+        ${POS ? '' : `<td>${toksDezenas(row.dezenas_classificado || row.dezenas)}</td>
         <td>${gapsHtml(row.gaps_classificado || row.gaps)}</td>
-        <td><span class="badge ${eq ? 'gc-eq' : 'gc-diff'}">${eq ? 'iguais' : 'diferem'}</span></td>
+        <td><span class="badge ${eq ? 'gc-eq' : 'gc-diff'}">${eq ? 'iguais' : 'diferem'}</span></td>`}
       </tr>`;
     }).join('');
 
@@ -173,37 +179,41 @@
       corpo.innerHTML = `
         <div class="mb-3">
           <div class="gc-col-title">Ranking comparativo — escolha das sequências</div>
-          <p class="small text-muted mb-1">Score = vezes no classificado + vezes na ordem de sorteio, com bônus se o mesmo padrão aparece nas duas. Clique no título da coluna para ordenar.</p>
+          <p class="small text-muted mb-1">${POS
+            ? 'Cada gap é a diferença entre o número de uma coluna e o da coluna anterior (a coluna 2 menos a 1, e assim por diante). Pode ser negativo ou zero. Score = vezes que o padrão saiu na ordem das colunas. Clique no título da coluna para ordenar.'
+            : 'Score = vezes no classificado + vezes na ordem de sorteio, com bônus se o mesmo padrão aparece nas duas. Clique no título da coluna para ordenar.'}</p>
           <div class="table-responsive">
             <table class="table table-sm table-bordered gc-table mb-0">
               <thead><tr>
                 ${th('#', 'rank', 'rank')}
                 ${th('Padrão de gaps', 'padrao', 'rank')}
-                ${th('Origem', 'fonte', 'rank')}
-                ${th('Classificado', 'freq_classificado', 'rank')}
-                ${th('Sorteio', 'freq_sorteio', 'rank')}
+                ${POS ? '' : `${th('Origem', 'fonte', 'rank')}
+                ${th('Classificado', 'freq_classificado', 'rank')}`}
+                ${th(POS ? 'Vezes' : 'Sorteio', 'freq_sorteio', 'rank')}
                 ${th('Score', 'score', 'rank')}
               </tr></thead>
-              <tbody>${ranking || '<tr><td colspan="6">—</td></tr>'}</tbody>
+              <tbody>${ranking || `<tr><td colspan="${POS ? 4 : 6}">—</td></tr>`}</tbody>
             </table>
           </div>
         </div>
         <div>
           <div class="gc-col-title">Confronto por concurso${confFaixa}</div>
-          <p class="small text-muted mb-1">Clique no título da coluna para ordenar. Dezenas unitárias aparecem com zero à esquerda (01, 02…).</p>
+          <p class="small text-muted mb-1">${POS
+            ? 'Clique no título da coluna para ordenar. Os números aparecem como saíram em cada coluna, de 0 a 9.'
+            : 'Clique no título da coluna para ordenar. Dezenas unitárias aparecem com zero à esquerda (01, 02…).'}</p>
           <div class="table-responsive" style="max-height:420px;overflow:auto">
             <table class="table table-sm table-bordered gc-table mb-0">
               <thead>
                 <tr>
                   ${th('Concurso', 'concurso', 'conf')}
-                  ${th('Ordem de sorteio', 'dezenas_sorteio', 'conf')}
-                  ${th('Gaps sorteio', 'gaps_sorteio', 'conf')}
-                  ${th('Classificado', 'dezenas_classificado', 'conf')}
+                  ${th(POS ? 'Colunas 1 a 7' : 'Ordem de sorteio', 'dezenas_sorteio', 'conf')}
+                  ${th(POS ? 'Gaps entre colunas' : 'Gaps sorteio', 'gaps_sorteio', 'conf')}
+                  ${POS ? '' : `${th('Classificado', 'dezenas_classificado', 'conf')}
                   ${th('Gaps classificado', 'gaps_classificado', 'conf')}
-                  ${th('Confronto', 'padroes_iguais', 'conf')}
+                  ${th('Confronto', 'padroes_iguais', 'conf')}`}
                 </tr>
               </thead>
-              <tbody>${confronto || '<tr><td colspan="6">—</td></tr>'}</tbody>
+              <tbody>${confronto || `<tr><td colspan="${POS ? 3 : 6}">—</td></tr>`}</tbody>
             </table>
           </div>
         </div>`;
@@ -307,7 +317,7 @@
     const corpoId = 'gcReguaDetalhe';
     const detalhe = `
       <div id="${corpoId}">
-        <p class="gc-hint mb-3">${resumoConjunto(deltas)} Último concurso ${ult.concurso != null ? ult.concurso : '—'} · leitura classificada (combinação ordenada).</p>
+        <p class="gc-hint mb-3">${resumoConjunto(deltas)} Último concurso ${ult.concurso != null ? ult.concurso : '—'} · ${POS ? 'números nas colunas 1 a 7, na ordem do sorteio.' : 'leitura classificada (combinação ordenada).'}</p>
         <div class="row g-2 mb-3">${posCards}</div>
         <div class="gc-col-title">${faixa}</div>
         <div class="table-responsive" style="max-height:420px;overflow:auto">
@@ -847,7 +857,7 @@
       .sort((a, b) => (Number(a.rank) || 99) - (Number(b.rank) || 99))
       .slice(0, 3);
     const gapsHtml = topGaps.length
-      ? `<div class="gc-pan-legenda">score · classificado · sorteio</div>` + topGaps.map((t) => `<div class="gc-pan-dir"><span class="gc-pan-trofeu o${t.rank}" title="${t.rank}º"><i class="fas fa-trophy"></i></span>${padraoHtml(t.padrao, t.gaps)}<span class="gc-pan-sec">${t.score} · ${t.freq_classificado || 0} · ${t.freq_sorteio || 0}</span></div>`).join('')
+      ? `<div class="gc-pan-legenda">${POS ? 'vezes' : 'score · classificado · sorteio'}</div>` + topGaps.map((t) => `<div class="gc-pan-dir"><span class="gc-pan-trofeu o${t.rank}" title="${t.rank}º"><i class="fas fa-trophy"></i></span>${padraoHtml(t.padrao, t.gaps)}<span class="gc-pan-sec">${POS ? (t.freq_sorteio || 0) : `${t.score} · ${t.freq_classificado || 0} · ${t.freq_sorteio || 0}`}</span></div>`).join('')
       : '<div class="text-muted">Sem padrões nesta base.</div>';
 
     const totalReg = (s2 && s2.total_concursos) || 0;
@@ -857,7 +867,7 @@
       .sort((a, b) => (Number(b.vezes) || 0) - (Number(a.vezes) || 0) || (Number(a.posicao) || 0) - (Number(b.posicao) || 0))
       .slice(0, 3);
     const regHtml = topReg.length
-      ? `<div class="gc-pan-legenda">posição · dezena</div>` + topReg.map((r) => `<div class="gc-pan-dir"><span class="gc-pan-nums">${r.posicao}</span><span class="gc-tok">${pad(r.referencia)}</span><span class="gc-pan-sec">${r.vezes || 0} · ${pctTxt(r.vezes, totalReg)}</span></div>`).join('')
+      ? `<div class="gc-pan-legenda">${POS ? 'coluna · número' : 'posição · dezena'}</div>` + topReg.map((r) => `<div class="gc-pan-dir"><span class="gc-pan-nums">${r.posicao}</span><span class="gc-tok">${pad(r.referencia)}</span><span class="gc-pan-sec">${r.vezes || 0} · ${pctTxt(r.vezes, totalReg)}</span></div>`).join('')
       : '<div class="text-muted">Sem referência nesta base.</div>';
 
     const hist = (geo && geo.historico) || {};
@@ -927,8 +937,17 @@
     if (bl) bl.textContent = base === 'geral' ? 'Geral' : (base === 'vencedores' ? 'Vencedores' : 'Acumulados');
     if (jl) jl.textContent = janela === 0 ? 'Todos' : ('Janela ' + janela);
     try {
-      const r = await fetch(API + '/contexto?' + qs());
-      const j = await r.json();
+      // A primeira chamada depois de reiniciar o servidor pode ter a conexão cortada. Tenta de novo.
+      let j = null;
+      for (let tentativa = 0; tentativa < 3 && !j; tentativa += 1) {
+        try {
+          const r = await fetch(API + '/contexto?' + qs());
+          j = await r.json();
+        } catch (errRede) {
+          if (tentativa === 2) throw errRede;
+          await new Promise((ok) => setTimeout(ok, 1500));
+        }
+      }
       if (!j.sucesso) throw new Error(j.erro || 'Falha ao carregar');
       const ult = (j.sessao1 && j.sessao1.ultimo) || {};
       const ul = $('gcLblUltimo');

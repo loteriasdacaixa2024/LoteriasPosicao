@@ -124,7 +124,11 @@ class ClassificacaoNumerosAba:
             "meta_bases": Base.meta_bases(),
             "links": {
                 **lk,
-                "soma_digitos": f"{lk.get('analises_gerais', '')}?aba=soma-digitos",
+                "soma_digitos": (
+                    lk.get("somas_digitos", "/analise/somas-digitos/")
+                    if modality_key == "supersete"
+                    else f"{lk.get('analises_gerais', '')}?aba=soma-digitos"
+                ),
                 "digitos_utilizados": f"{lk.get('analises_gerais', '')}?aba=digitos-utilizados",
                 "comportamento": lk.get("comportamento", "/analise/comportamento/"),
                 "comportamento_apostas": lk.get(

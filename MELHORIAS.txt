@@ -1,5 +1,386 @@
+# PROMPT PROFISSIONAL — ANÁLISE, VALIDAÇÃO E ACOMPANHAMENTO DOS PADRÕES SUGERIDOS PARA O PRÓXIMO CONCURSO
 
-mfm
+## 1. CONTEXTO DO SISTEMA
+
+Projeto: LP-LoteriasPosicao
+
+Rota principal:
+`http://127.0.0.1:5153/desdobramento/`
+
+Localização: **Desdobramento → Geração por Padrão**
+
+Já existe uma funcionalidade que apresenta sugestões de padrões para o próximo concurso, utilizando diferentes critérios estatísticos.
+
+Quero desenvolver uma nova análise que permita acompanhar a eficácia dessas sugestões, identificar os padrões sugeridos que não foram sorteados e apresentar alternativas de padrões fora das sugestões originais.
+
+**IMPORTANTE:** Antes de qualquer alteração, faça uma auditoria completa da estrutura existente. Não implemente nada sem antes compreender a lógica atual.
+
+## 2. COMO FUNCIONAM AS SUGESTÕES ATUAIS
+
+Na tela Geração por Padrão existem três fontes de sugestões:
+
+### A) Cinco primeiros padrões sugeridos
+O sistema apresenta os cinco padrões mais relevantes.
+
+Exemplo:
+`01, 02, 03, 04, 05, 06`
+
+### B) Sugestões por sucessão
+Quando a opção Sucessão está ativada, o sistema apresenta outros padrões.
+
+Exemplo para o concurso 1371:
+`02, 21, 14, 01, 13, 03`
+
+### C) Seis padrões mais próximos da hora de sair
+Existe outra indicação estatística que apresenta seis padrões considerados próximos de ocorrer.
+
+Exemplo para o concurso 1371:
+`21, 01, 03, 15, 02, 17`
+
+## 3. PRIMEIRA FUNCIONALIDADE: UNIFICAÇÃO DAS SUGESTÕES
+
+Quero que o sistema reúna automaticamente os padrões apresentados pelas três fontes.
+
+Deve executar:
+
+1. Buscar os cinco primeiros padrões.
+2. Buscar os padrões apresentados pela Sucessão, respeitando seu estado de ativação.
+3. Buscar os seis padrões mais próximos da hora de sair.
+4. Reunir todas as sugestões.
+5. Eliminar automaticamente os padrões repetidos.
+6. Ordenar os padrões restantes de maneira crescente.
+
+Exemplo:
+
+| Origem | Padrões |
+|---|---|
+| Cinco primeiros | 01, 02, 03, 04, 05, 06 |
+| Sucessão | 02, 21, 14, 01, 13, 03 |
+| Mais próximos da hora | 21, 01, 03, 15, 02, 17 |
+
+**Resultado consolidado esperado:**
+
+`01, 02, 03, 04, 05, 06, 13, 14, 15, 17, 21`
+
+O sistema deverá preservar também a origem de cada sugestão, permitindo identificar quais critérios recomendaram cada padrão.
+
+Atenção: não confundir a eliminação de padrões duplicados com a eliminação de dezenas. Cada padrão deve ser tratado como uma unidade de análise, conforme a estrutura já utilizada pelo projeto.
+
+## 4. SEGUNDA FUNCIONALIDADE: ANÁLISE CONTRÁRIA ÀS SUGESTÕES
+
+Este é um dos principais objetivos da implementação.
+
+Quero que o sistema faça uma análise inversa das sugestões.
+
+Atualmente, o sistema recomenda determinados padrões para o próximo concurso. Entretanto, nem sempre os padrões sugeridos são sorteados.
+
+Minha proposta é acompanhar estatisticamente o que acontece quando os padrões sugeridos não aparecem.
+
+Para isso, o sistema deverá:
+
+1. Registrar todos os padrões sugeridos para determinado concurso.
+2. Identificar quais padrões foram recomendados.
+3. Identificar quais padrões não fazem parte das recomendações.
+4. Apresentar os padrões que ficaram fora das sugestões.
+5. Permitir acompanhar o resultado real do concurso.
+6. Comparar as sugestões originais com os padrões efetivamente sorteados.
+
+**Objetivo:** descobrir se os padrões que ficaram fora das sugestões apresentam algum comportamento estatístico interessante e se podem constituir alternativas para análises futuras.
+
+Não quero que o sistema simplesmente exclua os padrões sugeridos e escolha aleatoriamente os demais. Quero uma análise estatística fundamentada nos dados históricos.
+
+## 5. TERCEIRA FUNCIONALIDADE: REGISTRO HISTÓRICO E BACKTEST
+
+Esta funcionalidade é fundamental.
+
+O sistema deverá manter um histórico das sugestões feitas antes de cada concurso.
+
+Exemplo:
+
+| Informação | Valor |
+|---|---|
+| Concurso analisado | 1371 |
+| Padrões sugeridos | 11 padrões únicos |
+| Resultado do concurso | Padrão efetivamente sorteado |
+| Sugestões que acertaram | Identificação dos padrões correspondentes |
+| Sugestões que não acertaram | Demais padrões recomendados |
+| Resultado da análise inversa | Identificação dos padrões fora das sugestões |
+
+Quando o resultado oficial do concurso for cadastrado, o sistema deverá comparar automaticamente o resultado com as sugestões previamente registradas.
+
+**Regra fundamental:** não utilizar informações do concurso futuro para calcular as sugestões daquele mesmo concurso.
+
+O registro precisa respeitar a ordem cronológica:
+
+- Primeiro: gerar e salvar as sugestões.
+- Segundo: aguardar o resultado oficial.
+- Terceiro: comparar as sugestões com o resultado.
+- Quarto: registrar os acertos e erros.
+- Quinto: atualizar as estatísticas históricas.
+
+Isso evitará qualquer tipo de vazamento de informação no backtest.
+
+## 6. QUARTA FUNCIONALIDADE: NOVA ABA EM ANÁLISES INTELIGENTES
+
+Já existe uma rota específica:
+
+`/analise/analises-inteligentes/`
+
+Essa rota possui oito abas e já contém diferentes estudos sobre padrões.
+
+Quero que você audite todas as oito abas para identificar a melhor localização para essa nova funcionalidade.
+
+Minha preferência é aproveitar a aba relacionada a padrões e resultados de padrões, possivelmente dentro de Panorama Histórico, caso seja tecnicamente a localização mais adequada.
+
+Não criar uma nova rota desnecessariamente.
+
+Criar uma nova seção ou subaba dentro da estrutura existente, preservando a navegação atual.
+
+Nome sugerido:
+
+**Análise de Sugestões x Resultados**
+
+Essa seção deverá apresentar:
+
+### Painel 1 — Sugestões para o próximo concurso
+- Número do próximo concurso.
+- Cinco primeiros padrões sugeridos.
+- Padrões sugeridos por sucessão.
+- Padrões mais próximos da hora de sair.
+- Total de padrões sugeridos.
+- Total de padrões únicos após eliminar duplicidades.
+
+### Painel 2 — Padrões recomendados
+Apresentar todos os padrões sugeridos, com identificação da origem.
+
+Exemplo:
+
+| Padrão | Origem | Situação |
+|---|---|---|
+| 01 | Cinco primeiros | Sugerido |
+| 02 | Cinco primeiros / Sucessão | Sugerido |
+| 03 | Cinco primeiros / Sucessão / Próximos | Sugerido |
+| 13 | Sucessão | Sugerido |
+| 21 | Sucessão / Próximos | Sugerido |
+
+### Painel 3 — Alternativas fora das sugestões
+Apresentar os padrões que não foram recomendados pelos três critérios.
+
+Exibir:
+- Padrão.
+- Frequência histórica.
+- Última ocorrência.
+- Quantidade de concursos sem aparecer.
+- Recorrência.
+- Comportamento recente.
+- Indicadores estatísticos disponíveis no projeto.
+- Classificação estatística.
+
+Quero que o sistema identifique quais padrões fora das sugestões merecem atenção, sem afirmar que necessariamente serão sorteados.
+
+### Painel 4 — Comparação com o resultado oficial
+
+Após o sorteio, apresentar uma comparação visual:
+
+| Indicador | Resultado |
+|---|---|
+| Concurso | 1371 |
+| Padrão sorteado | Padrão real |
+| Estava entre os sugeridos? | Sim / Não |
+| Estava entre as alternativas? | Sim / Não |
+| Sugestão acertou? | Sim / Não |
+
+Utilizar indicadores visuais:
+
+- VERDE: padrão sugerido que correspondeu ao resultado.
+- VERMELHO: padrão sugerido que não correspondeu ao resultado.
+- AZUL: padrão que estava fora das sugestões e correspondeu ao resultado.
+- CINZA: resultado ainda não disponível.
+
+### Painel 5 — Desempenho histórico das sugestões
+
+Quero acompanhar a evolução das recomendações ao longo dos concursos.
+
+Apresentar:
+
+- Quantidade de concursos analisados.
+- Quantidade de vezes em que o padrão sorteado estava entre os sugeridos.
+- Quantidade de vezes em que o resultado estava fora das sugestões.
+- Percentual de cobertura das sugestões.
+- Desempenho por fonte de recomendação.
+- Desempenho da combinação das três fontes.
+- Desempenho das alternativas fora das sugestões.
+
+Incluir gráficos de evolução histórica e tabelas comparativas.
+
+## 7. QUINTA FUNCIONALIDADE: COMPARAÇÃO ENTRE OS CRITÉRIOS
+
+Quero descobrir qual das três fontes apresenta melhor desempenho.
+
+Comparar individualmente:
+
+1. Cinco primeiros padrões.
+2. Sucessão.
+3. Seis padrões mais próximos da hora de sair.
+4. Combinação consolidada das três fontes.
+5. Alternativas fora das sugestões.
+
+O sistema deverá calcular a taxa de cobertura de cada critério, considerando os resultados históricos efetivamente registrados.
+
+Também deverá mostrar:
+- Qual critério apresentou melhor resultado.
+- Qual apresentou pior resultado.
+- Quais padrões aparecem frequentemente nas sugestões.
+- Quais padrões raramente são sugeridos, mas aparecem nos resultados.
+- Se existe alguma vantagem estatística consistente na análise inversa.
+
+## 8. SEXTA FUNCIONALIDADE: LINK DE NAVEGAÇÃO
+
+Na rota:
+
+`/desdobramento/`
+
+Na seção Geração por Padrão, já existe o link:
+
+**Resumo dos Resultados**
+
+Quero adicionar ao lado dele outro link:
+
+**Análise de Sugestões x Resultados**
+
+Esse link deverá direcionar diretamente para a nova seção criada dentro de Análises Inteligentes.
+
+Preservar o link atual e seu funcionamento.
+
+## 9. REGRAS ESTATÍSTICAS IMPORTANTES
+
+A análise deverá utilizar os dados reais já disponíveis no banco de dados e nas estruturas estatísticas do projeto.
+
+Não criar dados fictícios.
+
+Não utilizar o resultado de concursos futuros para construir recomendações passadas.
+
+Não considerar um padrão como provável apenas porque está há muito tempo sem aparecer.
+
+A análise deverá considerar, quando disponíveis:
+
+- Frequência histórica.
+- Frequência recente.
+- Intervalo entre ocorrências.
+- Recorrência.
+- Ciclos.
+- Repetições.
+- Distribuição histórica.
+- Comportamento das sequências.
+- Relação entre padrões consecutivos.
+- Histórico de transição entre padrões.
+
+Quero investigar especialmente se existe uma tendência de não repetição do padrão de um concurso para o seguinte.
+
+Essa hipótese deve ser testada com dados históricos, apresentando a frequência real de repetição e não repetição, sem assumir antecipadamente que essa regra é verdadeira.
+
+## 10. AUDITORIA TÉCNICA OBRIGATÓRIA ANTES DE IMPLEMENTAR
+
+Antes de modificar qualquer arquivo:
+
+1. Identificar como os três grupos de padrões são calculados.
+2. Identificar as funções responsáveis pelas sugestões.
+3. Identificar como o sistema determina o próximo concurso.
+4. Identificar onde ficam armazenados os resultados oficiais.
+5. Identificar como os padrões são classificados.
+6. Identificar a estrutura das oito abas de Análises Inteligentes.
+7. Identificar se já existem funções de backtest que podem ser reutilizadas.
+8. Identificar se existe estrutura de histórico que possa armazenar as sugestões.
+9. Verificar como os links de navegação são construídos.
+10. Verificar os testes existentes e as dependências entre os módulos.
+
+Apresentar um diagnóstico técnico antes de qualquer implementação.
+
+**Não alterar arquivos, banco de dados ou funcionalidades sem minha autorização expressa após a apresentação do diagnóstico.**
+
+## 11. REGRAS DE PRESERVAÇÃO DO PROJETO
+
+- Não modificar funcionalidades existentes sem necessidade.
+- Não alterar os cálculos atuais dos três critérios de sugestão.
+- Não mudar a lógica de geração de apostas.
+- Não modificar a estrutura atual da rota Desdobramento.
+- Não criar menus ou abas redundantes.
+- Reutilizar componentes, funções e serviços existentes sempre que possível.
+- Preservar integralmente o layout, a identidade visual e a navegação.
+- Não duplicar cálculos que já existem.
+- Não introduzir dados simulados.
+- Não comprometer a compatibilidade com os demais módulos.
+
+## 12. RESULTADO FINAL ESPERADO
+
+Quero transformar as sugestões atuais em um sistema de acompanhamento estatístico inteligente.
+
+O sistema deverá responder continuamente a estas perguntas:
+
+1. Quais padrões foram sugeridos para o próximo concurso?
+2. Quantos padrões únicos foram recomendados?
+3. Quais padrões ficaram fora das sugestões?
+4. O padrão sorteado estava entre os recomendados?
+5. Se não estava, estava entre as alternativas?
+6. Qual dos três critérios apresenta melhor desempenho?
+7. Qual é a taxa histórica de cobertura das recomendações?
+8. Existe alguma tendência estatística nos padrões que ficam fora das sugestões?
+9. Como o desempenho das recomendações evolui ao longo dos concursos?
+
+O objetivo principal não é simplesmente gerar mais apostas, mas avaliar cientificamente a qualidade das recomendações, comparar previsões com resultados reais e investigar oportunidades estatísticas nos padrões não sugeridos.
+
+---
+
+**ORIENTAÇÃO FINAL AO AGENTE DE DESENVOLVIMENTO**
+
+Trabalhe em duas etapas obrigatórias:
+
+**ETAPA 1 — AUDITORIA**
+
+Investigue toda a estrutura envolvida, identifique os arquivos, funções, cálculos, banco de dados e componentes que serão necessários. Apresente um relatório técnico com a proposta de implementação.
+
+Não faça nenhuma alteração nesta etapa.
+
+**ETAPA 2 — IMPLEMENTAÇÃO**
+
+Somente após minha autorização, implemente a solução aprovada, aproveitando a arquitetura existente e preservando todas as funcionalidades atuais.
+
+Ao concluir, execute os testes necessários e apresente:
+- Arquivos criados.
+- Arquivos modificados.
+- Alterações realizadas.
+- Testes executados.
+- Resultados dos testes.
+- Eventuais limitações identificadas.
+
+**Minha prioridade é ter uma análise histórica confiável, sem vazamento de dados futuros, com comparação automática entre padrões sugeridos e resultados efetivamente sorteados.**
+
+
+
+
+
+
+
+
+Observe no print que 
+	1	0 0 0 0 1 1 3	01 04 06 07 14 17 31	80	5	0	↘06-17	● Dentro da média	—
+	2	0 0 0 0 1 1 3	01 04 06 07 14 18 30	80	5	0	↘07-18	● Dentro da média	—
+	3	0 0 0 0 1 1 3	01 04 06 07 14 16 31	79	5	0	↗16-07	● Dentro da média	—
+	4	0 0 0 0 1 1 3	01 04 06 07 14 17 30	79	5	0	↘06-17	● Dentro da média	—
+	5	0 0 0 0 1 1 3	01 04 06 07 14 18 31	81	5	0	↘07-18	● Dentro da média	—
+	6	0 0 0 0 1 1 3	01 04 06 07 14 19 30	81	5	0	↘19-30	● Dentro da média	—
+	7	0 0 0 0 1 1 3	01 04 06 07 14 15 31	78	5	0	↘04-15|↗15-06	● Dentro da média	—
+	8	0 0 0 0 1 1 3	01 04 06 07 14 19 31	82	5	0	—	● Dentro da média	
+pwd
+
+            a sequencia 01 04 06 07 14 17 31 assume  a posição 1  sendo que ele  é  a posição  204
+ 
+ veja 
+ 
+ 204	0 0 0 0 1 1 3	01 04 06 07 14 17 31	80	5	0	↘06-17	● Dentro da média	—
+ 
+ 
+ então ele  tem que assumir a posição 1 sendo  que o 204 é a posição real dai ficaria melhor  1/204
 --------------------------------------------------------------------------------------------------------
 Quero que vc crie  um script para que eu possa abrir diariamente.
 O que este  scrit tem que fazer...
@@ -18,15 +399,15 @@ http://localhost:5159/ ou https://marciofernandomaia.com.br/centralmodalidades/m
 http://localhost:5160/ ou https://marciofernandomaia.com.br/centralmodalidades/m/supersete/
 
 e para cada uma delas apos efeturar a sincronização seguir para 
-http://localhost:5152/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/lotofacil/desdobramento/ seção "Geração por padrão"
-http://localhost:5153/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/diadesorte/desdobramento/ seção "Geração por padrão"
-http://localhost:5154/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/lotomania/desdobramento/ seção "Geração por padrão"
-http://localhost:5155/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/quina/desdobramento/ seção "Geração por padrão"
-http://localhost:5156/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/megasena/desdobramento/ seção "Geração por padrão"
-http://localhost:5157/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/maismilionaria/desdobramento/ seção "Geração por padrão"
-http://localhost:5158/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/duplasena/desdobramento/ seção "Geração por padrão"
-http://localhost:5159/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/timemania/desdobramento/ seção "Geração por padrão"
-http://localhost:5160/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/supersete/desdobramento/ seção "Geração por padrão"
+http://localhost:5152/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/lotofacil/desdobramento/ seção  Geração por padrão 
+http://localhost:5153/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/diadesorte/desdobramento/ seção  Geração por padrão 
+http://localhost:5154/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/lotomania/desdobramento/ seção  Geração por padrão 
+http://localhost:5155/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/quina/desdobramento/ seção  Geração por padrão 
+http://localhost:5156/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/megasena/desdobramento/ seção  Geração por padrão 
+http://localhost:5157/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/maismilionaria/desdobramento/ seção  Geração por padrão 
+http://localhost:5158/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/duplasena/desdobramento/ seção  Geração por padrão 
+http://localhost:5159/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/timemania/desdobramento/ seção  Geração por padrão 
+http://localhost:5160/desdobramento/ ou https://marciofernandomaia.com.br/centralmodalidades/m/supersete/desdobramento/ seção  Geração por padrão 
 
 
 Vou escolher as apostas manual (depois quero clicar em algo tipo Seguir/Continuar algo assim

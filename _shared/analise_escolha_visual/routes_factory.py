@@ -10,7 +10,9 @@ from urllib.parse import quote
 from flask import Blueprint, jsonify, render_template, request, send_file, send_from_directory
 
 from analise_escolha_visual.service import AnaliseEscolhaVisualService
+from analise_escolha_visual import sequencias_consecutivas as seq_consec
 from analise_estudos.specs import get_estudos_config, tem_analise_estudos
+from geradores_elite.modality_config import MODALITIES
 
 log = logging.getLogger("lp.estatisticas_excel")
 
@@ -39,7 +41,11 @@ def _page_context(modality_key: str) -> dict:
         "modality_nome": cfg["nome"],
         "download_relativo": download_relativo,
         "page_title": "Escolha Visual",
-        "page_subtitle": "Destaques no volante — pares, ímpares, repetidos, sequências e finais",
+        "page_subtitle": (
+            "Escolha · Estatísticas · Visualização · Sequências Consecutivas"
+            if modality_key != "supersete"
+            else "Destaques no volante — pares, ímpares, repetidos, sequências e finais"
+        ),
         "api_base": "/analise/api/escolha-visual",
         "escolha_ui": ui,
         "meses_cores": meses_cores,
@@ -54,6 +60,10 @@ def _page_context(modality_key: str) -> dict:
         "sorteadas": ui["sorteadas"],
         "extra_mes": bool(ui.get("extra_mes")),
         "tem_gerador_2a1": _tem_gerador_2a1(modality_key),
+        "tem_seq_consecutivas": modality_key != "supersete",
+        "pick_min": int((MODALITIES.get(modality_key) or {}).get("pick_min") or ui["sorteadas"]),
+        "pick_max": int((MODALITIES.get(modality_key) or {}).get("pick_max") or ui["sorteadas"]),
+        "pick_default": int((MODALITIES.get(modality_key) or {}).get("pick_default") or ui["sorteadas"]),
     }
 
 
@@ -154,3 +164,49 @@ def register_analise_escolha_visual(analise_bp: Blueprint, modality_key: str) ->
         if res.get("caminho"):
             resp.headers["X-Estatisticas-Caminho"] = quote(res["caminho"])
         return resp
+
+    if modality_key == "supersete":
+        return
+
+    @analise_bp.route("/api/escolha-visual/sequencias-consecutivas")
+    def api_escolha_visual_seq_consecutivas():
+        try:
+            base = request.args.get("base", "geral")
+            out = seq_consec.analisar(modality_key, base_estatistica=base)
+            return jsonify(out), (200 if out.get("sucesso") else 400)
+        except Exception as e:
+            return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+    @analise_bp.route("/api/escolha-visual/sequencias-consecutivas/gerar", methods=["POST"])
+    def api_escolha_visual_seq_consecutivas_gerar():
+        try:
+            data = request.get_json(silent=True) or {}
+            out = seq_consec.gerar(
+                modality_key,
+                quantidades=data.get("quantidades") or {},
+                qtd_dezenas=int(data.get("qtd_dezenas") or 0),
+                permitir_multiplas=bool(data.get("permitir_multiplas", True)),
+                base_estatistica=str(data.get("base") or "geral"),
+                seed=data.get("seed"),
+            )
+            return jsonify(out), (200 if out.get("sucesso") else 400)
+        except Exception as e:
+            return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+    @analise_bp.route("/api/escolha-visual/sequencias-consecutivas/validar", methods=["POST"])
+    def api_escolha_visual_seq_consecutivas_validar():
+        try:
+            data = request.get_json(silent=True) or {}
+            out = seq_consec.validar_apostas(modality_key, data.get("apostas") or [])
+            return jsonify(out), (200 if out.get("sucesso") else 400)
+        except Exception as e:
+            return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+    @analise_bp.route("/api/escolha-visual/sequencias-consecutivas/conferir", methods=["POST"])
+    def api_escolha_visual_seq_consecutivas_conferir():
+        try:
+            data = request.get_json(silent=True) or {}
+            out = seq_consec.conferir_ultimo(modality_key, data.get("apostas") or [])
+            return jsonify(out), (200 if out.get("sucesso") else 400)
+        except Exception as e:
+            return jsonify({"sucesso": False, "erro": str(e)}), 500

@@ -433,11 +433,11 @@
         tb.innerHTML = (data.dezenas || []).map(row => {
             let repAgora = '—';
             if (isColunas(data)) {
-                repAgora = row.repetiu_ultimo_par_posicional ? 'âœ“' : '';
+                repAgora = row.repetiu_ultimo_par_posicional ? '✓' : '';
             } else if (modoAtual === 'volante') {
-                repAgora = row.repetiu_ultimo_par_volante ? 'âœ“' : '';
+                repAgora = row.repetiu_ultimo_par_volante ? '✓' : '';
             } else if (modoAtual === 'posicional') {
-                repAgora = row.repetiu_ultimo_par_posicional ? 'âœ“' : '';
+                repAgora = row.repetiu_ultimo_par_posicional ? '✓' : '';
             } else {
                 repAgora = (row.repetiu_ultimo_par_volante ? 'V' : '') + (row.repetiu_ultimo_par_posicional ? 'P' : '');
             }

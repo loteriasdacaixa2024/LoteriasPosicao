@@ -59,10 +59,40 @@ def registrar_geracao_padrao(bp, modality_key: str):
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500
 
+    def api_geracao_padrao_gastos():
+        from geracao_padrao.gastos import gravar, ler, soma_outras, soma_todas
+
+        try:
+            if request.method == "GET":
+                mapa = ler()
+                return jsonify({
+                    "status": "success",
+                    "gastos": mapa,
+                    "atual": float(mapa.get(modality_key) or 0),
+                    "outras": soma_outras(modality_key, mapa),
+                    "total": soma_todas(mapa),
+                })
+            corpo = request.get_json(silent=True) or {}
+            if "valor" in corpo:
+                valor = corpo.get("valor")
+            else:
+                return jsonify({"status": "error", "message": "Informe o valor."}), 400
+            mapa = gravar(modality_key, valor)
+            return jsonify({
+                "status": "success",
+                "gastos": mapa,
+                "atual": float(mapa.get(modality_key) or 0),
+                "outras": soma_outras(modality_key, mapa),
+                "total": soma_todas(mapa),
+            })
+        except Exception as e:
+            return jsonify({"status": "error", "message": str(e)}), 500
+
     api_geracao_padrao.__name__ = f"api_geracao_padrao_{modality_key}"
     api_geracao_padrao_pagina.__name__ = f"api_geracao_padrao_pagina_{modality_key}"
     api_geracao_padrao_retrato.__name__ = f"api_geracao_padrao_retrato_{modality_key}"
     api_geracao_padrao_historico.__name__ = f"api_geracao_padrao_historico_{modality_key}"
+    api_geracao_padrao_gastos.__name__ = f"api_geracao_padrao_gastos_{modality_key}"
     bp.add_url_rule(
         "/api/geracao-padrao",
         endpoint=api_geracao_padrao.__name__,
@@ -85,6 +115,12 @@ def registrar_geracao_padrao(bp, modality_key: str):
         "/api/geracao-padrao/historico",
         endpoint=api_geracao_padrao_historico.__name__,
         view_func=api_geracao_padrao_historico,
+        methods=["GET", "POST"],
+    )
+    bp.add_url_rule(
+        "/api/geracao-padrao/gastos",
+        endpoint=api_geracao_padrao_gastos.__name__,
+        view_func=api_geracao_padrao_gastos,
         methods=["GET", "POST"],
     )
     return api_geracao_padrao

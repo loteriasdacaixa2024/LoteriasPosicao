@@ -130,13 +130,19 @@
     let modoPesoLinhas = 'frequencia';
     let linhasDataGer = null;
 
+    const EH_SS = CFG.key === 'supersete' || CFG.layout === 'colunas';
+    const PALAVRA_NUM = EH_SS ? 'números' : 'dezenas';
     const MOTOR_EXPLICACOES = {
         perfil_sorteio: {
-            resumo: `Cada aposta tenta reproduzir o comportamento <strong>real</strong> de um concurso da tabela (${SORTEADAS} dezenas sorteadas por concurso). O <strong>último concurso é ignorado</strong> na geração.`,
+            resumo: `Cada aposta tenta reproduzir o comportamento <strong>real</strong> de um concurso da tabela (${SORTEADAS} ${PALAVRA_NUM} sorteados por concurso). O <strong>último concurso é ignorado</strong> na geração.`,
             detalhes: [
                 'A <strong>1ª aposta</strong> usa o perfil do <strong>penúltimo</strong> concurso; a 2ª do antepenúltimo; e assim por diante (até a janela escolhida).',
-                'As <strong>dezenas são novas</strong>, mas PA, IM, PR, RT, MO, SQ, M3 e FB buscam igualar o perfil histórico copiado.',
-                '<strong>RT</strong> no perfil real usa o concurso anterior ao perfil copiado (como no histórico daquele sorteio).',
+                EH_SS
+                    ? 'Os <strong>números são novos</strong>, mas ' + INDICADORES.join(', ') + ' buscam igualar o perfil histórico copiado.'
+                    : 'As <strong>dezenas são novas</strong>, mas PA, IM, PR, RT, MO, SQ, M3 e FB buscam igualar o perfil histórico copiado.',
+                EH_SS
+                    ? '<strong>RP</strong> no perfil real usa o concurso anterior ao perfil copiado (colunas iguais às do concurso anterior).'
+                    : '<strong>RT</strong> no perfil real usa o concurso anterior ao perfil copiado (como no histórico daquele sorteio).',
             ],
         },
         hibrido: {

@@ -10,7 +10,8 @@
      data-extra-mes="{{ '1' if _extra else '0' }}"
      data-dezena-min="{{ _dmin }}"
      data-dezena-max="{{ _dmax }}"
-     data-sorteadas="{{ _sorteadas }}">
+     data-sorteadas="{{ _sorteadas }}"
+     {% if modality_key == 'supersete' %}data-posicional="1"{% endif %}>
   {% if modality_key != 'supersete' %}
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <span class="small text-muted fw-semibold">Análise de sequências</span>
@@ -19,11 +20,11 @@
     </a>
   </div>
   {% else %}
-  <ul class="nav nav-pills tb-subnav mb-3 gap-1">
-    <li class="nav-item"><button type="button" class="nav-link active" data-tb-sub="seq">📊 Sequências</button></li>
-    <li class="nav-item"><button type="button" class="nav-link" data-tb-sub="s10">📝 Seção 10 — MANUAL</button></li>
-    <li class="nav-item"><button type="button" class="nav-link" data-tb-sub="s11">⚡ Seção 11 — AUTOMÁTICO</button></li>
-  </ul>
+  {# Super Sete: a tabela mostra as 7 colunas na ordem do volante. As Seções 10/11 geram dezenas em ordem crescente e ficam de fora. #}
+  <style>
+    #ai-tubular-root[data-posicional="1"] #tbTabela th:nth-child(16), #ai-tubular-root[data-posicional="1"] #tbTabela td:nth-child(16),
+    #ai-tubular-root[data-posicional="1"] #tbTabela th:nth-child(17), #ai-tubular-root[data-posicional="1"] #tbTabela td:nth-child(17) { display: none; }
+  </style>
   {% endif %}
 
   <div data-tb-panel="seq">
@@ -89,8 +90,8 @@
       <div class="d-flex flex-wrap justify-content-center gap-2 align-items-center mb-3">
         <button type="button" class="btn btn-sm btn-primary" id="tbBtnLoad"><i class="fas fa-sync"></i> Carregar Dados</button>
         <div class="btn-group btn-group-sm">
-          <button type="button" class="btn btn-outline-secondary" id="tbViewDraw">Ordem Caixa</button>
-          <button type="button" class="btn btn-outline-secondary active" id="tbViewAsc">Crescente</button>
+          <button type="button" class="btn btn-outline-secondary{% if modality_key == 'supersete' %} active{% endif %}" id="tbViewDraw">{% if modality_key == 'supersete' %}Ordem das colunas{% else %}Ordem Caixa{% endif %}</button>
+          {% if modality_key != 'supersete' %}<button type="button" class="btn btn-outline-secondary active" id="tbViewAsc">Crescente</button>{% endif %}
         </div>
         <button type="button" class="btn btn-sm btn-success" id="tbBtnMark">🔍 Marcar Sequências</button>
         <button type="button" class="btn btn-sm btn-secondary" id="tbBtnReset">Resetar Marcações</button>
@@ -123,7 +124,7 @@
               <th class="tb-sort" data-sort="seq" title="Clique para ordenar">SEQ <span class="tb-sort-ind">⇅</span></th>
               <th class="tb-sort" data-sort="finais" title="Clique para ordenar">FINAIS <span class="tb-sort-ind">⇅</span></th>
               <th class="tb-sort" data-sort="rept" title="Clique para ordenar">Rept <span class="tb-sort-ind">⇅</span></th>
-              <th class="tb-sort tb-col-soma" data-sort="soma" title="Clique para ordenar">DEZENAS<br>Soma <span class="tb-sort-ind">⇅</span></th>
+              <th class="tb-sort tb-col-soma" data-sort="soma" title="Clique para ordenar">{% if modality_key == 'supersete' %}Soma{% else %}DEZENAS<br>Soma{% endif %} <span class="tb-sort-ind">⇅</span></th>
               <th class="tb-sort" data-sort="pares" title="Clique para ordenar">Pares <span class="tb-sort-ind">⇅</span></th>
               <th class="tb-sort" data-sort="impares" title="Clique para ordenar">Ímpares <span class="tb-sort-ind">⇅</span></th>
               <th class="tb-sort" data-sort="inicial" title="Clique para ordenar">Inicial <span class="tb-sort-ind">⇅</span></th>
@@ -163,8 +164,4 @@
     </div>
   </div>
 
-  {% if modality_key == 'supersete' %}
-  {% set show_s10_first = false %}
-  {% include 'partials/tubular_secoes_geracao.html' with context %}
-  {% endif %}
 </div>

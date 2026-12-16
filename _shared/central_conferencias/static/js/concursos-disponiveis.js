@@ -27,8 +27,8 @@
     function aplicarEscopoLocal(data, escopo, concursoEspecifico) {
         const lista = data.concursos || [];
         if (escopo === 'ultimo') {
-            const apurados = lista.filter(c => c.resultado_disponivel);
-            const alvo = apurados[0] || lista[0];
+            // Lista já vem do maior para o menor número de pasta.
+            const alvo = lista[0];
             const concursos = alvo ? [alvo] : [];
             return {
                 ...data,
@@ -36,7 +36,8 @@
                 concursos,
                 total: concursos.length,
                 ultimo_apurado: alvo ? alvo.numero_concurso : null,
-                mensagem: alvo ? null : 'Nenhum concurso com resultado oficial foi encontrado nas pastas.'
+                ultimo_pasta: alvo ? alvo.numero_concurso : null,
+                mensagem: alvo ? null : 'Nenhuma pasta de concurso foi encontrada.'
             };
         }
         if (escopo === 'especifico') {
@@ -66,7 +67,7 @@
         if (grupo) grupo.style.display = escopo === 'especifico' ? '' : 'none';
         if (!hint) return;
         if (escopo === 'ultimo') {
-            hint.textContent = 'Abre só a pasta do concurso mais recente que já tem resultado oficial.';
+            hint.textContent = 'Abre só a pasta do concurso mais recente (maior número), com ou sem resultado no banco.';
         } else if (escopo === 'especifico') {
             hint.textContent = 'Abre só a pasta do concurso escolhido.';
         } else {
@@ -129,10 +130,11 @@
     function textoResumoEscopo(data) {
         const escopo = data.escopo || obterEscopo();
         if (escopo === 'ultimo') {
-            const n = data.ultimo_apurado || (data.concursos && data.concursos[0] && data.concursos[0].numero_concurso);
+            const n = data.ultimo_pasta || data.ultimo_apurado
+                || (data.concursos && data.concursos[0] && data.concursos[0].numero_concurso);
             return n
-                ? `Pesquisa limitada ao último concurso apurado: ${n}.`
-                : 'Nenhum concurso apurado encontrado.';
+                ? `Pesquisa limitada ao último concurso da pasta: ${n}.`
+                : 'Nenhuma pasta de concurso encontrada.';
         }
         if (escopo === 'especifico') {
             const n = data.concurso || el('cdSelectEspecifico')?.value;
@@ -467,7 +469,7 @@
         const qtdSalvas = linhasDe(apostaCarregada.texto).length;
         let base;
         if (apostaCarregada.existe && !baseSalvaNoEditor) {
-            base = `${qtdSalvas} aposta(s) já salvas não estão neste editor. Salvar pergunta se estas linhas devem ser acrescentadas.`;
+            base = `${qtdSalvas} aposta(s) já salvas não estão neste editor. Salvar pergunta antes de substituir as apostas já gravadas.`;
         } else if (apostaCarregada.existe) {
             base = `${qtdSalvas} aposta(s) salvas neste concurso. Edite, retire ou adicione, e grave de novo.`;
         } else {
@@ -602,7 +604,7 @@
                 atualizarRotuloSalvar();
                 atualizarHintSalvas();
                 if (texto) {
-                    definirStatusSalvar('Este concurso já tem apostas salvas. Salvar pergunta se estas linhas devem ser acrescentadas.', false);
+                    definirStatusSalvar('Este concurso já tem apostas salvas. Salvar pergunta antes de substituir.', false);
                 }
                 return;
             }
@@ -690,18 +692,14 @@
         if (btn) btn.disabled = true;
         definirStatusSalvar('Gravando...', true);
         try {
-            const editandoSalvas = baseSalvaNoEditor && apostaCarregada.existe && apostaCarregada.numero === numero;
-            let data = await postSalvarApostas(editandoSalvas, false);
+            let data = await postSalvarApostas(false, false);
             if (data.ja_existe) {
-                const incluir = window.confirm(
-                    (data.mensagem || `O concurso ${numero} já tem apostas salvas.`)
-                    + '\n\nOK acrescenta estas linhas às apostas já salvas. Cancelar não grava.'
-                );
-                if (!incluir) {
+                const ok = window.confirm(data.mensagem || `Substituir as apostas do concurso ${numero}?`);
+                if (!ok) {
                     definirStatusSalvar('Nada foi alterado.', false);
                     return;
                 }
-                data = await postSalvarApostas(false, true);
+                data = await postSalvarApostas(true, false);
             }
             if (!data.sucesso) {
                 const extra = (data.erros || []).slice(1, 4).join(' ');
@@ -791,7 +789,23 @@
         el('cdBtnRecarregarTopo')?.addEventListener('click', carregarConcursos);
     }
 
+    function specEnvio() {
+        const mod = window.__CC_MODALIDADE__ || {};
+        const temCfg = !!mod.key;
+        const min = temCfg && mod.dezenaMin != null ? Number(mod.dezenaMin) : 1;
+        const max = temCfg && mod.dezenaMax != null ? Number(mod.dezenaMax) : 31;
+        return {
+            min: Number.isFinite(min) ? min : 1,
+            max: Number.isFinite(max) ? max : 31,
+            positional: temCfg ? !!mod.positional : false,
+            hasMes: temCfg ? !!mod.hasMes : true,
+            hasTime: temCfg ? !!mod.hasTime : false,
+            pad: Number.isFinite(max) && max >= 10 ? 2 : 1,
+        };
+    }
+
     function chaveAposta(linha) {
+        const sp = specEnvio();
         const meses = {
             jan: 'jan', janeiro: 'jan',
             fev: 'fev', fevereiro: 'fev',
@@ -809,18 +823,24 @@
         const partes = String(linha || '').trim().toLowerCase().replace(/ç/g, 'c').split(/\s+/).filter(Boolean);
         const nums = [];
         let mes = '';
+        const resto = [];
         partes.forEach(parte => {
             if (/^\d+$/.test(parte)) {
                 const n = parseInt(parte, 10);
-                if (n >= 1 && n <= 31) nums.push(n);
+                if (n >= sp.min && n <= sp.max) nums.push(n);
                 return;
             }
-            if (meses[parte]) mes = meses[parte];
+            if (sp.hasMes && meses[parte]) {
+                mes = meses[parte];
+                return;
+            }
+            if (sp.hasTime) resto.push(parte);
         });
         if (!nums.length) return '';
-        nums.sort((a, b) => a - b);
-        const corpo = nums.map(n => String(n).padStart(2, '0')).join(' ');
-        return mes ? `${corpo}|${mes}` : corpo;
+        if (!sp.positional) nums.sort((a, b) => a - b);
+        const corpo = nums.map(n => String(n).padStart(sp.pad, '0')).join(' ');
+        const extra = [mes, resto.join(' ')].filter(Boolean).join('|');
+        return extra ? `${corpo}|${extra}` : corpo;
     }
 
     function hintApostasPronta(texto) {

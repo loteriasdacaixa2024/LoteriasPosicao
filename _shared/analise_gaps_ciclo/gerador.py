@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Sequence
 from analise_gaps_ciclo.core import (
     combinacoes_regua,
     gaps_de,
+    gaps_sequencia,
     montar_por_ciclos,
     norm_leitura,
     padrao_gaps,
@@ -56,6 +57,7 @@ def gerar_apostas(
     pad = int(spec["pad_width"])
     k = int(spec["sorteadas"])
     dmin, dmax = int(spec["dezena_min"]), int(spec["dezena_max"])
+    pos = bool(spec.get("posicional"))
     qtd = max(1, min(int(quantidade or spec["qtd_apostas_default"]), int(spec["qtd_apostas_max"])))
     s1, s2 = bool(sessao1), bool(sessao2)
     lei = norm_leitura(leitura)
@@ -99,9 +101,9 @@ def gerar_apostas(
     if s1:
         if padroes:
             for raw in padroes:
-                _push(parse_padrao_gaps(raw))
+                _push(parse_padrao_gaps(raw, pos))
         if padrao:
-            _push(parse_padrao_gaps(padrao), front=True)
+            _push(parse_padrao_gaps(padrao, pos), front=True)
         if lei == "sorteio":
             fonte_padroes = gaps_info.get("top_padroes_sorteio") or []
         elif lei == "ambos":
@@ -109,7 +111,7 @@ def gerar_apostas(
         else:
             fonte_padroes = gaps_info.get("top_padroes") or []
         for t in fonte_padroes:
-            _push(t.get("gaps") or parse_padrao_gaps(t.get("padrao") or ""))
+            _push(t.get("gaps") or parse_padrao_gaps(t.get("padrao") or "", pos))
     if s1 and not ciclos_lista:
         return {"sucesso": False, "ok": False, "erro": "Não há perfil de gaps viável na janela."}
 
@@ -126,7 +128,7 @@ def gerar_apostas(
         for ciclos in ciclos_lista:
             if len(apostas) >= limite_gaps:
                 break
-            ap = montar_por_ciclos(ini, ciclos, dezena_min=dmin, dezena_max=dmax)
+            ap = montar_por_ciclos(ini, ciclos, dezena_min=dmin, dezena_max=dmax, posicional=pos)
             if not ap or len(ap) != k:
                 continue
             key = tuple(ap)
@@ -143,7 +145,9 @@ def gerar_apostas(
             dz = row.get("dezenas_classificado") or row.get("dezenas")
             if dz:
                 historico.append(dz)
-        reguas = combinacoes_regua(historico, quantidade=qtd if not s1 else max(1, qtd - len(apostas)))
+        reguas = combinacoes_regua(
+            historico, quantidade=qtd if not s1 else max(1, qtd - len(apostas)), posicional=pos
+        )
         for combo in reguas:
             if len(apostas) >= qtd:
                 break
@@ -151,7 +155,8 @@ def gerar_apostas(
             if key in vistos:
                 continue
             vistos.add(key)
-            apostas.append(_montar_item(len(apostas) + 1, combo, "regua", pad, gaps_de(combo)))
+            gaps_combo = gaps_sequencia(combo) if pos else gaps_de(combo)
+            apostas.append(_montar_item(len(apostas) + 1, combo, "regua", pad, gaps_combo))
 
     if not apostas:
         return {

@@ -1298,11 +1298,17 @@ class ComportamentoBaseService:
         from geradores_elite.comportamento.panorama_selecao import validar_selecao_panorama
 
         sp = cls._spec()
-        ctx = cls.panorama_selecao_contexto(
-            base_estatistica=base_estatistica,
-            rank_escolhido=rank_escolhido,
-            analise=analise,
-        )
+        cache_pan = analise.setdefault("_pan_ctx_cache", {}) if isinstance(analise, dict) else None
+        chave_pan = (base_estatistica, rank_escolhido)
+        ctx = cache_pan.get(chave_pan) if cache_pan is not None else None
+        if ctx is None:
+            ctx = cls.panorama_selecao_contexto(
+                base_estatistica=base_estatistica,
+                rank_escolhido=rank_escolhido,
+                analise=analise,
+            )
+            if cache_pan is not None and ctx.get("sucesso"):
+                cache_pan[chave_pan] = ctx
         if not ctx.get("sucesso"):
             return ctx
 
@@ -1315,10 +1321,15 @@ class ComportamentoBaseService:
         if sp.has_mes and "MS" in alvos:
             extras["MS"] = int(alvos["MS"])
 
-        sorteios = cls._carregar_sorteios_asc("geral")
-        ultimo_prev = (
-            cls._dezenas_from_sorteio(sorteios[-2]) if len(sorteios) > 1 else None
-        )
+        if cache_pan is not None and "_ultimo_prev" in cache_pan:
+            ultimo_prev = cache_pan["_ultimo_prev"]
+        else:
+            sorteios = cls._carregar_sorteios_asc("geral")
+            ultimo_prev = (
+                cls._dezenas_from_sorteio(sorteios[-2]) if len(sorteios) > 1 else None
+            )
+            if cache_pan is not None:
+                cache_pan["_ultimo_prev"] = ultimo_prev
 
         def _calc(dz, prev, ex):
             return cls._calcular_indicadores(dz, prev, ex)
@@ -1332,6 +1343,7 @@ class ComportamentoBaseService:
             ultimo_prev,
             extras or None,
             modo,
+            posicional=(sp.modality_key == "supersete"),
         )
         result["sucesso"] = True
         result["rank_escolhido"] = ctx.get("rank_escolhido")

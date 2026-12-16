@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, render_template, request
 
-from resumo_modalidade.perfis import PERFIS, gerar_por_perfis
+from resumo_modalidade.perfis import gerar_por_perfis, perfis_para
 from resumo_modalidade.service import ResumoModalidadeService
 from resumo_modalidade.specs import get_resumo_spec, tem_resumo_modalidade
 
@@ -17,7 +17,7 @@ def _page_context(modality_key: str) -> dict:
         "page_title": "Resumo Geral da Modalidade",
         "page_subtitle": "DNA estatístico para montar apostas — histórico real, sem previsão",
         "api_base": "/analise/api/resumo-geral",
-        "perfis": PERFIS,
+        "perfis": perfis_para(modality_key),
     }
 
 

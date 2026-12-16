@@ -140,10 +140,10 @@ def _sequencias_horizontais(pontos: Sequence[Ponto], layout: LayoutVolante) -> L
                     grupo.append(atual)
                     continue
                 if len(grupo) >= 2:
-                    saida.append("-".join(_fmt(lab) for _, lab in grupo))
+                    saida.append("-".join(str(int(lab)) for _, lab in grupo))
                 grupo = [atual]
             if len(grupo) >= 2:
-                saida.append("-".join(_fmt(lab) for _, lab in grupo))
+                saida.append("-".join(str(int(lab)) for _, lab in grupo))
         return saida
 
     por: Dict[int, List[int]] = defaultdict(list)
@@ -192,7 +192,8 @@ def _diagonais(pontos: Sequence[Ponto], layout: LayoutVolante) -> List[str]:
         if len(comp) < 2:
             continue
         comp.sort()
-        saida.append("-".join(_fmt(celulas[p]) for p in comp))
+        fmt = (lambda x: str(int(x))) if layout.posicional else _fmt
+        saida.append("-".join(fmt(celulas[p]) for p in comp))
     return saida
 
 

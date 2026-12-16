@@ -188,6 +188,9 @@
     #dlCriterios[hidden], #dlFaixaAnterior[hidden], #dlPisoBox[hidden] { display: none !important; }
 
     #dl-aba-geracao { margin-top: .25rem; }
+    #dl-aba-geracao.gp-sem-padrao-inicial .c-pad,
+    #dl-aba-geracao.gp-sem-padrao-inicial .gp-sep-padrao,
+    #dl-aba-geracao.gp-sem-padrao-inicial .gp-padrao-bloco { display: none; }
     .gp-concurso {
         display: flex;
         align-items: center;
@@ -291,7 +294,7 @@
     .gp-bola-par { background: #fff; color: #a33; border: 1.5px dashed #c0392b; }
     .gp-bola-ok, .gp-bola-uso {
         background: var(--accent, #ffd700);
-        color: #2d2d00;
+        color: var(--on-accent, #2d2d00);
         box-shadow: 0 2px 5px rgba(230, 168, 0, .35);
     }
     .gp-leitura-nota { font-size: .72rem; font-weight: 650; color: #c0392b; }
@@ -347,9 +350,19 @@
     @media (prefers-reduced-motion: reduce) {
         .gp-vol-aviso { animation: none; }
     }
+    .gp-rodape-total {
+        margin: 0 0 .55rem;
+        text-align: left;
+    }
+    .gp-rodape-aviso {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: .15rem .45rem;
+        margin: 0 0 .35rem;
+    }
     .gp-total {
         display: inline-block;
-        margin-left: .35rem;
         font-size: .78rem;
         font-weight: 500;
         line-height: 1.2;
@@ -364,6 +377,134 @@
         color: var(--primary-xdark, #664a00);
         font-variant-numeric: tabular-nums;
         vertical-align: -0.08em;
+    }
+    .gp-rodape-cols {
+        width: 100%;
+        margin: 0;
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .gp-rodape-cols td {
+        background: transparent !important;
+        border: 0 !important;
+        padding: .15rem .4rem !important;
+        vertical-align: middle;
+    }
+    .gp-rodape-cols td.c-pad {
+        text-align: center;
+    }
+    /* Super Sete esconde .c-pad na tabela principal; o gasto no rodapé continua */
+    #dl-aba-geracao.gp-sem-padrao-inicial .gp-rodape-cols td.c-pad {
+        display: table-cell !important;
+    }
+    .gp-gasto-linha {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .45rem;
+        flex-wrap: nowrap;
+        max-width: 100%;
+        vertical-align: middle;
+    }
+    .gp-gasto {
+        display: inline-flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: .1rem;
+        flex: 0 0 auto;
+        padding: .28rem .55rem;
+        border-radius: .45rem;
+        border: 1px solid color-mix(in srgb, var(--primary, #c08b00) 35%, #d9d2c5);
+        background: color-mix(in srgb, var(--primary, #c08b00) 8%, #fff);
+        font-size: .92rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        line-height: 1.2;
+    }
+    .gp-preco-unit {
+        position: relative;
+        display: inline-block;
+        flex: 0 0 auto;
+        font-size: .7rem;
+        font-weight: 500;
+        line-height: 1.15;
+        color: #8a8175;
+    }
+    .gp-preco-unit-btn {
+        display: inline-flex;
+        align-items: baseline;
+        gap: .22rem;
+        margin: 0;
+        padding: .12rem .3rem;
+        border: 1px solid #e7e1d6;
+        border-radius: .3rem;
+        background: #faf8f4;
+        color: inherit;
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+    }
+    .gp-preco-unit-btn:hover,
+    .gp-preco-unit-btn[aria-expanded="true"] {
+        border-color: color-mix(in srgb, var(--primary, #c08b00) 35%, #d9d2c5);
+        color: #5c564c;
+        background: #fff;
+    }
+    .gp-preco-unit-rotulo {
+        text-transform: lowercase;
+        letter-spacing: .02em;
+        font-weight: 500;
+    }
+    .gp-preco-unit-valor {
+        font-weight: 700;
+        color: color-mix(in srgb, var(--primary-xdark, #664a00) 60%, #5c564c);
+    }
+    .gp-preco-unit-mais {
+        font-size: .62rem;
+        opacity: .75;
+    }
+    .gp-preco-unit-lista {
+        position: absolute;
+        left: 50%;
+        top: calc(100% + .28rem);
+        transform: translateX(-50%);
+        z-index: 12;
+        min-width: 7.5rem;
+        padding: .28rem .4rem;
+        border: 1px solid #e4ddd2;
+        border-radius: .35rem;
+        background: #fffefb;
+        box-shadow: 0 4px 12px rgba(40, 30, 10, .12);
+        text-align: left;
+        white-space: nowrap;
+        color: #6e675e;
+    }
+    .gp-preco-unit-lista[hidden] { display: none !important; }
+    .gp-preco-unit-item {
+        display: flex;
+        justify-content: space-between;
+        gap: .7rem;
+        padding: .08rem 0;
+        color: #6e675e;
+        font-variant-numeric: tabular-nums;
+    }
+    .gp-preco-unit-item.is-atual {
+        color: color-mix(in srgb, var(--primary-xdark, #664a00) 70%, #5c564c);
+        font-weight: 700;
+    }
+    .gp-preco-unit-item-dez { opacity: .85; }
+    .gp-preco-unit-item-val { font-weight: 650; }
+    .gp-gasto-atual {
+        color: var(--primary, #c08b00);
+        font-weight: 800;
+        font-size: 1.05rem;
+    }
+    .gp-gasto-sep,
+    .gp-gasto-outras {
+        color: #5c564c;
+        font-weight: 650;
     }
     .gp-config { width: 100%; margin: 0 0 .55rem; border-collapse: separate; border-spacing: 0; }
     .gp-config th, .gp-config td { text-align: center; padding: .35rem .4rem; }
@@ -466,6 +607,12 @@
     .gp-grupo { margin: 1.1rem 0 .4rem; font-size: 1rem; }
     .gp-avisos { font-size: .78rem; color: #8a5a00; }
 
+    .gp-modos {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .28rem;
+    }
     .gp-cinco {
         display: inline-flex;
         align-items: center;
@@ -476,38 +623,40 @@
         color: var(--primary-xdark, #664a00);
         cursor: pointer;
     }
-    .gp-cinco input { width: 2.1rem; height: 1.05rem; margin: 0; cursor: pointer; accent-color: var(--primary, #c9a227); }
-    .gp-liberar input {
+    .gp-cinco input {
         appearance: none;
         -webkit-appearance: none;
-        position: relative;
-        width: 2.15rem;
-        height: 1.15rem;
+        width: 2.1rem;
+        height: 1.05rem;
+        margin: 0;
         border: 0;
         border-radius: 999px;
-        background: #c4bbae;
-        vertical-align: middle;
+        background: #d9d0c3;
+        position: relative;
+        cursor: pointer;
+        flex: 0 0 auto;
     }
-    .gp-liberar input::after {
+    .gp-cinco input::after {
         content: "";
         position: absolute;
-        top: .12rem;
-        left: .12rem;
-        width: .9rem;
-        height: .9rem;
+        top: 2px;
+        left: 2px;
+        width: .78rem;
+        height: .78rem;
         border-radius: 50%;
         background: #fff;
         box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
     }
-    .gp-liberar input:checked { background: var(--primary, #c9a227); }
-    .gp-liberar input:checked::after { left: 1.1rem; }
-    .gp-liberar input:focus-visible { outline: 2px solid var(--primary-xdark, #664a00); outline-offset: 2px; }
+    .gp-cinco input:checked { background: var(--accent, #c9a227); }
+    .gp-cinco input:checked::after { transform: translateX(1.05rem); }
+    .gp-cinco input:focus-visible { outline: 2px solid var(--accent, #c9a227); outline-offset: 2px; }
     .gp-insight {
         position: fixed;
         right: 1rem;
         bottom: 1rem;
         z-index: 40;
-        width: 15.5rem;
+        width: max-content;
+        max-width: min(42rem, calc(100vw - 2rem));
         background: #fffdf6;
         border: 1px solid #e4d7a8;
         border-radius: 10px;
@@ -537,7 +686,8 @@
     .gp-insight-lista li {
         display: flex;
         align-items: baseline;
-        gap: .45rem;
+        flex-wrap: wrap;
+        gap: .2rem .45rem;
         padding: .12rem 0;
     }
     .gp-insight-n {
@@ -551,7 +701,9 @@
     }
     .gp-insight-pad {
         display: inline-flex;
-        gap: .28rem;
+        flex-wrap: wrap;
+        gap: .16rem .22rem;
+        max-width: 100%;
         font-size: .68rem;
         color: #8a7340;
         font-variant-numeric: tabular-nums;
@@ -559,8 +711,11 @@
     .gp-insight-dig {
         display: inline-block;
         width: .55rem;
+        flex: 0 0 auto;
         text-align: right;
     }
+    .gp-insight-longo .gp-insight-dig { width: .46rem; }
+    .gp-insight-longo .gp-insight-pad { gap: .08rem .12rem; font-size: .62rem; }
     .gp-insight-hora { margin-left: auto; font-size: .66rem; color: #8a7340; white-space: nowrap; }
     .gp-insight-usar {
         margin-top: .4rem;

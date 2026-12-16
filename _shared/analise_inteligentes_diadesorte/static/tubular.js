@@ -33,11 +33,22 @@
   }
 
   /** Dezena com zero à esquerda (01, 02…); aceita 0 → "00" quando a modalidade usa dezena 0. */
+  let _posicional = null;
+  /** Super Sete: 7 colunas, um número de 0 a 9 em cada, sem dezena nem zero à esquerda. */
+  function posicional() {
+    if (_posicional === null) {
+      const r = document.getElementById('ai-tubular-root');
+      if (!r) return false;
+      _posicional = String(r.dataset.posicional || '') === '1';
+    }
+    return _posicional;
+  }
+
   function fmt2(n) {
     if (n === '' || n == null) return '';
     const v = Number(n);
     if (!Number.isFinite(v)) return '';
-    return String(Math.trunc(v)).padStart(2, '0');
+    return posicional() ? String(Math.trunc(v)) : String(Math.trunc(v)).padStart(2, '0');
   }
 
   /** Combinação C(n,k) — inteiro seguro para n típico de loteria. */
@@ -86,13 +97,18 @@
     return `<a class="tb-link-padrao" href="${href}" title="Abrir na aba 4 · Padrões II">${esc(p)}</a>`;
   }
 
+  /** Dezenas: próxima = anterior + 1. Super Sete: colunas vizinhas com diferença 1 (sobe ou desce). */
+  function passo(a, b) {
+    return posicional() ? Math.abs(b - a) === 1 : b === a + 1;
+  }
+
   function analyzeSequences(numbers) {
     const sequences = [];
     const nums = numbers.map(Number);
     for (let i = 0; i < nums.length - 1; i++) {
-      if (nums[i + 1] === nums[i] + 1) {
+      if (passo(nums[i], nums[i + 1])) {
         let seqEnd = i + 1;
-        while (seqEnd < nums.length - 1 && nums[seqEnd + 1] === nums[seqEnd] + 1) seqEnd++;
+        while (seqEnd < nums.length - 1 && passo(nums[seqEnd], nums[seqEnd + 1])) seqEnd++;
         sequences.push({ start: i, end: seqEnd, length: seqEnd - i + 1, numbers: nums.slice(i, seqEnd + 1) });
         i = seqEnd;
       }
@@ -126,7 +142,7 @@
     nums.forEach(num => { const f = num % 10; (finais[f] ||= []).push(num); });
     const finRep = Object.values(finais).filter(g => g.length > 1);
     const pares = nums.filter(n => n % 2 === 0).length;
-    const digitos = [...new Set(nums.flatMap(n => String(n).padStart(2, '0').split('').map(Number)))].sort((a, b) => a - b);
+    const digitos = [...new Set(nums.flatMap(n => String(n).padStart(posicional() ? 1 : 2, '0').split('').map(Number)))].sort((a, b) => a - b);
     return {
       sequences,
       sequencesInfo: { tem: sequences.length > 0, qtde: seqQtde, quais: seqQuais },
@@ -153,7 +169,10 @@
     if (!previousNumbers || !previousNumbers.length) {
       return { count: 0, text: '🔸', title: 'Primeiro concurso (sem anterior)', emoji: '🔸', list: [] };
     }
-    const list = currentNumbers.filter(n => previousNumbers.includes(n));
+    // Super Sete: repete quando a mesma coluna traz o mesmo número do concurso anterior.
+    const list = posicional()
+      ? currentNumbers.filter((n, i) => Number(previousNumbers[i]) === Number(n))
+      : currentNumbers.filter(n => previousNumbers.includes(n));
     const count = list.length;
     const emojiData = getEmojiByCount(count);
     let title;
@@ -162,7 +181,10 @@
     else if (count <= 2) title = `${count} número(s) repetido(s): ${listFmt}`;
     else if (count <= 4) title = `${count} números repetiram (alta): ${listFmt}`;
     else title = `${count} números repetiram (extrema!): ${listFmt}`;
-    return { count, text: emojiData.text, title, emoji: emojiData.emoji, list };
+    const idx = posicional()
+      ? currentNumbers.map((n, i) => (Number(previousNumbers[i]) === Number(n) ? i : -1)).filter(i => i >= 0)
+      : [];
+    return { count, text: emojiData.text, title, emoji: emojiData.emoji, list, idx };
   }
 
   function detectAllConditions(number, sequences, repetitions) {
@@ -282,7 +304,8 @@
     this.mesesCores = {};
     try { this.mesesCores = JSON.parse(root.dataset.mesesCores || '{}'); } catch (_) {}
     this.data = [];
-    this.view = 'asc'; // draw | asc — Crescente por padrão
+    // draw | asc — Crescente por padrão; no Super Sete a ordem é a das colunas (ordem Caixa)
+    this.view = String(root.dataset.posicional || '') === '1' ? 'draw' : 'asc';
     this.marked = true;
     this.page = 1;
     this.pageSize = 100;
@@ -1096,8 +1119,24 @@
       <div class="tb-kpi tb-kpi-red"><div class="v">${pct}%</div><div class="l">% Repetição Entre Jogos</div></div>`;
   };
 
-  TubularApp.prototype._cellNum = function (n, sequences, reps, hitSet) {
-    const cond = this.marked ? detectAllConditions(n, sequences, reps) : [];
+  /** Super Sete: a marcação vale para a coluna (posição), não para o valor do número. */
+  function detectConditionsPos(i, sequences, repIdx) {
+    const conditions = [];
+    if ((repIdx || []).includes(i)) conditions.push('repetition');
+    let maxLen = 0;
+    sequences.forEach(seq => {
+      if (i >= seq.start && i <= seq.end) maxLen = Math.max(maxLen, seq.length);
+    });
+    if (maxLen >= 4) conditions.push('seq-4');
+    else if (maxLen === 3) conditions.push('seq-3');
+    else if (maxLen === 2) conditions.push('seq-2');
+    return conditions;
+  }
+
+  TubularApp.prototype._cellNum = function (n, sequences, reps, hitSet, colIdx) {
+    const cond = this.marked
+      ? (posicional() && colIdx != null ? detectConditionsPos(colIdx, sequences, reps) : detectAllConditions(n, sequences, reps))
+      : [];
     const style = this.marked ? createGradientStyle(cond) : { background: '', title: '' };
     const hit = hitSet && hitSet.has(Number(n));
     const cls = `${cond.join(' ')}${hit ? ' tb-hit' : ''}`.trim();
@@ -1560,7 +1599,7 @@
       const finEmoji = getEmojiByCount(an.finaisIguais.qtde);
       const tds = nums.map((n, i) => {
         const edge = i === 0 ? ' tb-dez-first' : (i === nums.length - 1 ? ' tb-dez-last' : '');
-        return `<td class="tb-dez${edge}">${this._cellNum(n, an.sequences, rept.list)}</td>`;
+        return `<td class="tb-dez${edge}">${this._cellNum(n, an.sequences, posicional() ? rept.idx : rept.list, null, i)}</td>`;
       }).join('');
       const pad = Array.from({ length: Math.max(0, limitsFrom(this.root).sorteadas - nums.length) }, (_, i) => {
         const abs = nums.length + i;
@@ -1947,7 +1986,7 @@
     const qCls = this._qtdeClass(an.qtdeDigitos);
     const tds = nums.map((n, i) => {
       const edge = i === 0 ? ' tb-dez-first' : (i === nums.length - 1 ? ' tb-dez-last' : '');
-      return `<td class="tb-dez${edge}">${this._cellNum(n, an.sequences, rept.list)}</td>`;
+      return `<td class="tb-dez${edge}">${this._cellNum(n, an.sequences, posicional() ? rept.idx : rept.list, null, i)}</td>`;
     }).join('');
     const pad = Array.from({ length: Math.max(0, L.sorteadas - nums.length) }, (_, i) => {
       const abs = nums.length + i;

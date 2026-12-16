@@ -157,5 +157,7 @@ class AnaliseEstudosBase:
             "dezena_min": cfg["dezena_min"],
             "dezena_max": cfg["dezena_max"],
             "sorteadas": cfg["sorteadas"],
+            "pad_width": cfg.get("pad_width", 2),
+            "posicional": cls.modality_key == "supersete",
             "page_subtitle": cfg.get("page_subtitle", ""),
         }

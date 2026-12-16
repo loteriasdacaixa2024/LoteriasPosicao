@@ -339,7 +339,7 @@ _OVERRIDES: Dict[str, Dict[str, Any]] = {
             },
             {
                 "title": "Escolha Visual",
-                "desc": "Destaques no volante — pares · ímpares · repetidos · sequências · finais",
+                "desc": "Escolha · Estatísticas · Visualização · Sequências Consecutivas",
                 "href": "/analise/escolha-visual/",
                 "icon": "fas fa-sliders-h",
                 "icon_bg": "#fff8e1",
@@ -787,6 +787,10 @@ def get_nav_config(modality_key: str) -> dict:
     _inject_simulador_globo_nav(cfg, modality_key)
     _inject_tabela_cores_nav(cfg)
     _ordenar_geradores_elite(cfg)
+    if modality_key == "supersete":
+        for it in cfg.get("dados_extras") or []:
+            if it.get("href") == "/dados/filtros-posicao/":
+                it["desc"] = "Mín/máx + frequência por coluna · ordem do sorteio"
     return cfg
 
 
@@ -1059,6 +1063,19 @@ def _inject_analises_novas_nav(cfg: dict, modality_key: str) -> None:
                 "icon_color": "#2e7d32",
             },
         ])
+
+    if modality_key == "supersete":
+        # Super Sete é posicional: 7 colunas, um dígito 0–9 por coluna. Linhas L1–L10 e
+        # Dígito da Dezena × Dígito da Unidade não existem; as demais telas usam "números".
+        novos_analise = [x for x in novos_analise if x.get("href") != "/analise/linhas-dd-du/"]
+        descs_ss = {
+            "/analise/resumos-modalidade/": "Cards da modalidade e do ciclo — números que faltam",
+            "/analise/analises-gerais/": "Classificação dos números · Dígitos utilizados",
+            "/analise/somas-digitos/": "Soma dos 7 números · dígitos distintos · tabelas de frequência",
+        }
+        for x in novos_analise:
+            if x.get("href") in descs_ss:
+                x["desc"] = descs_ss[x["href"]]
 
     # Inserir após Análise por Posição (se existir), senão no início
     insert_at = 0

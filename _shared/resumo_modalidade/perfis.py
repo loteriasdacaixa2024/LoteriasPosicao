@@ -5,8 +5,13 @@ from __future__ import annotations
 import random
 from typing import Any, Dict, List, Sequence, Set
 
-from analise_gaps_ciclo.core import analisar_regua_combinacoes, gaps_de
-from resumo_modalidade.service import ResumoModalidadeService, _carregar_sorteios, _sequencias
+from analise_gaps_ciclo.core import analisar_regua_combinacoes, gaps_de, gaps_sequencia
+from resumo_modalidade.service import (
+    ResumoModalidadeService,
+    _carregar_sorteios,
+    _sequencias,
+    _sequencias_coluna,
+)
 from resumo_modalidade.specs import ResumoSpec, faixa_de, get_resumo_spec
 
 PERFIS: List[Dict[str, str]] = [
@@ -37,7 +42,35 @@ PERFIS: List[Dict[str, str]] = [
     },
 ]
 
-_IDS = {p["id"] for p in PERFIS}
+# Super Sete é posicional: 7 colunas, um número de 0 a 9 por coluna, sem final de dezena.
+PERFIS_COLUNAS: List[Dict[str, str]] = [
+    {
+        "id": "repeticao",
+        "titulo": "A · Repetição",
+        "texto": "Colunas com o mesmo número do concurso anterior e paridade da moda.",
+    },
+    {
+        "id": "distribuicao",
+        "titulo": "B · Distribuição",
+        "texto": "Soma, amplitude e paridade da moda.",
+    },
+    {
+        "id": "gaps",
+        "titulo": "C · Gaps",
+        "texto": "Média dos saltos entre colunas vizinhas, sequência e régua de cada coluna.",
+    },
+    {
+        "id": "historico",
+        "titulo": "D · Histórico",
+        "texto": "Prefere os números que mais aparecem no histórico da modalidade.",
+    },
+]
+
+_IDS = {p["id"] for p in PERFIS} | {p["id"] for p in PERFIS_COLUNAS}
+
+
+def perfis_para(modality_key: str) -> List[Dict[str, str]]:
+    return PERFIS_COLUNAS if (modality_key or "").strip().lower() == "supersete" else PERFIS
 
 
 def _chave(dz: Sequence[int], motor: str):
@@ -51,8 +84,8 @@ def _ja_sorteada(dz: Sequence[int], historico: Set, motor: str) -> bool:
     return _chave(dz, motor) in historico
 
 
-def _fmt(n: int) -> str:
-    return f"{int(n):02d}"
+def _fmt(n: int, colunas: bool = False) -> str:
+    return str(int(n)) if colunas else f"{int(n):02d}"
 
 
 def _parse_pares(moda: str, k: int) -> int:
@@ -72,16 +105,18 @@ def _faixa_p(series: Sequence[float]) -> tuple:
 
 
 def _alvos(spec: ResumoSpec, sorteios: List[Dict[str, Any]], analise: Dict[str, Any]) -> Dict[str, Any]:
+    colunas = spec.motor == "colunas"
     draws = []
     for s in sorteios:
-        dz = sorted(int(x) for x in s["dezenas"])[: spec.sorteadas]
+        bruto = [int(x) for x in s["dezenas"]][: spec.sorteadas]
+        dz = bruto if colunas else sorted(bruto)
         if len(dz) == spec.sorteadas:
             draws.append(dz)
     ultimo = draws[-1] if draws else []
     gap_medios = []
     amps = []
     for dz in draws:
-        gs = gaps_de(dz)
+        gs = [abs(g) for g in gaps_sequencia(dz)] if colunas else gaps_de(dz)
         if gs:
             gap_medios.append(sum(gs) / len(gs))
         amps.append(max(dz) - min(dz))
@@ -103,13 +138,16 @@ def _alvos(spec: ResumoSpec, sorteios: List[Dict[str, Any]], analise: Dict[str, 
         for r in ((analise.get("dezenas") or {}).get("stats") or [])
     }
     return {
-        "prev": set(ultimo),
+        "colunas": colunas,
+        "prev": list(ultimo) if colunas else set(ultimo),
         "historico": {_chave(dz, spec.motor) for dz in draws},
         "pares": _parse_pares((analise.get("par_impar") or {}).get("moda"), spec.sorteadas),
         "rep_lo": 1,
         "rep_hi": 2,
+        # Super Sete: só exige repetição por coluna quando ela é a maioria dos concursos.
+        "rep_obrig": (not colunas) or float(rep.get("pct_1_ou_2") or 0) >= 55,
         "rep_moda": int(rep.get("moda") or 1),
-        "exige_final": float(fin.get("pct_pelo_menos_um") or 0) >= 55,
+        "exige_final": (not colunas) and float(fin.get("pct_pelo_menos_um") or 0) >= 55,
         "soma_lo": int(soma.get("p20") or 0),
         "soma_hi": int(soma.get("p80") or 0),
         "seq_qtd": int(seq.get("qtd_mais_freq") or 1),
@@ -135,9 +173,18 @@ def _du_distintos(dz: Sequence[int]) -> int:
     return len({d % 10 for d in dz})
 
 
+def _n_repetidas(dz: Sequence[int], alvos: Dict[str, Any]) -> int:
+    """Dezenas repetidas do anterior; no Super Sete, colunas com o mesmo número."""
+    if not alvos["prev"]:
+        return 0
+    if alvos.get("colunas"):
+        return sum(1 for a, b in zip(dz, alvos["prev"]) if int(a) == int(b))
+    return len(set(dz) & alvos["prev"])
+
+
 def _obrigatorio(dz: Sequence[int], ativos: Set[str], alvos: Dict[str, Any], spec: ResumoSpec) -> bool:
-    if "repeticao" in ativos and alvos["prev"]:
-        nrep = len(set(dz) & alvos["prev"])
+    if "repeticao" in ativos and alvos["prev"] and alvos.get("rep_obrig", True):
+        nrep = _n_repetidas(dz, alvos)
         if not (alvos["rep_lo"] <= nrep <= alvos["rep_hi"]):
             return False
     if ("repeticao" in ativos or "finais" in ativos) and alvos["exige_final"]:
@@ -153,11 +200,12 @@ def _obrigatorio(dz: Sequence[int], ativos: Set[str], alvos: Dict[str, Any], spe
 def _pontos(dz: Sequence[int], ativos: Set[str], alvos: Dict[str, Any], spec: ResumoSpec) -> Dict[str, Any]:
     notas: List[str] = []
     pts = 0
-    nrep = len(set(dz) & alvos["prev"]) if alvos["prev"] else 0
+    colunas = bool(alvos.get("colunas"))
+    nrep = _n_repetidas(dz, alvos)
     if "repeticao" in ativos and alvos["rep_lo"] <= nrep <= alvos["rep_hi"]:
         pts += 10
-        notas.append(f"+10 repetidas {nrep}")
-    if ("repeticao" in ativos or "finais" in ativos) and _finais_ok(dz):
+        notas.append(f"+10 {'colunas repetidas' if colunas else 'repetidas'} {nrep}")
+    if ("repeticao" in ativos or "finais" in ativos) and not colunas and _finais_ok(dz):
         pts += 10
         notas.append("+10 final igual")
     pares = sum(1 for d in dz if d % 2 == 0)
@@ -168,13 +216,13 @@ def _pontos(dz: Sequence[int], ativos: Set[str], alvos: Dict[str, Any], spec: Re
     if "distribuicao" in ativos and alvos["soma_lo"] <= sm <= alvos["soma_hi"]:
         pts += 8
         notas.append("+8 soma na faixa")
-    gs = gaps_de(dz)
+    gs = [abs(g) for g in gaps_sequencia(dz)] if colunas else gaps_de(dz)
     if gs and "gaps" in ativos:
         media = sum(gs) / len(gs)
         if alvos["gap_lo"] <= media <= alvos["gap_hi"]:
             pts += 7
             notas.append("+7 gaps na faixa")
-    if "distribuicao" in ativos and alvos["bma"]:
+    if "distribuicao" in ativos and alvos["bma"] and not colunas:
         bag: Dict[str, int] = {}
         for d in dz:
             c = faixa_de(d, spec)
@@ -188,7 +236,7 @@ def _pontos(dz: Sequence[int], ativos: Set[str], alvos: Dict[str, Any], spec: Re
     if "distribuicao" in ativos and alvos["amp_lo"] <= amp <= alvos["amp_hi"]:
         pts += 5
         notas.append("+5 amplitude")
-    nseq = len(_sequencias(dz))
+    nseq = len(_sequencias_coluna(dz) if colunas else _sequencias(dz))
     if "gaps" in ativos:
         if nseq == alvos["seq_qtd"] or (alvos["exige_seq"] and nseq >= 1):
             pts += 5
@@ -198,13 +246,14 @@ def _pontos(dz: Sequence[int], ativos: Set[str], alvos: Dict[str, Any], spec: Re
         if perto >= max(1, len(dz) // 2):
             pts += 5
             notas.append(f"+5 régua {perto}/{len(dz)}")
-    if "finais" in ativos:
+    if "finais" in ativos and not colunas:
         pts += 4
         notas.append(f"+4 finais distintos {_du_distintos(dz)}")
     if "historico" in ativos and alvos["freq"]:
         rank = sorted(alvos["freq"], key=lambda d: -alvos["freq"][d])
-        quentes = set(rank[: max(8, spec.sorteadas)])
-        q = len(set(dz) & quentes)
+        quentes = set(rank[: 5 if colunas else max(8, spec.sorteadas)])
+        # Super Sete: conta as colunas cujo número está entre os mais frequentes.
+        q = sum(1 for d in dz if d in quentes) if colunas else len(set(dz) & quentes)
         if q >= spec.sorteadas // 2:
             pts += 5
             notas.append(f"+5 frequência {q}")
@@ -300,12 +349,20 @@ def _bonus_regras(dz: Sequence[int], ctx: Dict[str, Any], regras: Sequence[Dict[
     return pts, notas
 
 
-def _diversos(ranked: List[Dict[str, Any]], quantidade: int, k: int) -> List[Dict[str, Any]]:
+def _diversos(
+    ranked: List[Dict[str, Any]], quantidade: int, k: int, colunas: bool = False,
+) -> List[Dict[str, Any]]:
     escolhidos: List[Dict[str, Any]] = []
     limite = max(2, k - 3)
+
+    def _em_comum(a: Sequence[int], b: Sequence[int]) -> int:
+        # Super Sete: o que vale é a mesma coluna com o mesmo número.
+        if colunas:
+            return sum(1 for x, y in zip(a, b) if int(x) == int(y))
+        return len(set(a) & set(b))
+
     for row in ranked:
-        dz = set(row["nums"])
-        if any(len(dz & set(o["nums"])) > limite for o in escolhidos):
+        if any(_em_comum(row["nums"], o["nums"]) > limite for o in escolhidos):
             continue
         escolhidos.append(row)
         if len(escolhidos) >= quantidade:
@@ -379,7 +436,7 @@ def gerar_por_perfis(
     ranked.sort(key=lambda r: -r["pontos"])
     ranked = [r for r in ranked if not _ja_sorteada(r["nums"], alvos["historico"], spec.motor)]
     qtd = max(1, min(int(quantidade or 10), 30))
-    top = _diversos(ranked, qtd, spec.sorteadas)
+    top = _diversos(ranked, qtd, spec.sorteadas, spec.motor == "colunas")
     top = [r for r in top if not _ja_sorteada(r["nums"], alvos["historico"], spec.motor)]
     if not top:
         return {
@@ -396,7 +453,7 @@ def gerar_por_perfis(
         "apostas": [
             {
                 "ordem": i,
-                "dezenas": [_fmt(d) for d in row["nums"]],
+                "dezenas": [_fmt(d, spec.motor == "colunas") for d in row["nums"]],
                 "pontos": row["pontos"],
                 "soma": row["soma"],
                 "pares": row["pares"],
@@ -410,8 +467,13 @@ def gerar_por_perfis(
 
 def _rotulos_obrigatorios(ativos: Set[str], alvos: Dict[str, Any]) -> List[str]:
     out = ["Nenhum perfil devolve combinação já sorteada."]
-    if "repeticao" in ativos:
-        out.append(f"Repetidas do anterior entre {alvos['rep_lo']} e {alvos['rep_hi']}.")
+    if "repeticao" in ativos and alvos.get("rep_obrig", True):
+        if alvos.get("colunas"):
+            out.append(
+                f"Colunas com o mesmo número do anterior entre {alvos['rep_lo']} e {alvos['rep_hi']}."
+            )
+        else:
+            out.append(f"Repetidas do anterior entre {alvos['rep_lo']} e {alvos['rep_hi']}.")
     if ("repeticao" in ativos or "finais" in ativos) and alvos["exige_final"]:
         out.append("Pelo menos um par com o mesmo final.")
     if "repeticao" in ativos or "distribuicao" in ativos:

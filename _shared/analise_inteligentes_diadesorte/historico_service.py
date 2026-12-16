@@ -97,6 +97,7 @@ def upsert_de_sorteio(
             max_dezena=lim["max_dezena"],
             min_dezena=lim["min_dezena"],
             pad=lim["pad"],
+            posicional=(modality_key == "supersete"),
         )
         return upsert_de_linha(linha, commit=commit)
     except Exception:

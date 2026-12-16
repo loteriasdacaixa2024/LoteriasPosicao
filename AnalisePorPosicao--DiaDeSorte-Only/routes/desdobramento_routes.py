@@ -144,6 +144,36 @@ def api_geracao_padrao_retrato():
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 
+@desdobramento_bp.route('/api/geracao-padrao/gastos', methods=['GET', 'POST'])
+def api_geracao_padrao_gastos():
+    """Gasto atual + acumulado das 9 modalidades (arquivo compartilhado)."""
+    try:
+        from geracao_padrao.gastos import gravar, ler, soma_outras, soma_todas
+
+        if request.method == 'GET':
+            mapa = ler()
+            return jsonify({
+                "status": "success",
+                "gastos": mapa,
+                "atual": float(mapa.get("diadesorte") or 0),
+                "outras": soma_outras("diadesorte", mapa),
+                "total": soma_todas(mapa),
+            })
+        corpo = request.get_json(silent=True) or {}
+        if "valor" not in corpo:
+            return jsonify({"status": "error", "message": "Informe o valor."}), 400
+        mapa = gravar("diadesorte", corpo.get("valor"))
+        return jsonify({
+            "status": "success",
+            "gastos": mapa,
+            "atual": float(mapa.get("diadesorte") or 0),
+            "outras": soma_outras("diadesorte", mapa),
+            "total": soma_todas(mapa),
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
 @desdobramento_bp.route('/api/geracao-padrao/historico', methods=['GET', 'POST'])
 def api_geracao_padrao_historico():
     from services.geracao_padrao_historico import gravar, ler, listar

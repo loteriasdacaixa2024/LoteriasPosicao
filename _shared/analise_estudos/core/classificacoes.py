@@ -116,6 +116,8 @@ def _contexto(modality_key: str) -> Dict[str, Any]:
     cols = int(cfg.get("volante_cols") or 10)
     rows = int(cfg.get("volante_rows") or max(1, (dmax - dmin + 1 + cols - 1) // cols))
     extra_mes = bool(cfg.get("extra_mes"))
+    posicional = modality_key == "supersete"
+    pad = 1 if posicional else 2
 
     try:
         spec = SPECS.get(modality_key)
@@ -148,12 +150,12 @@ def _contexto(modality_key: str) -> Dict[str, Any]:
         "P2": ("Potências de 2", _potencias(2, dmax, dmin)),
         "P3": ("Potências de 3", _potencias(3, dmax, dmin)),
         "TR": ("Triangulares", _triangulares_ate(dmax, dmin)),
-        "BX": (f"Baixos ({dmin:02d}–{max(bx) if bx else dmin:02d})", bx),
+        "BX": (f"Baixos ({dmin:0{pad}d}–{max(bx) if bx else dmin:0{pad}d})", bx),
         "MD": (
-            f"Médios ({min(md) if md else dmin:02d}–{max(md) if md else dmax:02d})",
+            f"Médios ({min(md) if md else dmin:0{pad}d}–{max(md) if md else dmax:0{pad}d})",
             md,
         ),
-        "AL": (f"Altos ({min(al) if al else dmax:02d}–{dmax:02d})", al),
+        "AL": (f"Altos ({min(al) if al else dmax:0{pad}d}–{dmax:0{pad}d})", al),
         "CT": ("Centro", centro),
     }
 
@@ -175,6 +177,19 @@ def _contexto(modality_key: str) -> Dict[str, Any]:
     if extra_mes:
         indicadores = indicadores + ("MS",)
     indicadores = indicadores + ("Q1", "Q2", "Q3", "Q4")
+
+    if posicional:
+        # Sem gêmeos (11, 22…), finais iguais, espelhados e quadrantes do volante:
+        # são conceitos de dezenas distintas. SQ e RT passam a valer coluna a coluna.
+        conjuntos.pop("GE", None)
+        metricas.pop("CF", None)
+        metricas.pop("ES", None)
+        metricas["SQ"] = "Colunas vizinhas em sequência"
+        metricas["RT"] = "Colunas repetidas do concurso anterior"
+        metricas["SD"] = "Soma dos números"
+        indicadores = tuple(
+            c for c in indicadores if c not in ("GE", "CF", "ES", "Q1", "Q2", "Q3", "Q4")
+        )
 
     labels: Dict[str, str] = {cod: nome for cod, (nome, _) in conjuntos.items()}
     labels.update(metricas)
@@ -252,14 +267,22 @@ def calcular_classificacoes_concurso(
     for cod, (_, conjunto) in ctx["conjuntos"].items():
         out[cod] = sum(1 for d in dz if d in conjunto)
 
-    out["SQ"] = _contar_sequencias(dz)
-    out["RT"] = len(set(dz) & set(prev)) if prev else 0
-    out["CF"] = _contar_finais_iguais(dz)
-    out["ES"] = _contar_espelhados(dz, ctx["espelho_base"])
+    posicional = modality_key == "supersete"
+    if posicional:
+        out["SQ"] = sum(1 for a, b in zip(dz, dz[1:]) if abs(a - b) == 1)
+        out["RT"] = sum(1 for a, b in zip(dz, prev) if a == b) if prev else 0
+    else:
+        out["SQ"] = _contar_sequencias(dz)
+        out["RT"] = len(set(dz) & set(prev)) if prev else 0
+        out["CF"] = _contar_finais_iguais(dz)
+        out["ES"] = _contar_espelhados(dz, ctx["espelho_base"])
     out["AM"] = max(dz) - min(dz) if dz else 0
     out["SD"] = sum(dz)
     if ctx["extra_mes"]:
         out["MS"] = int(mes_num) if mes_num else 0
+
+    if posicional:
+        return out
 
     qtd_q = {1: 0, 2: 0, 3: 0, 4: 0}
     quadrante = ctx["quadrante"]

@@ -266,11 +266,19 @@
   </div>
 
   <p class="gc-hint mb-3">
+    {% if gc_spec.posicional %}
+    No Super Sete o resultado vale na ordem das colunas, e em cada uma sai um número de 0 a 9.
+    Sessão 1 mede o <strong>GAP</strong> entre colunas vizinhas: o número de uma coluna menos o da coluna anterior.
+    Sessão 2 mede a <strong>Régua</strong>: o quanto o número de cada coluna se afasta da referência daquela coluna.
+    Gap e régua não se substituem.
+    Sessão 3 lê os 7 números como pontos no volante.
+    {% else %}
     Sessão 1 mede o <strong>GAP</strong> entre dezenas vizinhas, nas duas leituras oficiais:
     <strong>ordem de sorteio</strong> e <strong>classificado</strong>.
     Sessão 2 mede a <strong>Régua</strong>: o quanto cada dezena da combinação ordenada se afasta da referência da sua posição.
     Gap e régua não se substituem.
     Sessão 3 lê as mesmas dezenas como pontos no volante.
+    {% endif %}
   </p>
   <nav class="gc-sessoes-nav d-flex flex-wrap gap-2 mb-3" aria-label="Sessões desta análise">
     <a class="btn btn-sm btn-outline-primary" href="/analise/gaps-ciclo/#gcPanorama" data-gc-alvo="gcPanorama">Resumo</a>
@@ -298,7 +306,7 @@
   <div class="gc-card mb-3 p-3" id="gcSessao1">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
       <h2><span class="badge bg-primary me-1">1</span> Sessão 1 — Gaps</h2>
-      <span class="small text-muted">Ordem de sorteio × classificado</span>
+      <span class="small text-muted">{% if gc_spec.posicional %}Colunas 1 a 7, na ordem do sorteio{% else %}Ordem de sorteio × classificado{% endif %}</span>
     </div>
     <div class="row g-2 mb-3" id="gcKpisS1"></div>
     <div id="gcCorpoS1"><p class="text-muted small mb-0">Carregando…</p></div>
@@ -307,12 +315,18 @@
   <div class="gc-card p-3 mb-3" id="gcSessao2">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
       <h2><span class="badge bg-success me-1">2</span> Sessão 2 — Régua</h2>
-      <span class="small text-muted">Combinação ordenada · dezena − referência da posição</span>
+      <span class="small text-muted">{% if gc_spec.posicional %}Número da coluna − referência da coluna{% else %}Combinação ordenada · dezena − referência da posição{% endif %}</span>
     </div>
     <p class="small text-muted mb-2">
+      {% if gc_spec.posicional %}
+      A referência de cada coluna é o número que mais saiu nela, na janela e na base selecionadas
+      (empate fica com o menor número). Um valor positivo indica número acima da referência;
+      negativo, abaixo. Alterar a referência recalcula só o deslocamento, sem mudar os gaps.
+      {% else %}
       A referência de cada posição é a dezena mais frequente na janela e na base selecionadas
       (empate fica com a menor dezena). Um valor positivo indica dezena acima da referência;
       negativo, abaixo. Alterar a referência recalcula só o deslocamento, sem mudar os gaps.
+      {% endif %}
     </p>
     <div id="gcCorpoS2"><p class="text-muted small mb-0">Carregando…</p></div>
   </div>
@@ -338,5 +352,5 @@
   window.__GC_SPEC__ = {{ gc_spec | tojson }};
   window.__GC_API__ = {{ api_base | tojson }};
 </script>
-<script src="/analise/gaps-ciclo/static/analise_gaps_ciclo.js?v=panorama10"></script>
+<script src="/analise/gaps-ciclo/static/analise_gaps_ciclo.js?v=panorama12"></script>
 {% endblock %}

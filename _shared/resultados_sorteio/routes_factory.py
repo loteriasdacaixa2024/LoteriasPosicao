@@ -18,6 +18,7 @@ def register_resultados_sorteio(analise_bp: Blueprint, modality_key: str) -> Non
             "resultados_sorteio.html",
             page_title=f"Resultados — {nome}",
             modality_nome=nome,
+            modality_key=modality_key,
             api_url="/analise/api/resultados-sorteio/",
         )
 

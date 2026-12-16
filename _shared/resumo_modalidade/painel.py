@@ -116,14 +116,22 @@ def montar_painel(
 ) -> Dict[str, Any]:
     """Consolida o DNA já calculado com gaps, régua, linhas, DD/DU e indicadores do gerador."""
     n_s = spec.sorteadas
+    colunas = spec.motor == "colunas"
+    # Super Sete: o número já é o dígito (0–9), sem zero à esquerda.
+    fmt = (lambda v: str(int(v))) if colunas else _fmt2
     draws = []
     ordens = []
     for s in sorteios:
-        dz = sorted(int(x) for x in s["dezenas"])[:n_s]
+        bruto = [int(x) for x in s["dezenas"]][:n_s]
+        if spec.motor == "colunas":
+            dz = bruto
+            od = list(bruto)
+        else:
+            dz = sorted(bruto)
+            od = [int(x) for x in (s.get("ordem") or []) if x is not None][:n_s]
         if not dz:
             continue
         draws.append(dz)
-        od = [int(x) for x in (s.get("ordem") or []) if x is not None][:n_s]
         ordens.append(od)
     if not draws:
         return {
@@ -212,7 +220,7 @@ def montar_painel(
     reg_ult = regua.get("ultimo") or {}
     refs = regua.get("referencias") or []
     refs_txt = " · ".join(
-        f"P{r['posicao']}={_fmt2(r['referencia'])}"
+        f"{'C' if colunas else 'P'}{r['posicao']}={fmt(r['referencia'])}"
         for r in refs if r.get("referencia") is not None
     ) or "—"
     deltas = [
@@ -294,17 +302,18 @@ def montar_painel(
         fin_regra = f"Hipótese de finais iguais em todo concurso não confirmada ({pct_fin}%)."
     novas = ciclo.get("novas") or {}
     pct_novas = float(novas.get("pct_1_ou_2") or 0)
+    dz_pl = "números" if colunas else "dezenas"
     if pct_novas < 55:
         novas_tipo = "nao_confirmado"
         novas_regra = (
-            f"Não force 1 ou 2 dezenas novas em todo concurso ({pct_novas}%). "
+            f"Não force 1 ou 2 {dz_pl} novos em todo concurso ({pct_novas}%). "
             f"A quantidade mais comum é {novas.get('moda')} ({novas.get('moda_pct')}%)."
         )
     else:
         novas_tipo = "frequente"
         novas_regra = (
-            f"A quantidade mais comum de dezenas novas é {novas.get('moda')} "
-            f"({novas.get('moda_pct')}%). 1 ou 2 novas em {pct_novas}%."
+            f"A quantidade mais comum de {dz_pl} novos é {novas.get('moda')} "
+            f"({novas.get('moda_pct')}%). 1 ou 2 novos em {pct_novas}%."
         )
     mf = (analise.get("padrao_inicial") or {}).get("mais_freq") or {}
     hip = (analise.get("padrao_inicial") or {}).get("hipotese") or {}
@@ -335,7 +344,11 @@ def montar_painel(
         )
     else:
         pad_tipo, pad_hist, pad_regra = "info", "—", ""
-    if spec.modality_key == "diadesorte":
+    if spec.motor == "colunas":
+        pad_tipo = "info"
+        pad_hist = "Não existe padrão inicial. Cada coluna sorteia um número de 0 a 9, e o 0 conta."
+        pad_regra = "A aposta é a ordem das 7 colunas. Não use o primeiro dígito de uma dezena."
+    elif spec.modality_key == "diadesorte":
         pad_tipo = "info"
         pad_hist = "Escolha manual. Esta rota não define o padrão inicial."
         pad_regra = "O padrão inicial é escolha manual. Não use o padrão calculado nesta rota."
@@ -350,7 +363,7 @@ def montar_painel(
     tem_ordem = n_ord >= max(1, int(0.8 * n))
     gap_ord_moda, gap_ord_q = _moda(gap_ord_vals) if tem_ordem else (None, 0)
     pad_ord, pad_ord_q = _moda(gap_ord_padroes) if tem_ordem else (None, 0)
-    pct_diag = _pct(diag_com, n) if diagonais_fn is not None else None
+    pct_diag = _pct(diag_com, n) if (diagonais_fn is not None and not colunas) else None
 
     dist_itens = [
         _item(
@@ -407,18 +420,34 @@ def montar_painel(
         par_itens.append(_grupo("Múltiplos de 3", m3_c, "Comportamento → Apostas (indicador M3)"))
         par_itens.append(_grupo("Fibonacci", fb_c, "Comportamento → Apostas (indicador FB)"))
 
+    if spec.motor == "colunas":
+        rep_hist = (
+            f"O mais comum é repetir o dígito em {rep.get('moda')} coluna(s) "
+            f"({rep.get('moda_pct')}%). 1 ou 2 colunas repetidas em {rep.get('pct_1_ou_2')}% dos concursos. "
+            f"Média {rep.get('media')}."
+        )
+        rep_regra = (
+            f"O mais comum é repetir o dígito do concurso anterior em {rep.get('moda')} coluna(s). "
+            f"1 ou 2 colunas repetidas ocorrem em {rep.get('pct_1_ou_2')}% dos concursos."
+        )
+    else:
+        rep_hist = (
+            f"O mais comum é repetir {rep.get('moda')} dezena(s) ({rep.get('moda_pct')}%). "
+            f"1 ou 2 repetidas em {rep.get('pct_1_ou_2')}% dos concursos. Média {rep.get('media')}."
+        )
+        rep_regra = (
+            f"Leve {rep.get('moda')} dezena(s) do concurso anterior. "
+            f"1 ou 2 repetidas ocorrem em {rep.get('pct_1_ou_2')}% dos concursos."
+        )
     rep_itens = [
         _item(
             "Repetidas do anterior",
             "",
-            f"O mais comum é repetir {rep.get('moda')} dezena(s) ({rep.get('moda_pct')}%). 1 ou 2 repetidas em {rep.get('pct_1_ou_2')}% dos concursos. Média {rep.get('media')}.",
+            rep_hist,
             "geracao",
             "Resumo Geral · DNA e Comportamento (RT)",
             tipo="frequente",
-            regra=(
-                f"Leve {rep.get('moda')} dezena(s) do concurso anterior. "
-                f"1 ou 2 repetidas ocorrem em {rep.get('pct_1_ou_2')}% dos concursos."
-            ),
+            regra=rep_regra,
         ),
     ]
 
@@ -450,7 +479,7 @@ def montar_painel(
         media_regra = (
             f"A média dos gaps do jogo deve ficar em {faixa_gap} (média histórica {hist_gap_medio})."
         )
-    gaps_itens = [
+    gaps_itens = [] if colunas else [
         _item(
             "Gaps (classificado)",
             "",
@@ -489,7 +518,7 @@ def montar_painel(
                 "Não use essa leitura como filtro."
             )
         gaps_itens.append(_item(
-            "Gaps (ordem de sorteio)",
+            "Gaps (coluna a coluna)" if spec.motor == "colunas" else "Gaps (ordem de sorteio)",
             "",
             ordem_txt,
             "disponivel",
@@ -506,7 +535,11 @@ def montar_painel(
             "geracao",
             "Gaps e Régua · analisar_regua_combinacoes",
             tipo="frequente",
-            regra=f"Monte cada posição ordenada perto da referência da régua ({refs_txt}).",
+            regra=(
+                f"Monte cada coluna perto da referência da régua ({refs_txt})."
+                if colunas
+                else f"Monte cada posição ordenada perto da referência da régua ({refs_txt})."
+            ),
         ),
     ]
 
@@ -603,7 +636,7 @@ def montar_painel(
             + (f": {', '.join(pend)}." if pend else ".")
         )
         ciclo_itens.append(_item(
-            "Dezenas pendentes do ciclo",
+            "Números pendentes do ciclo" if colunas else "Dezenas pendentes do ciclo",
             "",
             pend_txt,
             "geracao",
@@ -611,22 +644,22 @@ def montar_painel(
             tipo="info",
             regra=(
                 f"O ciclo atual ainda não sorteou: {', '.join(pend)}."
-                if pend else "O ciclo atual não tem dezena pendente."
+                if pend else ("O ciclo atual não tem número pendente." if colunas else "O ciclo atual não tem dezena pendente.")
             ),
         ))
     ciclo_itens.append(_item(
-        "Dezenas novas no ciclo",
+        "Números novos no ciclo" if colunas else "Dezenas novas no ciclo",
         "",
-        f"A quantidade mais comum de dezenas novas é {novas.get('moda')} ({novas.get('moda_pct')}%). 1 ou 2 novas em {novas.get('pct_1_ou_2')}%.",
+        f"A quantidade mais comum de {dz_pl} novos é {novas.get('moda')} ({novas.get('moda_pct')}%). 1 ou 2 novos em {novas.get('pct_1_ou_2')}%.",
         "info",
-        "Resumo Geral · DNA (dezenas novas no ciclo)",
+        f"Resumo Geral · DNA ({dz_pl} novos no ciclo)",
         tipo=novas_tipo,
         regra=novas_regra,
     ))
     fech = ciclo.get("fechamento_1a5") or {}
     if fech.get("n"):
         fech_txt = (
-            f"Com 1 a 5 dezenas pendentes, a média de dezenas novas é {fech.get('media')}."
+            f"Com 1 a 5 {dz_pl} pendentes, a média de {dz_pl} novos é {fech.get('media')}."
         )
         ciclo_itens.append(_item(
             "Perto do fechamento do ciclo",
@@ -635,12 +668,12 @@ def montar_painel(
             "info",
             "Resumo Geral · concursos com 1 a 5 pendentes",
             tipo="info",
-            regra=fech_txt + " Não force dezena nova só porque o ciclo está no fim.",
+            regra=fech_txt + (" Não force número novo só porque o ciclo está no fim." if colunas else " Não force dezena nova só porque o ciclo está no fim."),
         ))
 
-    quentes_txt = "As que mais aparecem: " + " ".join(_fmt2(r["dezena"]) for r in quentes) + "."
+    quentes_txt = "As que mais aparecem: " + " ".join(fmt(r["dezena"]) for r in quentes) + "."
     atras_txt = "As que há mais concursos não saem: " + " ".join(
-        f"{_fmt2(r['dezena'])} ({r['atraso']})" for r in atrasadas
+        f"{fmt(r['dezena'])} ({r['atraso']})" for r in atrasadas
     ) + "."
     freq_itens = [
         _item(
@@ -648,7 +681,7 @@ def montar_painel(
             "",
             quentes_txt,
             "info",
-            "Resumo Geral · contagem por dezena em todos os concursos",
+            f"Resumo Geral · contagem por {'número' if colunas else 'dezena'} em todos os concursos",
             tipo="info",
             regra=quentes_txt + " Filtro de construção, não previsão.",
         ),
@@ -657,7 +690,7 @@ def montar_painel(
             "",
             atras_txt,
             "disponivel",
-            "Resumo Geral · atraso por dezena",
+            f"Resumo Geral · atraso por {'número' if colunas else 'dezena'}",
             tipo="info",
             regra=atras_txt + " Filtro de construção, não previsão.",
         ),
@@ -684,35 +717,57 @@ def montar_painel(
         ),
     ]
 
-    dd_itens = [
-        _item(
-            "DD distintos (dezena)",
-            "",
-            f"A quantidade mais comum de DD distintos é {dd_moda} ({_pct(dd_q, n)}% dos concursos).",
-            "disponivel",
-            "/analise/linhas-dd-du/ · dd_du.core.decompor_lista",
-            tipo="frequente",
-            regra=f"A quantidade mais comum de dígitos da dezena distintos é {dd_moda}.",
-        ),
-        _item(
-            "DU distintos (unidade)",
-            "",
-            f"A quantidade mais comum de DU distintos é {du_moda} ({_pct(du_q, n)}% dos concursos).",
-            "disponivel",
-            "/analise/linhas-dd-du/ · mesmo decompor_lista",
-            tipo="frequente",
-            regra=f"A quantidade mais comum de dígitos da unidade distintos é {du_moda}.",
-        ),
-        _item(
-            "Padrão inicial",
-            "",
-            pad_hist,
-            "geracao",
-            "Análises Inteligentes · aba 4 (Padrões II) e aba Panorama",
-            tipo=pad_tipo,
-            regra=pad_regra,
-        ),
-    ]
+    if spec.motor == "colunas":
+        dd_itens = [
+            _item(
+                "Número da coluna",
+                "",
+                "Não há dezena e unidade. O número sorteado em cada coluna já é o dígito, de 0 a 9.",
+                "info",
+                "Regra da Caixa · 7 colunas",
+                tipo="info",
+                regra="Leia os 7 números na ordem das colunas. O mesmo número pode sair em colunas diferentes.",
+            ),
+            _item(
+                "Padrão inicial",
+                "",
+                pad_hist,
+                "info",
+                "Não se aplica ao Super Sete",
+                tipo=pad_tipo,
+                regra=pad_regra,
+            ),
+        ]
+    else:
+        dd_itens = [
+            _item(
+                "DD distintos (dezena)",
+                "",
+                f"A quantidade mais comum de DD distintos é {dd_moda} ({_pct(dd_q, n)}% dos concursos).",
+                "disponivel",
+                "/analise/linhas-dd-du/ · dd_du.core.decompor_lista",
+                tipo="frequente",
+                regra=f"A quantidade mais comum de dígitos da dezena distintos é {dd_moda}.",
+            ),
+            _item(
+                "DU distintos (unidade)",
+                "",
+                f"A quantidade mais comum de DU distintos é {du_moda} ({_pct(du_q, n)}% dos concursos).",
+                "disponivel",
+                "/analise/linhas-dd-du/ · mesmo decompor_lista",
+                tipo="frequente",
+                regra=f"A quantidade mais comum de dígitos da unidade distintos é {du_moda}.",
+            ),
+            _item(
+                "Padrão inicial",
+                "",
+                pad_hist,
+                "geracao",
+                "Análises Inteligentes · aba 4 (Padrões II) e aba Panorama",
+                tipo=pad_tipo,
+                regra=pad_regra,
+            ),
+        ]
     if spec.modality_key == "diadesorte":
         dd_itens.append(_item(
             "Padrão Final",
@@ -779,6 +834,10 @@ def montar_painel(
         ),
     ))
 
+    if colunas:
+        # Faixas B/M/A, linhas de 10 e finais de dezena não existem no Super Sete.
+        dist_itens = []
+        fin_itens = []
     categorias = [
         _cat("distribuicao", "A. Distribuição", dist_itens),
         _cat("paridade", "B. Paridade e grupos", par_itens),
@@ -793,6 +852,14 @@ def montar_painel(
         _cat("dddu", "K. Padrões DD/DU e inicial", dd_itens),
         _cat("outros", "L. Outros critérios já existentes", outros),
     ]
+    if colunas:
+        categorias = [c for c in categorias if c["itens"]]
+        for c in categorias:
+            if c["id"] == "dddu":
+                c["titulo"] = "K. Número da coluna"
+        # Reletra A, B, C… depois de retirar as categorias que não existem no Super Sete.
+        for i, c in enumerate(categorias):
+            c["titulo"] = f"{chr(65 + i)}. {c['titulo'][3:]}"
 
     geracao = []
     for cat in categorias:

@@ -3,10 +3,12 @@
  */
 (function (global) {
     const API = '/central-conferencias/api/conferencia-apostas';
+    const ENVIO_GERACAO_KEY = 'gp_envio_conferencia';
     let concursosDisponiveis = [];
     let concursosSelecionados = [];
     let resultadosProcessamento = {};
     let _inicializado = false;
+    let concursoConfirmado = 0;
 
     function el(id) { return document.getElementById(id); }
 
@@ -196,7 +198,7 @@
                 if (hint) hint.textContent = data.erro || 'Não foi possível sugerir o próximo concurso.';
                 return;
             }
-            if (!input.value) input.value = data.proximo_concurso;
+            if (!concursoConfirmado && !input.value) input.value = data.proximo_concurso;
             if (hint) {
                 hint.textContent = `Último no banco: ${data.ultimo_concurso_banco}. Próximo sugerido: ${data.proximo_concurso}.`;
             }
@@ -260,7 +262,96 @@
         }
     }
 
+    function lerEnvioGeracao() {
+        let bruto = '';
+        try {
+            bruto = sessionStorage.getItem(ENVIO_GERACAO_KEY) || '';
+            if (!bruto) return null;
+            sessionStorage.removeItem(ENVIO_GERACAO_KEY);
+            const dados = JSON.parse(bruto);
+            const concurso = parseInt(dados && dados.concurso, 10);
+            const linhas = Array.isArray(dados && dados.linhas)
+                ? dados.linhas.map(linha => String(linha).trim()).filter(Boolean)
+                : [];
+            if (!concurso || !linhas.length) return null;
+            return { concurso, linhas };
+        } catch (e) {
+            if (bruto) {
+                try { sessionStorage.setItem(ENVIO_GERACAO_KEY, bruto); } catch (err) { /* a página segue sem o envio */ }
+            }
+            return null;
+        }
+    }
+
+    function guardarEnvioGeracao(envio) {
+        try {
+            sessionStorage.setItem(ENVIO_GERACAO_KEY, JSON.stringify({
+                concurso: envio.concurso,
+                linhas: envio.linhas,
+                origem: 'geracao_padrao'
+            }));
+        } catch (e) { /* sem o rascunho, a mensagem na página explica o que faltou */ }
+    }
+
+    function confirmarNumeroConcurso() {
+        const n = parseInt(el('cdNumeroNovo')?.value, 10);
+        concursoConfirmado = Number.isFinite(n) && n > 0 ? n : 0;
+        return concursoConfirmado;
+    }
+
+    async function consumirEnvioGeracao() {
+        const envio = lerEnvioGeracao();
+        if (!envio) return;
+        const input = el('cdNumeroNovo');
+        const ta = el('cdTextoApostas');
+        const btn = el('cdBtnSalvarApostas');
+        if (!input || !ta || !btn) {
+            guardarEnvioGeracao(envio);
+            definirStatusSalvar('Não encontrei a seção de apostas para receber a geração.', false);
+            return;
+        }
+        input.value = String(envio.concurso);
+        input.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Enter',
+            code: 'Enter',
+            bubbles: true,
+            cancelable: true
+        }));
+        if (confirmarNumeroConcurso() !== envio.concurso) {
+            guardarEnvioGeracao(envio);
+            definirStatusSalvar(`O concurso ${envio.concurso} não foi confirmado. As apostas geradas continuam guardadas.`, false);
+            return;
+        }
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (parseInt(input.value, 10) !== envio.concurso) {
+            guardarEnvioGeracao(envio);
+            definirStatusSalvar(`O concurso ${envio.concurso} mudou antes das apostas entrarem. Nada foi gravado.`, false);
+            return;
+        }
+        const atuais = String(ta.value || '').split(/\n/).map(s => s.trim()).filter(Boolean);
+        const vistas = new Set(atuais);
+        const novas = [];
+        envio.linhas.forEach(linha => {
+            const limpa = String(linha).trim().replace(/\s+/g, ' ');
+            if (!limpa || vistas.has(limpa)) return;
+            vistas.add(limpa);
+            novas.push(limpa);
+        });
+        if (!novas.length) {
+            definirStatusSalvar(`As ${envio.linhas.length} apostas geradas já estavam no concurso ${envio.concurso}.`, true);
+            return;
+        }
+        ta.value = atuais.concat(novas).join('\n');
+        definirStatusSalvar(`Concurso ${envio.concurso} confirmado. Inserindo ${novas.length} aposta(s).`, true);
+        btn.click();
+    }
+
     function bindEvents() {
+        el('cdNumeroNovo')?.addEventListener('keydown', (ev) => {
+            if (ev.key !== 'Enter') return;
+            ev.preventDefault();
+            confirmarNumeroConcurso();
+        });
         el('cdSelecionarTodos')?.addEventListener('change', e => selecionarTodos(e.target.checked));
         el('cdBtnSalvarApostas')?.addEventListener('click', salvarApostas);
         el('cdBtnProcessar')?.addEventListener('click', processarSelecionados);
@@ -276,6 +367,7 @@
         }
         _inicializado = true;
         bindEvents();
+        consumirEnvioGeracao();
         sugerirProximoConcurso();
         carregarConcursos();
     }

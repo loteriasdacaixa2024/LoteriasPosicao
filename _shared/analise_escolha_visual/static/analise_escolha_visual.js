@@ -10,14 +10,41 @@
   const API = root.dataset.api || '/analise/api/escolha-visual';
   const PAD = parseInt(root.dataset.padWidth || '2', 10) || 2;
 
+  // Super Sete: 7 colunas, um número de 0 a 9 em cada uma. Só vale a ordem das colunas.
+  const POS = root.dataset.modalityKey === 'supersete';
+
   let sorteios = [];
-  let ordemNumeros = 'crescente'; // 'sorteio' | 'crescente'
+  let ordemNumeros = POS ? 'sorteio' : 'crescente'; // 'sorteio' | 'crescente'
 
   function fmt(n) {
-    return String(Number(n)).padStart(PAD, '0');
+    return String(Number(n)).padStart(POS ? 1 : PAD, '0');
+  }
+
+  // Posicional: marca as colunas vizinhas cujos números diferem em 1 (nos dois sentidos).
+  function sequenciasPorColuna(numeros) {
+    const nums = [...numeros].map(Number);
+    const map = {};
+    let seqId = 0;
+    for (let i = 0; i < nums.length; i++) {
+      const prev = i > 0 && Math.abs(nums[i] - nums[i - 1]) === 1;
+      const next = i < nums.length - 1 && Math.abs(nums[i + 1] - nums[i]) === 1;
+      if (prev || next) {
+        if (!prev) seqId++;
+        map[i] = seqId;
+      }
+    }
+    return map;
+  }
+
+  // Posicional: o número repete quando a mesma coluna teve o mesmo número no concurso anterior.
+  function repetidoNaColuna(nums, anterior, i) {
+    if (!anterior) return false;
+    const ant = anterior.numeros.map(Number);
+    return ant[i] !== undefined && ant[i] === Number(nums[i]);
   }
 
   function identificarSequencias(numeros) {
+    if (POS) return sequenciasPorColuna(numeros);
     const sorted = [...numeros].map(Number).sort((a, b) => a - b);
     const map = {};
     let seqId = 0;
@@ -36,7 +63,6 @@
     const digito = Number(num) % 10;
     return sorteio.numeros.filter((n) => Number(n) % 10 === digito).length > 1;
   }
-
   function atualizarResumo(lista) {
     if (!lista.length) return;
     const total = lista.length;
@@ -65,7 +91,9 @@
         if (finaisCount[d] > 1) temFinais = true;
       });
 
-      const temRepetido = !!(anterior && nums.some((n) => anterior.numeros.map(Number).includes(n)));
+      const temRepetido = POS
+        ? nums.some((_n, i) => repetidoNaColuna(nums, anterior, i))
+        : !!(anterior && nums.some((n) => anterior.numeros.map(Number).includes(n)));
       const temSequencia = Object.keys(identificarSequencias(nums)).length > 0;
 
       if (temPar) counts.pares++;
@@ -179,12 +207,12 @@
   }
 
   function renderNumeros(sorteio, tipo, anterior, highlightInfo) {
-    const nums = ordemNumeros === 'crescente'
+    const nums = (ordemNumeros === 'crescente' && !POS)
       ? [...sorteio.numeros].map(Number).sort((a, b) => a - b)
       : sorteio.numeros.map(Number);
     const seqMap = tipo === 'sequencias' ? identificarSequencias(sorteio.numeros) : {};
 
-    return nums.map((num) => {
+    return nums.map((num, idx) => {
       let classes = 'numero-escolha';
       let destacar = false;
 
@@ -192,10 +220,12 @@
         classes += ' dest-pares'; destacar = true;
       } else if (tipo === 'impares' && num % 2 !== 0) {
         classes += ' dest-impares'; destacar = true;
-      } else if (tipo === 'repetidos' && anterior && anterior.numeros.map(Number).includes(num)) {
+      } else if (tipo === 'repetidos' && (POS
+        ? repetidoNaColuna(nums, anterior, idx)
+        : (anterior && anterior.numeros.map(Number).includes(num)))) {
         classes += ' dest-repetidos'; destacar = true;
-      } else if (tipo === 'sequencias' && seqMap[num]) {
-        classes += ` dest-sequencia-${Math.min(3, seqMap[num])}`; destacar = true;
+      } else if (tipo === 'sequencias' && seqMap[POS ? idx : num]) {
+        classes += ` dest-sequencia-${Math.min(3, seqMap[POS ? idx : num])}`; destacar = true;
       } else if (tipo === 'finais' && estaEmFinais(num, sorteio)) {
         classes += ' dest-finais'; destacar = true;
       }
@@ -236,11 +266,12 @@
       const div = document.createElement('div');
       div.className = 'sorteio-escolha';
       div.dataset.concurso = String(sorteio.concurso);
-      div.title = 'Clique para abrir Estatísticas deste concurso';
+      if (!POS) div.title = 'Clique para abrir Estatísticas deste concurso';
       div.innerHTML = `
         <div class="mb-2"><small class="text-muted">Concurso ${sorteio.concurso} — ${sorteio.data || ''}</small></div>
         <div class="numeros-sorteio">${htmlNums}</div>`;
       div.addEventListener('click', () => {
+        if (POS) return; // a aba Estatísticas não existe no Super Sete
         window.dispatchEvent(new CustomEvent('ev:abrir-estatisticas', {
           detail: { concurso: sorteio.concurso },
         }));
@@ -294,7 +325,12 @@
     document.getElementById('evSelectOrdem').addEventListener('change', carregar);
     document.getElementById('evSelectLimite').addEventListener('change', carregar);
     document.getElementById('evBtnOrdemSorteio').addEventListener('click', () => setOrdemNumeros('sorteio'));
-    document.getElementById('evBtnOrdemCrescente').addEventListener('click', () => setOrdemNumeros('crescente'));
+    document.getElementById('evBtnOrdemCrescente').addEventListener('click', () => setOrdemNumeros(POS ? 'sorteio' : 'crescente'));
+    if (POS) {
+      // Não existe ordem crescente no Super Sete: o resultado vale na ordem das colunas.
+      document.getElementById('evBtnOrdemCrescente').hidden = true;
+      document.getElementById('evBtnOrdemSorteio').textContent = ' Colunas 1 a 7';
+    }
 
     document.querySelectorAll('#ev-root .toggle-escolha').forEach((toggle) => {
       toggle.addEventListener('change', function () {
@@ -307,7 +343,7 @@
       });
     });
 
-    setOrdemNumeros('crescente');
+    setOrdemNumeros(POS ? 'sorteio' : 'crescente');
     carregar();
   }
 
@@ -325,7 +361,7 @@
     getMeta() {
       return {
         pad: PAD,
-        dezenaMin: parseInt(root.dataset.dezenaMin || '1', 10) || 1,
+        dezenaMin: Number.isNaN(parseInt(root.dataset.dezenaMin, 10)) ? 1 : parseInt(root.dataset.dezenaMin, 10),
         dezenaMax: parseInt(root.dataset.dezenaMax || '31', 10) || 31,
         extraMes: String(root.dataset.extraMes || '') === '1',
       };

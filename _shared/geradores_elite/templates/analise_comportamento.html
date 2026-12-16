@@ -183,7 +183,7 @@
                     <tr>
                         <th class="comp-col-concurso-hdr">Concurso</th>
                         <th>Data</th>
-                        <th>Dezenas</th>
+                        <th>{{ 'Números' if modality_key == 'supersete' else 'Dezenas' }}</th>
                         {% for cod in comportamento_ui.indicadores or ['PA','IM','PR','RT','MO','SQ','M3','FB','MS'] %}
                         <th class="comp-ind" data-ind="{{ cod }}" title="{{ comportamento_ui.indicador_labels.get(cod, cod) }}">{{ cod }}</th>
                         {% endfor %}

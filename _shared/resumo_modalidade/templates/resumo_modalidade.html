@@ -233,9 +233,9 @@
     <div class="row g-2 mb-3">
         <div class="col-6 col-lg"><div class="rg-kpi"><div class="lbl">Soma média</div><div class="val">{{ k.soma_media }}</div></div></div>
         <div class="col-6 col-lg"><div class="rg-kpi"><div class="lbl">Par / ímpar</div><div class="val">{{ k.par_impar_moda }}</div><div class="small text-muted">{{ k.par_impar_pct }}%</div></div></div>
-        <div class="col-6 col-lg"><div class="rg-kpi"><div class="lbl">Com sequência</div><div class="val">{{ k.pct_seq }}%</div></div></div>
-        <div class="col-6 col-lg"><div class="rg-kpi"><div class="lbl">Final repetido</div><div class="val">{{ k.pct_final }}%</div></div></div>
-        <div class="col-6 col-lg"><div class="rg-kpi"><div class="lbl">1 ou 2 repetidas</div><div class="val">{{ k.pct_rep_1ou2 }}%</div></div></div>
+        <div class="col-6 col-lg"><div class="rg-kpi"><div class="lbl">{% if m.motor == 'colunas' %}Colunas vizinhas{% else %}Com sequência{% endif %}</div><div class="val">{{ k.pct_seq }}%</div></div></div>
+        <div class="col-6 col-lg"><div class="rg-kpi"><div class="lbl">{% if m.motor == 'colunas' %}Dígito em 2 colunas{% else %}Final repetido{% endif %}</div><div class="val">{{ k.pct_final }}%</div></div></div>
+        <div class="col-6 col-lg"><div class="rg-kpi"><div class="lbl">{% if m.motor == 'colunas' %}1 ou 2 colunas repetidas{% else %}1 ou 2 repetidas{% endif %}</div><div class="val">{{ k.pct_rep_1ou2 }}%</div></div></div>
     </div>
 
     <div class="rg-section" id="rgTop3Sessoes" hidden>
@@ -460,7 +460,7 @@
                 <p class="small text-muted">Tamanho mais comum: {{ data.sequencias.tamanho_mais_freq }} ({{ data.sequencias.tamanho_pct }}% das seqs).</p>
             </div>
             <div class="col-lg-4">
-                <h3 class="h6">Grupos de final repetido</h3>
+                <h3 class="h6">{% if m.motor == 'colunas' %}Dígito em mais de uma coluna{% else %}Grupos de final repetido{% endif %}</h3>
                 <table class="table table-sm rg-table">
                     <thead><tr><th>Grupos</th><th>%</th></tr></thead>
                     <tbody>
@@ -474,7 +474,7 @@
                 </p>
             </div>
             <div class="col-lg-4">
-                <h3 class="h6">Repetidas do concurso anterior</h3>
+                <h3 class="h6">{% if m.motor == 'colunas' %}Colunas com o mesmo dígito do anterior{% else %}Repetidas do concurso anterior{% endif %}</h3>
                 <table class="table table-sm rg-table">
                     <thead><tr><th>Qtd</th><th>%</th></tr></thead>
                     <tbody>
@@ -488,6 +488,7 @@
         </div>
     </div>
 
+    {% if m.motor != 'colunas' %}
     <div class="rg-section">
         <h2>Padrão inicial (primeiro dígito)</h2>
         <p class="small text-muted">0 = 01–09 · 1 = 10–19 · 2 = 20–29 · 3 = 30–31. {{ data.padrao_inicial.distintos }} padrões distintos.</p>
@@ -513,9 +514,10 @@
         </p>
         {% endif %}
     </div>
+    {% endif %}
 
     <div class="rg-section">
-        <h2>Ciclos de cobertura (1–31)</h2>
+        <h2>Ciclos de cobertura ({{ m.dezena_min }}–{{ m.dezena_max }})</h2>
         <div class="row g-2 mb-3">
             <div class="col-6 col-lg-3"><div class="rg-kpi"><div class="lbl">Duração média</div><div class="val">{{ data.ciclo.duracao_media }}</div></div></div>
             <div class="col-6 col-lg-3"><div class="rg-kpi"><div class="lbl">Mais curto / longo</div><div class="val">{{ data.ciclo.min }} / {{ data.ciclo.max }}</div></div></div>
@@ -523,10 +525,10 @@
             <div class="col-6 col-lg-3"><div class="rg-kpi"><div class="lbl">Ciclos fechados</div><div class="val">{{ data.ciclo.completos }}</div></div></div>
         </div>
         <p class="rg-hint">
-            Perto do fechamento a maioria dos sorteios <strong>não</strong> traz dezena nova.
+            Perto do fechamento a maioria dos sorteios <strong>não</strong> traz {% if m.motor == 'colunas' %}dígito novo{% else %}dezena nova{% endif %}.
         </p>
         <p class="small text-muted mt-2 mb-0">
-            Dezenas novas: moda {{ data.ciclo.novas.moda }} ({{ data.ciclo.novas.moda_pct }}%).
+            {% if m.motor == 'colunas' %}Dígitos novos{% else %}Dezenas novas{% endif %}: moda {{ data.ciclo.novas.moda }} ({{ data.ciclo.novas.moda_pct }}%).
             Hipótese “1 ou 2 novas” = {{ data.ciclo.novas.pct_1_ou_2 }}% — não é maioria.
             {% if data.ciclo.inicio %}
             1º concurso do ciclo: média {{ data.ciclo.inicio[0].media }} novas.
@@ -550,7 +552,7 @@
             Os números saem do comportamento geral acima. Obrigatório elimina. O restante só pontua.
             {% if modality_key == 'diadesorte' %}As regras para montar a aposta pesam mais que o checklist: cada regra frequente cumprida soma 12 pontos.{% endif %}
             Nenhum perfil repete uma combinação já sorteada: isso é barrado antes de pontuar, em todos eles.
-            A repetição do perfil A usa o último concurso só como âncora de quantas dezenas repetir.
+            A repetição do perfil A usa o último concurso só como âncora de quantas {% if m.motor == 'colunas' %}colunas repetir{% else %}dezenas repetir{% endif %}.
         </p>
         <div class="row g-2 mb-2">
             {% for p in perfis %}
@@ -608,7 +610,11 @@
         var v = Number(n);
         if (!isFinite(v)) return String(n);
         var sign = v < 0 ? '-' : '';
-        return sign + String(Math.abs(Math.trunc(v))).padStart(2, '0');
+        var corpo = String(Math.abs(Math.trunc(v)));
+        {% if modality_key != 'supersete' %}
+        corpo = corpo.padStart(2, '0');
+        {% endif %}
+        return sign + corpo;
     }
     function card(titulo, href, itens, nota) {
         return '<div class="col-lg-4"><div class="rg-cat h-100"><h3><a href="' + href + '">' + titulo + '</a></h3><div class="p-2 small">'
@@ -639,7 +645,7 @@
                     return (Number(b.vezes) || 0) - (Number(a.vezes) || 0) || (Number(a.posicao) || 0) - (Number(b.posicao) || 0);
                 }).slice(0, 3);
             var regHtml = refs.length
-                ? '<div class="text-muted" style="font-size:.68rem">posição · dezena</div>' + refs.map(function (r, i) {
+                ? '<div class="text-muted" style="font-size:.68rem">{% if modality_key == "supersete" %}coluna · número{% else %}posição · dezena{% endif %}</div>' + refs.map(function (r, i) {
                     return '<div class="mb-1" style="white-space:nowrap"><strong>' + r.posicao + ' · ' + pad(r.referencia) + '</strong>'
                         + ' <span style="font-size:.72rem;font-weight:400;color:#94a3b8">' + (r.vezes || 0) + ' · ' + pct(r.vezes, s2.total_concursos) + '</span></div>';
                 }).join('')
@@ -922,7 +928,7 @@
             }
             status.textContent = data.examinadas + ' combinações válidas examinadas.';
             let html = '<p class="small text-muted">' + (data.obrigatorios || []).join(' ') + '</p>';
-            html += '<table class="table table-sm rg-table tabela-ordenavel"><thead><tr><th>#</th><th>Dezenas</th><th>Pontos</th><th>Por quê</th></tr></thead><tbody>';
+            html += '<table class="table table-sm rg-table tabela-ordenavel"><thead><tr><th>#</th><th>{{ 'Colunas' if m.motor == 'colunas' else 'Dezenas' }}</th><th>Pontos</th><th>Por quê</th></tr></thead><tbody>';
             (data.apostas || []).forEach(function (ap) {
                 html += '<tr><td>' + ap.ordem + '</td><td class="fw-bold">' + ap.dezenas.join(' ') + '</td><td>' + ap.pontos + '</td><td>' + (ap.notas || []).join(' · ') + '</td></tr>';
             });

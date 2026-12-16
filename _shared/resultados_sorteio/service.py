@@ -72,6 +72,16 @@ def listar_resultados(modality_key: str) -> Dict[str, Any]:
     campo_g = cfg.get("ganhadores_field") or ""
     posicional = modality_key == "supersete"
     caixa_mapa = {} if modality_key == "diadesorte" else _mapa_caixa()
+    if posicional:
+        for conc_x, info_x in _mapa_excel(modality_key).items():
+            atual_x = caixa_mapa.get(conc_x)
+            if atual_x is None:
+                caixa_mapa[conc_x] = info_x
+            elif atual_x.get("ganhadores") is None:
+                atual_x["ganhadores"] = info_x["ganhadores"]
+                atual_x["premio"] = info_x["premio"]
+                if not atual_x.get("estimativa"):
+                    atual_x["estimativa"] = info_x["estimativa"]
     linhas: List[Dict[str, Any]] = []
     for row in rows:
         nums = [int(n) for n in _Base.dezenas_ordem(row)]
@@ -150,7 +160,7 @@ def listar_resultados(modality_key: str) -> Dict[str, Any]:
         "sucesso": True,
         "total": len(linhas),
         "ultimo": ultimo,
-        "dezena_min": int(cfg.get("dezena_min") or 1),
+        "dezena_min": int(cfg.get("dezena_min") if cfg.get("dezena_min") is not None else 1),
         "dezena_max": int(cfg.get("dezena_max") or 31),
         "sorteadas": int(cfg.get("sorteadas") or 6),
         "tem_mes": bool(cfg.get("extra_mes")),
@@ -202,6 +212,54 @@ def _mapa_caixa() -> Dict[int, Dict[str, Any]]:
             "premio": premio,
         }
     return out
+
+
+_EXCEL_CAIXA_CACHE: Dict[str, Tuple[float, Dict[int, Dict[str, Any]]]] = {}
+
+
+def _brl(valor: Any):
+    txt = str(valor or "").replace("R$", "").strip()
+    if not txt:
+        return None
+    try:
+        return float(txt.replace(".", "").replace(",", "."))
+    except ValueError:
+        return None
+
+
+def _mapa_excel(modality_key: str) -> Dict[int, Dict[str, Any]]:
+    """Ganhadores da faixa principal, prêmio e estimativa lidos da planilha oficial da Caixa."""
+    try:
+        from caixa_excel.config import resolve_excel_path
+        from caixa_excel.xlsx_reader import ler_xlsx_dicts
+
+        path = resolve_excel_path(modality_key)
+        if not path.exists():
+            return {}
+        mtime = path.stat().st_mtime
+        hit = _EXCEL_CAIXA_CACHE.get(modality_key)
+        if hit and hit[0] == mtime:
+            return hit[1]
+        out: Dict[int, Dict[str, Any]] = {}
+        for rec in ler_xlsx_dicts(path):
+            try:
+                concurso = int(str(rec.get("Concurso") or "").strip())
+            except ValueError:
+                continue
+            try:
+                ganhadores = int(str(rec.get("Ganhadores 7 acertos") or "").strip())
+            except ValueError:
+                ganhadores = None
+            out[concurso] = {
+                "estimativa": _brl(rec.get("Estimativa Prêmio")),
+                "data_proximo": "",
+                "ganhadores": ganhadores,
+                "premio": _brl(rec.get("Rateio 7 acertos")),
+            }
+        _EXCEL_CAIXA_CACHE[modality_key] = (mtime, out)
+        return out
+    except Exception:
+        return {}
 
 
 def _buscar_proximo_caixa(item):

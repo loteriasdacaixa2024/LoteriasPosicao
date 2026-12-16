@@ -54,32 +54,39 @@
     </div>`;
   }
 
+  function rot(data, chave, padrao) {
+    const r = data.rotulos || {};
+    return r[chave] != null ? r[chave] : padrao;
+  }
+
   function exibirResumo(data) {
     const totalFinais = (data.finais || []).reduce((t, i) => t + (i.frequencia || 0), 0);
-    const cats = EXTRA_MES ? 8 : 7;
+    const cats = data.posicional ? 5 : (EXTRA_MES ? 8 : 7);
     const topFinal = data.finais && data.finais[0] ? data.finais[0].percentual : 0;
     document.getElementById('atiResumo').innerHTML = `
       <div class="col-md-2 col-6 mb-3"><h3>${data.total_concursos}</h3><small class="text-muted">Concursos<br>Analisados</small></div>
-      <div class="col-md-2 col-6 mb-3"><h3>${data.sequencias.total}</h3><small class="text-muted">Padrões de<br>Sequência</small></div>
-      <div class="col-md-2 col-6 mb-3"><h3>${totalFinais}</h3><small class="text-muted">Finais<br>Iguais</small></div>
+      <div class="col-md-2 col-6 mb-3"><h3>${data.sequencias.total}</h3><small class="text-muted">${rot(data, 'kpi_seq', 'Padrões de<br>Sequência')}</small></div>
+      <div class="col-md-2 col-6 mb-3"><h3>${totalFinais}</h3><small class="text-muted">${rot(data, 'kpi_finais', 'Finais<br>Iguais')}</small></div>
       <div class="col-md-2 col-6 mb-3"><h3>${data.repeticoes.total}</h3><small class="text-muted">Repetições</small></div>
       <div class="col-md-2 col-6 mb-3"><h3>${cats}</h3><small class="text-muted">Categorias<br>Analisadas</small></div>
-      <div class="col-md-2 col-6 mb-3"><h3>${topFinal}%</h3><small class="text-muted">Top Final<br>Dominante</small></div>`;
+      <div class="col-md-2 col-6 mb-3"><h3>${topFinal}%</h3><small class="text-muted">${rot(data, 'kpi_top', 'Top Final<br>Dominante')}</small></div>`;
   }
 
   function exibirRankings(data) {
     let html = '';
-    html += cardRanking('Sequências', data.sequencias.padroes, 'fa-bars-staggered');
-    html += cardRanking('Finais Iguais', (data.finais || []).slice(0, 5), 'fa-hashtag');
+    html += cardRanking(rot(data, 'sequencias', 'Sequências'), data.sequencias.padroes, 'fa-bars-staggered');
+    html += cardRanking(rot(data, 'finais', 'Finais Iguais'), (data.finais || []).slice(0, 5), 'fa-hashtag');
     html += cardRanking('Repetições', [{
-      descricao: 'Concursos com Repetições',
+      descricao: rot(data, 'repeticao_item', 'Concursos com Repetições'),
       frequencia: data.repeticoes.total,
       percentual: data.repeticoes.percentual,
       status: data.repeticoes.status,
     }], 'fa-rotate');
     html += cardRanking('Somas Mais Frequentes', data.somas.padroes, 'fa-calculator');
     html += cardRanking('Padrões Par/Ímpar', (data.pares_impares || []).slice(0, 5), 'fa-sliders');
-    html += cardRanking('Padrões Inicial/Final', (data.padroes_iniciais_finais || []).slice(0, 5), 'fa-arrows-left-right');
+    if ((data.padroes_iniciais_finais || []).length) {
+      html += cardRanking('Padrões Inicial/Final', data.padroes_iniciais_finais.slice(0, 5), 'fa-arrows-left-right');
+    }
     if (EXTRA_MES) {
       html += cardRanking('Meses da Sorte', data.meses, 'fa-calendar');
     }
@@ -97,20 +104,20 @@
 
     let html = '';
     if (seqTop) {
-      html += `<div class="insight-box"><h6><i class="fas fa-chart-line"></i> Sequências</h6>
+      html += `<div class="insight-box"><h6><i class="fas fa-chart-line"></i> ${rot(data, 'sequencias', 'Sequências')}</h6>
         <p class="mb-0">Padrão mais comum: <strong>${seqTop.descricao}</strong>
         (${seqTop.frequencia} · ${seqTop.percentual}%).
         Status: <span class="badge bg-${statusClass(seqTop.status)}">${seqTop.status}</span></p></div>`;
     }
     if (finaisTop) {
       const totalFin = (data.finais || []).reduce((t, i) => t + i.frequencia, 0);
-      html += `<div class="insight-box"><h6><i class="fas fa-hashtag"></i> Finais Iguais</h6>
+      html += `<div class="insight-box"><h6><i class="fas fa-hashtag"></i> ${rot(data, 'finais', 'Finais Iguais')}</h6>
         <p class="mb-0">Dominante: <strong>${finaisTop.descricao}</strong>
         (${finaisTop.frequencia} · ${finaisTop.percentual}%).
-        Total de ocorrências com finais iguais: <strong>${totalFin}</strong>.</p></div>`;
+        Total de ocorrências: <strong>${totalFin}</strong>.</p></div>`;
     }
     html += `<div class="insight-box"><h6><i class="fas fa-rotate"></i> Repetições</h6>
-      <p class="mb-0"><strong>${data.repeticoes.percentual}%</strong> dos concursos (após o 1º) repetiram dezenas do anterior.
+      <p class="mb-0"><strong>${data.repeticoes.percentual}%</strong> dos concursos (após o 1º) ${rot(data, 'repeticao_txt', 'repetiram dezenas do anterior')}.
       Status: <span class="badge bg-${statusClass(data.repeticoes.status)}">${data.repeticoes.status}</span></p></div>`;
     if (piTop) {
       html += `<div class="insight-box"><h6><i class="fas fa-sliders"></i> Par/Ímpar</h6>
@@ -124,7 +131,7 @@
 
     const recParts = [];
     if (seqTop) recParts.push(`priorizar <strong>${seqTop.descricao}</strong>`);
-    if (finaisTop) recParts.push(`considerar finais <strong>${finaisTop.descricao}</strong>`);
+    if (finaisTop) recParts.push(`${data.posicional ? 'observar' : 'considerar finais'} <strong>${finaisTop.descricao}</strong>`);
     if (piTop) recParts.push(`manter <strong>${piTop.descricao}</strong>`);
     if (mesesTop3) recParts.push(`priorizar meses <strong>${mesesTop3}</strong>`);
 

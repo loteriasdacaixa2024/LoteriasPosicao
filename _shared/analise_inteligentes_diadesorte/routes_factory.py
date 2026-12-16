@@ -48,8 +48,15 @@ def _page_context(modality_key: str) -> dict:
     return {
         "modality_key": modality_key,
         "modality_nome": nome,
-        "page_title": f"Resultados & Padrões — {nome}",
-        "page_subtitle": "Análise · Padrões II alimenta o Construtor e Geradores Elite",
+        "page_title": (
+            f"Resultados por coluna — {nome}" if modality_key == "supersete"
+            else f"Resultados & Padrões — {nome}"
+        ),
+        "page_subtitle": (
+            "7 colunas · um número de 0 a 9 em cada uma · ordem do volante"
+            if modality_key == "supersete"
+            else "Análise · Padrões II alimenta o Construtor e Geradores Elite"
+        ),
         "api_base": "/analise/api/inteligentes",
         "gerador_gc_url": "/geradores-elite/gerador-gc/",
         "gerador_elite_url": "/geradores-elite/gerador-elite/",

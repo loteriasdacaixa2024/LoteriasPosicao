@@ -10,20 +10,391 @@
     var preenchendo = false;
     var preenchendoGeracao = false;
     var consulta = 0;
-    var linhas = [
-        {n: 1, qtd: 1}, {n: 2, qtd: 1}, {n: 3, qtd: 1},
-        {n: 4, qtd: 1}, {n: 5, qtd: 1}, {n: 6, qtd: 1}
-    ];
+    function ehSuperSete() {
+        return (raiz.getAttribute('data-slug') || '') === 'supersete';
+    }
+    function ehMaisMilionaria() {
+        return (raiz.getAttribute('data-slug') || '') === 'maismilionaria';
+    }
+    function ehTimemania() {
+        return (raiz.getAttribute('data-slug') || '') === 'timemania';
+    }
+    function vagas() {
+        var n = ctx && Number(ctx.vagas);
+        if (Number.isFinite(n) && n >= 1 && n <= 20) return n;
+        return ehSuperSete() ? 7 : 6;
+    }
+    function seqPadroes(qtd) {
+        var out = [];
+        for (var i = 1; i <= qtd; i++) out.push({n: i, qtd: 1});
+        return out;
+    }
+    var linhas = seqPadroes(ehSuperSete() ? 7 : 6);
     var corpo = document.getElementById('gpLinhas');
     var arraste = null;
 
-    function pad(n) { return String(n).padStart(2, '0'); }
+    function pad(n) {
+        if (ehSuperSete()) return String(Number(n));
+        return String(n).padStart(2, '0');
+    }
     function limites() {
         var min = ctx && ctx.dmin != null ? Number(ctx.dmin) : 1;
         var max = ctx && ctx.dmax != null ? Number(ctx.dmax) : 31;
         var jogo = ctx && ctx.jogo ? Number(ctx.jogo) : 7;
         var cols = ctx && ctx.volante_cols ? Number(ctx.volante_cols) : 10;
-        return { min: min, max: max, jogo: jogo, cols: cols, mes: !!(ctx && ctx.tem_mes) };
+        return {
+            min: min,
+            max: max,
+            jogo: jogo,
+            cols: cols,
+            mes: !!(ctx && ctx.tem_mes),
+            trevos: ehMaisMilionaria(),
+            time: ehTimemania() || !!(ctx && ctx.tem_time)
+        };
+    }
+    function trevosMarcados() {
+        return [].map.call(document.querySelectorAll('#gpTrevos .gp-trevo-chk:checked'), function (el) {
+            return Number(el.value);
+        }).filter(function (n) {
+            return n >= 1 && n <= 6;
+        }).sort(function (a, b) { return a - b; });
+    }
+    function fmtTrevos(arr) {
+        return (arr || []).map(pad).join('-');
+    }
+    function carimbarTrevos(lista, trevos) {
+        var t = (trevos && trevos.length) ? trevos.slice() : trevosMarcados();
+        if (!t.length) return;
+        (lista || []).forEach(function (ap) {
+            if (!ap.trevos || !ap.trevos.length) ap.trevos = t.slice();
+        });
+    }
+    function timeEscolhido() {
+        var sel = document.getElementById('gpTimeSel');
+        if (!sel || !sel.value) return '';
+        var num = String(sel.value);
+        var itens = (ctx && ctx.times) || [];
+        var achou = itens.filter(function (t) { return String(t.num) === num; })[0];
+        if (achou && achou.nome) return String(achou.nome).trim();
+        var opt = sel.options[sel.selectedIndex];
+        var texto = opt ? String(opt.textContent || '').trim() : '';
+        return texto.replace(/\s·\s*\d+\s*$/, '').trim();
+    }
+    function preencherTimes(lista, preferido) {
+        var sel = document.getElementById('gpTimeSel');
+        if (!sel) return;
+        var itens = (lista || (ctx && ctx.times) || []).slice();
+        // Mantém a ordem do ranking (mais sorteado primeiro), igual a /analise/#times.
+        sel.innerHTML = '<option value="">Selecione o time…</option>' + itens.map(function (t) {
+            var num = Number(t.num);
+            var nome = String(t.nome || '');
+            var freq = Number(t.freq || 0);
+            var rotulo = freq > 0 ? (nome + ' · ' + freq) : nome;
+            return '<option value="' + num + '">' + esc(rotulo) + '</option>';
+        }).join('');
+        var topNum = ctx && ctx.time_top_num != null ? Number(ctx.time_top_num) : 0;
+        if (!topNum && itens.length && Number(itens[0].freq || 0) > 0) topNum = Number(itens[0].num);
+        var alvo = preferido || topNum || '';
+        if (alvo) {
+            var achou = itens.filter(function (t) {
+                return String(t.num) === String(alvo) || String(t.nome) === String(alvo);
+            })[0];
+            if (achou) sel.value = String(achou.num);
+        }
+        var info = document.getElementById('gpTimeInfo');
+        if (info) {
+            var topNome = (ctx && ctx.time_top_nome) || (itens[0] && itens[0].nome) || '';
+            var topFreq = (ctx && ctx.time_top && ctx.time_top.freq) || (itens[0] && itens[0].freq) || 0;
+            info.textContent = topNome
+                ? ('mais sorteado agora: ' + topNome + (topFreq ? ' (' + topFreq + ')' : '') + ' — entra em todas as apostas')
+                : 'obrigatório — entra em todas as apostas geradas';
+        }
+    }
+    function carimbarTime(lista, nome) {
+        var t = nome || timeEscolhido();
+        if (!t) return;
+        (lista || []).forEach(function (ap) {
+            if (!ap.time) {
+                ap.time = t;
+                ap.time_nome = t;
+            }
+        });
+    }
+
+    var GP_GASTOS_KEY = 'gp_gastos_por_modalidade';
+    var GP_GASTOS_URL = '/desdobramento/api/geracao-padrao/gastos';
+    var mapaGastosCache = null;
+    var gastoSyncTimer = 0;
+    var PRECO_PADRAO = {
+        diadesorte: 2.5,
+        lotofacil: 3.5,
+        lotomania: 3,
+        quina: 3,
+        megasena: 6,
+        maismilionaria: 6,
+        duplasena: 3,
+        timemania: 3.5,
+        supersete: 3
+    };
+    var VOLUME_PADRAO = {
+        diadesorte: 6,
+        lotofacil: 6,
+        lotomania: 6,
+        quina: 6,
+        megasena: 6,
+        maismilionaria: 6,
+        duplasena: 6,
+        timemania: 6,
+        supersete: 7
+    };
+    function gastoPadraoSlug(slug) {
+        var preco = Number(PRECO_PADRAO[slug]) || 0;
+        var volume = Number(VOLUME_PADRAO[slug]) || 6;
+        return Math.round(preco * volume * 100) / 100;
+    }
+    function mapaGastosPadrao() {
+        var mapa = {};
+        Object.keys(VOLUME_PADRAO).forEach(function (slug) {
+            mapa[slug] = gastoPadraoSlug(slug);
+        });
+        return mapa;
+    }
+    function completarMapaGastos(parcial) {
+        var mapa = mapaGastosPadrao();
+        Object.keys(parcial || {}).forEach(function (chave) {
+            var n = Number(parcial[chave]);
+            if (Number.isFinite(n) && n >= 0) mapa[chave] = Math.round(n * 100) / 100;
+        });
+        return mapa;
+    }
+    function slugModalidade() {
+        return String((raiz && raiz.getAttribute('data-slug')) || '').trim() || 'modalidade';
+    }
+    function precoAposta() {
+        var n = ctx && Number(ctx.preco_aposta);
+        if (Number.isFinite(n) && n > 0) return n;
+        var fb = Number(PRECO_PADRAO[slugModalidade()]);
+        return Number.isFinite(fb) && fb > 0 ? fb : 0;
+    }
+    function lerGastosSalvos() {
+        if (mapaGastosCache && typeof mapaGastosCache === 'object') {
+            return completarMapaGastos(mapaGastosCache);
+        }
+        try {
+            var bruto = localStorage.getItem(GP_GASTOS_KEY);
+            var dados = bruto ? JSON.parse(bruto) : {};
+            return completarMapaGastos(dados && typeof dados === 'object' ? dados : {});
+        } catch (err) {
+            return mapaGastosPadrao();
+        }
+    }
+    function gravarGastoLocal(slug, valor, mapaBase) {
+        var mapa = completarMapaGastos(mapaBase || lerGastosSalvos());
+        mapa[slug] = Math.round(Number(valor) * 100) / 100;
+        mapaGastosCache = mapa;
+        try {
+            localStorage.setItem(GP_GASTOS_KEY, JSON.stringify(mapa));
+        } catch (err) { /* armazenamento indisponível */ }
+        return mapa;
+    }
+    function somaTodas(mapa) {
+        var completo = completarMapaGastos(mapa);
+        var total = 0;
+        Object.keys(completo).forEach(function (chave) {
+            total += Number(completo[chave]) || 0;
+        });
+        return Math.round(total * 100) / 100;
+    }
+    function pintarValoresGasto(atual, totalGeral, slug, qtd, preco) {
+        var el = garantirBlocoGasto();
+        var atualEl = el && el.querySelector('.gp-gasto-atual');
+        var totalEl = el && el.querySelector('.gp-gasto-outras');
+        if (!atualEl || !totalEl) return;
+        atualEl.textContent = fmtReais(atual);
+        totalEl.textContent = fmtReais(totalGeral);
+        el.title = 'Atual (' + slug + '): ' + fmtReais(atual)
+            + ' — acumulado das 9 modalidades: ' + fmtReais(totalGeral)
+            + ' — ' + qtd + ' × ' + fmtReais(preco);
+        requestAnimationFrame(function () {
+            requestAnimationFrame(sincronizarLarguraColunaPadrao);
+        });
+    }
+    function sincronizarGastoServidor(slug, valor) {
+        if (gastoSyncTimer) clearTimeout(gastoSyncTimer);
+        gastoSyncTimer = setTimeout(function () {
+            gastoSyncTimer = 0;
+            fetch(GP_GASTOS_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ valor: valor })
+            }).then(function (r) { return r.json(); }).then(function (dados) {
+                if (!dados || dados.status !== 'success') return;
+                var mapa = completarMapaGastos(dados.gastos || {});
+                mapaGastosCache = mapa;
+                try {
+                    localStorage.setItem(GP_GASTOS_KEY, JSON.stringify(mapa));
+                } catch (err) { /* ignore */ }
+                var preco = precoAposta();
+                if (!(preco > 0)) preco = Number(PRECO_PADRAO[slug]) || 2.5;
+                var qtd = totalPorGrupo();
+                var totalGeral = Number(dados.total);
+                if (!(totalGeral > 0)) totalGeral = somaTodas(mapa);
+                pintarValoresGasto(
+                    Number(dados.atual) || Number(mapa[slug]) || 0,
+                    totalGeral,
+                    slug,
+                    qtd,
+                    preco
+                );
+            }).catch(function () { /* rede: mantém cache local */ });
+        }, 180);
+    }
+    function carregarGastosServidor() {
+        return fetch(GP_GASTOS_URL).then(function (r) { return r.json(); }).then(function (dados) {
+            if (!dados || dados.status !== 'success') return null;
+            mapaGastosCache = completarMapaGastos(dados.gastos || {});
+            try {
+                localStorage.setItem(GP_GASTOS_KEY, JSON.stringify(mapaGastosCache));
+            } catch (err) { /* ignore */ }
+            return dados;
+        }).catch(function () { return null; });
+    }
+    function fmtReais(valor) {
+        var n = Number(valor) || 0;
+        var partes = Math.abs(n).toFixed(2).split('.');
+        var inteiro = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return (n < 0 ? '-R$ ' : 'R$ ') + inteiro + ',' + partes[1];
+    }
+    function totalPorGrupo() {
+        var soma = linhas.reduce(function (s, item) { return s + (Number(item.qtd) || 0); }, 0);
+        if (soma > 0) return soma;
+        var el = document.getElementById('gpTotal');
+        var lido = el ? Number(String(el.textContent || '').replace(/\D+/g, '')) : 0;
+        return Number.isFinite(lido) ? lido : 0;
+    }
+    function garantirBlocoGasto() {
+        var el = document.getElementById('gpGasto');
+        if (el) return el;
+        var celula = raiz && raiz.querySelector('.gp-rodape-cols td.c-pad');
+        var ancora = celula;
+        if (!ancora) {
+            var totalEl = document.getElementById('gpTotal');
+            ancora = totalEl && (totalEl.closest('.gp-rodape-total') || totalEl.parentNode);
+        }
+        if (!ancora) return null;
+        el = document.createElement('span');
+        el.id = 'gpGasto';
+        el.className = 'gp-gasto';
+        el.setAttribute('aria-live', 'polite');
+        el.innerHTML = '<span class="gp-gasto-atual">R$ 0,00</span><span class="gp-gasto-sep"> / </span><span class="gp-gasto-outras">R$ 0,00</span>';
+        ancora.appendChild(el);
+        return el;
+    }
+    function sincronizarLarguraColunaPadrao() {
+        var tabela = raiz && raiz.querySelector('.gp-miolo-tabela > .gp-config');
+        var rodape = raiz && raiz.querySelector('.gp-rodape-cols');
+        if (!tabela || !rodape || tabela.offsetParent === null) return;
+        var ths = tabela.tHead && tabela.tHead.rows[0] ? tabela.tHead.rows[0].cells : [];
+        var colsTabela = tabela.querySelectorAll('colgroup col');
+        var colsRodape = rodape.querySelectorAll('colgroup col');
+        var tds = rodape.tBodies[0] && rodape.tBodies[0].rows[0] ? rodape.tBodies[0].rows[0].cells : [];
+        if (!ths.length) return;
+        var i;
+        for (i = 0; i < ths.length; i++) {
+            var w = Math.ceil(ths[i].getBoundingClientRect().width);
+            if (!(w > 0)) continue;
+            if (colsTabela[i]) colsTabela[i].style.width = w + 'px';
+            if (colsRodape[i]) colsRodape[i].style.width = w + 'px';
+            if (tds[i]) tds[i].style.width = w + 'px';
+            ths[i].style.width = w + 'px';
+        }
+    }
+    function atualizarGasto() {
+        var slug = slugModalidade();
+        var preco = precoAposta();
+        if (!(preco > 0)) preco = Number(PRECO_PADRAO[slug]) || 2.5;
+        var qtd = totalPorGrupo();
+        if (!(qtd > 0)) {
+            var totEl = document.getElementById('gpTotal');
+            qtd = totEl ? Number(String(totEl.textContent || '').replace(/\D+/g, '')) || 0 : 0;
+        }
+        var atual = Math.round(qtd * preco * 100) / 100;
+        var mapa = gravarGastoLocal(slug, atual);
+        var totalGeral = somaTodas(mapa);
+        pintarValoresGasto(atual, totalGeral, slug, qtd, preco);
+        sincronizarGastoServidor(slug, atual);
+    }
+    function pintarTotal() {
+        var total = totalPorGrupo();
+        var alvo = document.getElementById('gpTotal');
+        if (alvo) alvo.textContent = String(total);
+        atualizarGasto();
+        pintarPrecoUnitario();
+    }
+    var PICK_PADRAO = {
+        diadesorte: 7,
+        lotofacil: 15,
+        lotomania: 50,
+        quina: 5,
+        megasena: 6,
+        maismilionaria: 6,
+        duplasena: 6,
+        timemania: 10,
+        supersete: 7
+    };
+    function tabelaPrecosCtx() {
+        var lista = (ctx && ctx.tabela_precos) || [];
+        if (lista.length) return lista.slice().sort(function (a, b) {
+            return Number(a.dezenas) - Number(b.dezenas);
+        });
+        var slug = slugModalidade();
+        var preco = precoAposta();
+        if (!(preco > 0)) preco = Number(PRECO_PADRAO[slug]) || 0;
+        var dez = Number(ctx && (ctx.pick_default || ctx.tamanho_aposta || ctx.jogo))
+            || Number(PICK_PADRAO[slug])
+            || 0;
+        if (preco > 0 && dez > 0) return [{ dezenas: dez, valor: preco }];
+        return [];
+    }
+    function rotuloDezenasPreco(n) {
+        if (ehSuperSete()) return Number(n) + ' col.';
+        return Number(n) + ' dez.';
+    }
+    function fecharPrecoUnitario() {
+        var btn = document.getElementById('gpPrecoUnitBtn');
+        var lista = document.getElementById('gpPrecoUnitLista');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (lista) lista.hidden = true;
+    }
+    function pintarPrecoUnitario() {
+        var valorEl = document.getElementById('gpPrecoUnitValor');
+        var maisEl = document.getElementById('gpPrecoUnitMais');
+        var listaEl = document.getElementById('gpPrecoUnitLista');
+        var btn = document.getElementById('gpPrecoUnitBtn');
+        var wrap = document.getElementById('gpPrecoUnit');
+        if (!valorEl || !listaEl || !btn || !wrap) return;
+        var tabela = tabelaPrecosCtx();
+        if (!tabela.length) {
+            wrap.hidden = true;
+            fecharPrecoUnitario();
+            return;
+        }
+        wrap.hidden = false;
+        var padrao = Number(ctx && (ctx.pick_default || ctx.tamanho_aposta || ctx.jogo)) || Number(tabela[0].dezenas);
+        var atual = tabela.filter(function (item) { return Number(item.dezenas) === padrao; })[0] || tabela[0];
+        valorEl.textContent = fmtReais(atual.valor);
+        btn.title = 'Aposta individual (' + rotuloDezenasPreco(atual.dezenas) + '): ' + fmtReais(atual.valor)
+            + (tabela.length > 1 ? '. Clique para ver outras quantidades.' : '');
+        if (maisEl) maisEl.hidden = tabela.length < 2;
+        btn.disabled = tabela.length < 2;
+        listaEl.innerHTML = tabela.map(function (item) {
+            var ativo = Number(item.dezenas) === Number(atual.dezenas) ? ' is-atual' : '';
+            return '<div class="gp-preco-unit-item' + ativo + '">'
+                + '<span class="gp-preco-unit-item-dez">' + esc(rotuloDezenasPreco(item.dezenas)) + '</span>'
+                + '<span class="gp-preco-unit-item-val">' + esc(fmtReais(item.valor)) + '</span>'
+                + '</div>';
+        }).join('');
+        if (tabela.length < 2) fecharPrecoUnitario();
     }
     function rotulosL() {
         var lim = limites();
@@ -57,6 +428,7 @@
     }
     function padraoDe(n) {
         if (n === '' || n == null) return '—';
+        if (ehSuperSete()) return '—';
         if (!ctx) return '…';
         if (Number(ctx.padrao_atual_n) === Number(n) && ctx.padrao_atual) return ctx.padrao_atual;
         var achou = (ctx.padroes || []).filter(function (p) { return Number(p.n) === Number(n); })[0];
@@ -66,19 +438,38 @@
         var el = document.getElementById('gpCinco');
         return !el || !!el.checked;
     }
+    function modoAtivo() {
+        var suc = document.getElementById('gpSucessao');
+        if (suc && suc.checked) return 'sucessao';
+        if (cincoLigado()) return 'padroes';
+        return 'manual';
+    }
     function linhasAutomaticas() {
         var atual = Number(ctx && ctx.padrao_atual_n);
-        var fonte = (ctx && ctx.sugestao && ctx.sugestao.length)
-            ? ctx.sugestao
-            : [{n: 1}, {n: 2}, {n: 3}, {n: 4}, {n: 5}, {n: 6}];
-        return fonte.map(function (p) {
+        var nVagas = vagas();
+        var fonte;
+        if (modoAtivo() === 'sucessao') {
+            fonte = (ctx && ctx.sugestao_sucessao) || [];
+        } else if (ehSuperSete()) {
+            fonte = seqPadroes(nVagas);
+        } else {
+            fonte = (ctx && ctx.sugestao && ctx.sugestao.length)
+                ? ctx.sugestao
+                : seqPadroes(6);
+        }
+        var saida = fonte.slice(0, nVagas).map(function (p) {
             var n = Number(p.n);
-            if (atual && n === atual && !liberarAtual()) return {n: '', qtd: 1};
+            if (!ehSuperSete() && atual && n === atual && !liberarAtual()) return {n: '', qtd: 1};
             return {n: n, qtd: 1};
         });
+        while (saida.length < nVagas) saida.push({n: '', qtd: 1});
+        return saida;
     }
     function linhasManuais() {
-        return [{n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}, {n: '', qtd: 1}];
+        var out = [];
+        var n = vagas();
+        for (var i = 0; i < n; i++) out.push({n: '', qtd: 1});
+        return out;
     }
     function lerLinhas() {
         linhas = [].map.call(corpo.querySelectorAll('tr'), function (tr) {
@@ -107,8 +498,7 @@
                 + '<td class="c-pad gp-padrao"><span class="gp-num">' + esc(padraoDe(item.n)) + '</span></td>'
                 + '</tr>';
         }).join('');
-        var total = linhas.reduce(function (s, item) { return s + (Number(item.qtd) || 0); }, 0);
-        document.getElementById('gpTotal').textContent = String(total);
+        pintarTotal();
     }
     function mostrarInsight() {
         var box = document.getElementById('gpInsight');
@@ -120,7 +510,14 @@
             return;
         }
         var fechado = sessionStorage.getItem('gpInsightFechado') === String(ctx.concurso);
-        document.getElementById('gpInsightTitulo').textContent = 'Para o ' + insight.proximo + ', os 6 números mais perto da hora';
+        var qtd = itens.length;
+        var maiorPad = itens.reduce(function (m, item) {
+            return Math.max(m, String(item.padrao || '').trim().split(/\s+/).length);
+        }, 0);
+        box.classList.toggle('gp-insight-longo', maiorPad > 10);
+        document.getElementById('gpInsightTitulo').textContent = 'Para o ' + insight.proximo + ', os ' + qtd + ' números mais perto da hora';
+        var usar = document.getElementById('gpInsightUsar');
+        if (usar) usar.textContent = 'Usar estes ' + qtd;
         var larguraN = itens.reduce(function (m, item) {
             return Math.max(m, String(item.n).length);
         }, 2);
@@ -138,8 +535,11 @@
         var itens = (ctx && ctx.insight && ctx.insight.itens) || [];
         if (!itens.length || modoHistorico) return;
         var chk = document.getElementById('gpCinco');
+        var suc = document.getElementById('gpSucessao');
         if (chk) chk.checked = false;
-        linhas = itens.slice(0, 6).map(function (p) { return {n: Number(p.n), qtd: 1}; });
+        if (suc) suc.checked = false;
+        linhas = itens.slice(0, vagas()).map(function (p) { return {n: Number(p.n), qtd: 1}; });
+        while (linhas.length < vagas()) linhas.push({n: '', qtd: 1});
         desenharLinhas();
     }
     function desenharContexto(opcoes) {
@@ -148,7 +548,7 @@
             linhas = opcoes.linhas.map(function (p) {
                 return {n: Number(p.n) || '', qtd: Number(p.qtd) || 0};
             });
-        } else if (!cincoLigado()) {
+        } else if (modoAtivo() === 'manual') {
             linhas = linhasManuais();
         } else {
             linhas = linhasAutomaticas();
@@ -174,11 +574,22 @@
         if (notaMes) notaMes.hidden = !(ctx && ctx.tem_mes);
         var notaMesG = document.getElementById('gpNotaMesGerador');
         if (notaMesG) notaMesG.hidden = !(ctx && ctx.tem_mes);
+        var wrapTime = document.getElementById('gpTimeWrap');
+        if (wrapTime) wrapTime.hidden = !(limites().time);
+        var notaTime = document.getElementById('gpNotaTime');
+        if (notaTime) notaTime.hidden = !(limites().time);
+        if (limites().time) preencherTimes(ctx && ctx.times);
         document.getElementById('gpConcursoDezenas').textContent = (ctx.dezenas || []).map(pad).join(' ');
         var nAtual = ctx.padrao_atual_n;
         document.getElementById('gpConcursoPadrao').textContent = (ctx.padrao_atual || '') + (nAtual ? ' = ' + nAtual : '');
+        function textoVisivel(txt) {
+            if (!ehSuperSete()) return String(txt || '');
+            return String(txt || '').split(/\s+/).map(function (p) {
+                return /^\d+$/.test(p) ? String(Number(p)) : p;
+            }).join(' ');
+        }
         document.getElementById('gpPools').innerHTML = (ctx.linhas || []).map(function (linha) {
-            return '<div class="gp-linha"><strong><span class="gp-linha-nome">' + esc(linha.rotulo) + '</span> · <span class="gp-linha-qtd">' + linha.qtd + '</span></strong>' + esc(linha.txt) + '</div>';
+            return '<div class="gp-linha"><strong><span class="gp-linha-nome">' + esc(linha.rotulo) + '</span> · <span class="gp-linha-qtd">' + linha.qtd + '</span></strong>' + esc(textoVisivel(linha.txt)) + '</div>';
         }).join('');
         var leitura = ctx.leitura || {};
         var candidatas = leitura.candidatas || [];
@@ -316,7 +727,10 @@
             sel.value = String(ctxAoVivo.concurso);
             preenchendo = false;
             prog.fim();
-            return ctxAoVivo;
+            return carregarGastosServidor().then(function () {
+                atualizarGasto();
+                return ctxAoVivo;
+            });
         }).catch(function (erro) {
             cargaPagina = null;
             prog.erro(erro.message || 'Não foi possível ler a análise.');
@@ -328,6 +742,7 @@
         return !!(el && el.checked);
     }
     function numeroBloqueado(n) {
+        if (ehSuperSete()) return false;
         if (liberarAtual()) return false;
         var atual = Number(ctx && ctx.padrao_atual_n);
         return !!(atual && Number(n) === atual);
@@ -394,7 +809,7 @@
             pintarPadrao(ev.target);
         }
         lerLinhas();
-        document.getElementById('gpTotal').textContent = String(linhas.reduce(function (s, item) { return s + (Number(item.qtd) || 0); }, 0));
+        pintarTotal();
     }
     var ordemCfg = {campo: '', dir: 1};
     function marcarSeta() {
@@ -419,12 +834,20 @@
         desenharLinhas();
         marcarSeta();
     });
-    var cincoEl = document.getElementById('gpCinco');
-    if (cincoEl) cincoEl.addEventListener('change', function () {
+    function aplicarModo(origem) {
         if (modoHistorico || !ctx) return;
-        linhas = cincoLigado() ? linhasAutomaticas() : linhasManuais();
+        var cinco = document.getElementById('gpCinco');
+        var suc = document.getElementById('gpSucessao');
+        if (origem === 'padroes' && cinco && cinco.checked && suc) suc.checked = false;
+        if (origem === 'sucessao' && suc && suc.checked && cinco) cinco.checked = false;
+        limparAvisoBloqueado();
+        linhas = modoAtivo() === 'manual' ? linhasManuais() : linhasAutomaticas();
         desenharLinhas();
-    });
+    }
+    var cincoEl = document.getElementById('gpCinco');
+    if (cincoEl) cincoEl.addEventListener('change', function () { aplicarModo('padroes'); });
+    var sucessaoEl = document.getElementById('gpSucessao');
+    if (sucessaoEl) sucessaoEl.addEventListener('change', function () { aplicarModo('sucessao'); });
     var liberarEl = document.getElementById('gpLiberarAtual');
     if (liberarEl) liberarEl.addEventListener('change', function () {
         if (modoHistorico || !ctx) return;
@@ -432,7 +855,7 @@
         lerLinhas();
         if (liberarAtual()) {
             limparAvisoBloqueado();
-            if (cincoLigado() && atual) {
+            if (modoAtivo() !== 'manual' && atual) {
                 var auto = linhasAutomaticas();
                 linhas = linhas.map(function (item, i) {
                     if (item.n === '' && auto[i] && auto[i].n !== '') return {n: auto[i].n, qtd: item.qtd || 1};
@@ -511,6 +934,8 @@
         ['n', 'c-pad', 'Padrão'],
         ['dezenas_txt', 'c-dez', 'Dezenas'],
         ['mes', 'c-mes', 'Mês'],
+        ['trevos', 'c-trevo', 'Trevos'],
+        ['time', 'c-time', 'Time'],
         ['qtd_pares', 'c-par', 'Pares'],
         ['qtd_impares', 'c-par', 'Ímpares'],
         ['sequencia', 'c-seq', 'Sequência'],
@@ -528,6 +953,8 @@
         'Padrão': 'Número do padrão em Análises Inteligentes. A mesma cor marca o mesmo padrão.',
         'Dezenas': 'As dezenas da aposta, em ordem.',
         'Mês': 'Mês da Sorte. A lista não traz o mês do concurso em destaque e começa pelos mais comuns.',
+        'Trevos': 'Trevos da +Milionária (1 a 6). Marque de 2 a 6; a escolha vale para a aposta.',
+        'Time': 'Time do Coração da Timemania. Pode trocar por aposta na tabela.',
         'Pares': 'Quantidade de dezenas pares. O conjunto não repete o do concurso em destaque.',
         'Ímpares': 'Quantidade de dezenas ímpares.',
         'Sequência': 'Dezenas seguidas.',
@@ -546,7 +973,12 @@
         var itens = bloco.lista.slice().sort(function (a, b) {
             return String(a[bloco.campo]).localeCompare(String(b[bloco.campo]), 'pt-BR', {numeric: true, sensitivity: 'base'}) * bloco.dir;
         });
-        var colunas = COLUNAS.filter(function (col) { return col[0] !== 'mes' || limites().mes; });
+        var colunas = COLUNAS.filter(function (col) {
+            if (col[0] === 'mes') return limites().mes;
+            if (col[0] === 'trevos') return limites().trevos;
+            if (col[0] === 'time') return limites().time;
+            return true;
+        });
         var cab = colunas.map(function (col) {
             var seta = bloco.campo === col[0] ? (bloco.dir > 0 ? ' ▲' : ' ▼') : '';
             return '<th class="' + col[1] + '" data-grupo="' + chave + '" data-campo="' + col[0] + '" title="' + esc(DICAS[col[2]] || '') + '"><span class="num-dir">' + col[2] + seta + '</span></th>';
@@ -559,6 +991,28 @@
                 }
                 if (col[0] === 'n') {
                     return '<td class="c-pad" style="background:' + corPadrao(aposta.n) + '"><span class="num-dir">' + pad(aposta.n) + '</span></td>';
+                }
+                if (col[0] === 'trevos') {
+                    var marcados = {};
+                    (aposta.trevos || []).forEach(function (t) { marcados[Number(t)] = true; });
+                    var checks = [1, 2, 3, 4, 5, 6].map(function (t) {
+                        return '<label class="mb-0 d-inline-flex align-items-center gap-1 me-1">'
+                            + '<input type="checkbox" class="form-check-input m-0 gp-trevo-ap"'
+                            + ' data-grupo="' + chave + '" data-ordem="' + aposta.ordem + '" value="' + t + '"'
+                            + (marcados[t] ? ' checked' : '')
+                            + (modoHistorico ? ' disabled' : '') + '>'
+                            + '<span class="num-dir">' + pad(t) + '</span></label>';
+                    }).join('');
+                    return '<td class="c-trevo"><span class="num-dir d-inline-flex flex-wrap">' + checks + '</span></td>';
+                }
+                if (col[0] === 'time') {
+                    var opsT = (ctx && ctx.times) || [];
+                    var htmlT = opsT.map(function (t) {
+                        var ativo = String(t.nome) === String(aposta.time || aposta.time_nome || '');
+                        return '<option value="' + esc(t.nome) + '"' + (ativo ? ' selected' : '') + '>' + esc(t.nome) + '</option>';
+                    }).join('');
+                    return '<td class="c-time"><select class="gp-time" data-grupo="' + chave + '" data-ordem="' + aposta.ordem + '"'
+                        + (modoHistorico ? ' disabled' : '') + '>' + htmlT + '</select></td>';
                 }
                 if (col[0] === 'mes') {
                     var ops = (ctx && ctx.meses) || [];
@@ -609,13 +1063,25 @@
             var el = document.getElementById(id);
             if (el) el.disabled = !on;
         });
+        var envio = document.getElementById('gpConferencia');
+        if (envio) {
+            envio.hidden = !on;
+            envio.disabled = !on;
+        }
         var wrap = document.getElementById('gpTodasWrap');
         if (wrap) wrap.hidden = !on;
         if (on) syncTodas();
     }
     function textoDe(lista) {
         return lista.map(function (ap) {
-            return ((ap.dezenas_txt || '') + (ap.mes ? ' ' + ap.mes : '')).trim();
+            var base = ((ap.dezenas_txt || '') + (ap.mes ? ' ' + ap.mes : '')).trim();
+            if (limites().trevos && ap.trevos && ap.trevos.length) {
+                base = (base + ' T:' + fmtTrevos(ap.trevos)).trim();
+            }
+            if (limites().time && (ap.time || ap.time_nome)) {
+                base = (base + ' Time:' + (ap.time || ap.time_nome)).trim();
+            }
+            return base;
         }).join('\n');
     }
     function exigirSelecao() {
@@ -685,6 +1151,42 @@
             }
             return;
         }
+        var selTime = ev.target.closest ? ev.target.closest('.gp-time') : null;
+        if (selTime) {
+            var blocoTime = saida[selTime.getAttribute('data-grupo')];
+            var ordemTime = Number(selTime.getAttribute('data-ordem'));
+            var apTime = (blocoTime ? blocoTime.lista : []).filter(function (item) { return item.ordem === ordemTime; })[0];
+            if (apTime) {
+                apTime.time = selTime.value;
+                apTime.time_nome = selTime.value;
+            }
+            return;
+        }
+        var trevoAp = ev.target.classList && ev.target.classList.contains('gp-trevo-ap') ? ev.target : null;
+        if (trevoAp) {
+            var blocoT = saida[trevoAp.getAttribute('data-grupo')];
+            var ordemT = Number(trevoAp.getAttribute('data-ordem'));
+            var apT = (blocoT ? blocoT.lista : []).filter(function (item) { return item.ordem === ordemT; })[0];
+            if (apT) {
+                var escolhidos = [].map.call(
+                    document.querySelectorAll('#gpSaida .gp-trevo-ap[data-grupo="' + trevoAp.getAttribute('data-grupo')
+                        + '"][data-ordem="' + ordemT + '"]:checked'),
+                    function (el) { return Number(el.value); }
+                ).filter(function (n) { return n >= 1 && n <= 6; }).sort(function (a, b) { return a - b; });
+                if (escolhidos.length < 2) {
+                    trevoAp.checked = true;
+                    document.getElementById('gpAvisos').textContent = 'Cada aposta precisa de pelo menos 2 trevos.';
+                    return;
+                }
+                if (escolhidos.length > 6) {
+                    trevoAp.checked = false;
+                    document.getElementById('gpAvisos').textContent = 'No máximo 6 trevos por aposta.';
+                    return;
+                }
+                apT.trevos = escolhidos;
+            }
+            return;
+        }
         if (ev.target.classList && ev.target.classList.contains('gp-pick')) syncTodas();
     });
     document.getElementById('gpTodas').addEventListener('change', function () {
@@ -722,7 +1224,10 @@
         var escolhidas = exigirSelecao();
         if (!escolhidas) return;
         var jogos = escolhidas.map(function (ap) {
-            return {dezenas: (ap.dezenas || []).map(Number), mes_num: ap.mes_num || 0, mes_nome: ap.mes_nome || ''};
+            var item = {dezenas: (ap.dezenas || []).map(Number), mes_num: ap.mes_num || 0, mes_nome: ap.mes_nome || ''};
+            if (limites().trevos && ap.trevos && ap.trevos.length) item.trevos = ap.trevos.slice();
+            if (limites().time && (ap.time || ap.time_nome)) item.time = ap.time || ap.time_nome;
+            return item;
         }).filter(function (j) { return j.dezenas.length; });
         try {
             sessionStorage.setItem('tb_manual10_import', JSON.stringify({
@@ -757,12 +1262,55 @@
             return (a.dezenas_txt || '') + ' · conc. ' + (a.concurso_historico || '?') + (a.data_historico ? ' · ' + a.data_historico : '');
         }).join(' | ');
     });
+    function linhasGeradas() {
+        var lista = [];
+        var vistas = {};
+        ['A', 'B'].forEach(function (chave) {
+            (saida[chave].lista || []).slice().sort(function (a, b) {
+                return Number(a.ordem) - Number(b.ordem);
+            }).forEach(function (ap) { lista.push(ap); });
+        });
+        return textoDe(lista).split('\n').map(function (l) { return l.trim(); }).filter(function (l) {
+            if (!l || vistas[l]) return false;
+            vistas[l] = true;
+            return true;
+        });
+    }
+    function enviarConferencia() {
+        var botao = document.getElementById('gpConferencia');
+        var aviso = document.getElementById('gpAvisos');
+        var linhas = linhasGeradas();
+        if (!linhas.length) {
+            aviso.textContent = 'Não há apostas geradas para enviar.';
+            return;
+        }
+        var referencia = Number((ctx && ctx.concurso) || (document.getElementById('gpConcurso') || {}).textContent);
+        if (!referencia) {
+            aviso.textContent = 'Não foi possível identificar o concurso de referência.';
+            return;
+        }
+        try {
+            sessionStorage.setItem('gp_envio_conferencia', JSON.stringify({
+                concurso: referencia + 1,
+                linhas: linhas,
+                origem: 'geracao_padrao'
+            }));
+        } catch (err) {
+            aviso.textContent = 'Não foi possível preparar o envio para a conferência.';
+            return;
+        }
+        if (botao) botao.disabled = true;
+        aviso.textContent = linhas.length + ' apostas a caminho do concurso ' + (referencia + 1) + '.';
+        window.location.assign('/central-conferencias/#concursos');
+    }
+    var btnConferencia = document.getElementById('gpConferencia');
+    if (btnConferencia) btnConferencia.addEventListener('click', enviarConferencia);
 
     function repetidasMarcadas() {
         return [].map.call(document.querySelectorAll('#gpReps input:checked'), function (el) { return Number(el.value); });
     }
     function travarEdicao(travar) {
-        [].forEach.call(raiz.querySelectorAll('#gpLinhas input, #gpLinhas select, #gpReps input'), function (el) {
+        [].forEach.call(raiz.querySelectorAll('#gpLinhas input, #gpLinhas select, #gpReps input, #gpCinco, #gpSucessao, #gpLiberarAtual, #gpTrevos .gp-trevo-chk, #gpTimeSel'), function (el) {
             el.disabled = !!travar;
         });
         [].forEach.call(raiz.querySelectorAll('#gpLinhas tr'), function (tr) {
@@ -803,10 +1351,24 @@
         saida.A.lista = dados.grupo_a || [];
         saida.A.campo = 'ordem';
         saida.A.dir = 1;
-        saida.B.titulo = 'Grupo B: ' + (dados.grupo_b || []).length + ' apostas sem repetir dezena do concurso';
+        var notaB = dados.usou_saidas
+            ? '. As dezenas de fora não fecham o jogo, então estas também levam dezenas do concurso'
+            : ' sem repetir dezena do concurso';
+        saida.B.titulo = 'Grupo B: ' + (dados.grupo_b || []).length + ' apostas' + notaB;
         saida.B.lista = dados.grupo_b || [];
         saida.B.campo = 'ordem';
         saida.B.dir = 1;
+        if (limites().trevos) {
+            var trevosPedido = (dados.trevos || []).map(Number).filter(function (n) {
+                return n >= 1 && n <= 6;
+            }).sort(function (a, b) { return a - b; });
+            carimbarTrevos(saida.A.lista, trevosPedido);
+            carimbarTrevos(saida.B.lista, trevosPedido);
+        }
+        if (limites().time) {
+            carimbarTime(saida.A.lista, dados.time || timeEscolhido());
+            carimbarTime(saida.B.lista, dados.time || timeEscolhido());
+        }
         pintarSaida();
         var total = saida.A.lista.length + saida.B.lista.length;
         if (document.getElementById('gpBadge')) {
@@ -1503,7 +2065,7 @@
         cenarioHistorico(true);
         ctx = registro.contexto || {};
         if (ctxAoVivo) {
-            ['dmin', 'dmax', 'jogo', 'volante_cols', 'tem_mes'].forEach(function (k) {
+            ['dmin', 'dmax', 'jogo', 'volante_cols', 'tem_mes', 'tem_time', 'times', 'time_num', 'time_sorteio', 'time_top', 'time_top_num', 'time_top_nome', 'preco_aposta', 'tabela_precos', 'pick_min', 'pick_max', 'pick_default'].forEach(function (k) {
                 if (ctx[k] == null && ctxAoVivo[k] != null) ctx[k] = ctxAoVivo[k];
             });
         }
@@ -1614,6 +2176,27 @@
         setAcoes(false);
         var repetidas = repetidasMarcadas();
         var pedido = {linhas: linhas, repetidas: repetidas, liberar_padrao_atual: liberarAtual()};
+        if (limites().trevos) {
+            var trevos = trevosMarcados();
+            if (trevos.length < 2 || trevos.length > 6) {
+                botao.disabled = false;
+                if (badge) badge.textContent = 'Aguardando';
+                document.getElementById('gpAvisos').textContent = 'Selecione de 2 a 6 trevos (números de 1 a 6) antes de gerar.';
+                return;
+            }
+            pedido.trevos = trevos;
+        }
+        if (limites().time) {
+            var timeNome = timeEscolhido();
+            if (!timeNome) {
+                botao.disabled = false;
+                if (badge) badge.textContent = 'Aguardando';
+                document.getElementById('gpAvisos').textContent = 'Selecione o Time do Coração antes de gerar.';
+                return;
+            }
+            pedido.time = timeNome;
+            pedido.time_nome = timeNome;
+        }
         fetch('/desdobramento/api/geracao-padrao', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
@@ -1634,6 +2217,8 @@
                 return;
             }
             document.getElementById('gpAvisos').textContent = ((dados && dados.avisos) || []).join(' ');
+            if (pedido.trevos && pedido.trevos.length) dados.trevos = pedido.trevos.slice();
+            if (pedido.time) dados.time = pedido.time;
             aplicarJogos(dados);
             conferirSalvo(dados.concurso || (ctx && ctx.concurso), dados);
             fetch('/desdobramento/api/geracao-padrao/historico', {
@@ -1696,9 +2281,14 @@
         var botao = ev.target.closest('[data-dl-aba="geracao"]');
         if (!botao) return;
         raiz.hidden = false;
-        carregar();
+        Promise.resolve(carregar()).then(function () {
+            requestAnimationFrame(function () {
+                requestAnimationFrame(sincronizarLarguraColunaPadrao);
+            });
+        });
     });
     desenharLinhas();
+    carregarGastosServidor().then(function () { atualizarGasto(); });
     var pedida = new URLSearchParams(location.search).get('aba');
     var abrir = document.querySelector('.dl-aba[data-dl-aba="geracao"]');
     if (pedida === 'geracao' && abrir) abrir.click();
@@ -1706,5 +2296,36 @@
         raiz.hidden = false;
         carregar();
     }
+    var syncGastoTimer = 0;
+    window.addEventListener('resize', function () {
+        if (syncGastoTimer) clearTimeout(syncGastoTimer);
+        syncGastoTimer = setTimeout(function () {
+            syncGastoTimer = 0;
+            sincronizarLarguraColunaPadrao();
+        }, 80);
+    });
+    var precoBtn = document.getElementById('gpPrecoUnitBtn');
+    if (precoBtn) {
+        precoBtn.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            var lista = document.getElementById('gpPrecoUnitLista');
+            if (!lista || precoBtn.disabled) return;
+            var aberto = precoBtn.getAttribute('aria-expanded') === 'true';
+            if (aberto) fecharPrecoUnitario();
+            else {
+                precoBtn.setAttribute('aria-expanded', 'true');
+                lista.hidden = false;
+            }
+        });
+    }
+    document.addEventListener('click', function (ev) {
+        var wrap = document.getElementById('gpPrecoUnit');
+        if (!wrap || wrap.contains(ev.target)) return;
+        fecharPrecoUnitario();
+    });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') fecharPrecoUnitario();
+    });
 })();
 </script>

@@ -65,7 +65,7 @@
                                 <li>Confira o concurso. O campo já traz o próximo sugerido, que é o último do banco mais um.</li>
                                 <li>Cole uma aposta por linha, no formato do exemplo do campo.</li>
                                 <li>Cada linha é uma aposta. Dá para editar o texto, retirar a linha ou adicionar outra.</li>
-                                <li>Salvar grava apostas.txt e apostas.json. Se o concurso já tiver apostas, elas aparecem no editor e Salvar atualiza esse conjunto.</li>
+                                <li>Salvar grava apostas.txt e apostas.json. Se o concurso já tiver apostas, elas aparecem no editor e a página pede confirmação antes de substituir.</li>
                                 <li>A conferência roda quando o resultado desse concurso estiver no banco.</li>
                             </ol>
                         </div>
@@ -109,7 +109,7 @@
                         <div class="col-md-4">
                             <label class="form-label mb-1" for="cdEscopo">O que pesquisar</label>
                             <select class="form-select" id="cdEscopo">
-                                <option value="ultimo" selected>Último concurso apurado</option>
+                                <option value="ultimo" selected>Último concurso</option>
                                 <option value="especifico">Somente um concurso</option>
                                 <option value="todos">Todos os concursos</option>
                             </select>
@@ -234,7 +234,7 @@
                 <span id="arAcertosTitulo">Maiores acertos</span>
                 <span class="d-flex gap-2 align-items-center">
                     <button type="button" class="btn btn-sm btn-light" id="arBtnTodas" style="display:none;">Todas as pastas</button>
-                    <input type="search" class="form-control form-control-sm" id="arFiltro" placeholder="Filtrar dezenas ou concurso" style="max-width:240px;">
+                    <input type="search" class="form-control form-control-sm" id="arFiltro" placeholder="Filtrar {{ 'números' if cc_cfg.key == 'supersete' else 'dezenas' }} ou concurso" style="max-width:240px;">
                 </span>
             </div>
             <p class="ar-nota mb-0" id="arAcertosNota"></p>
@@ -245,7 +245,7 @@
                             <tr>
                                 <th class="ar-num"><button type="button" data-ar-table="acertos" data-ar-sort="origem">Concurso <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="acertos" data-ar-sort="numero">Aposta <span class="ar-seta"></span></button></th>
-                                <th><button type="button" data-ar-table="acertos" data-ar-sort="dezenas">Dezenas <span class="ar-seta"></span></button></th>
+                                <th><button type="button" data-ar-table="acertos" data-ar-sort="dezenas">{{ 'Números' if cc_cfg.key == 'supersete' else 'Dezenas' }} <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="acertos" data-ar-sort="melhor">Acertos <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="acertos" data-ar-sort="vezes">Vezes <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="acertos" data-ar-sort="concurso">No concurso <span class="ar-seta"></span></button></th>
@@ -267,7 +267,7 @@
                         <thead>
                             <tr>
                                 <th class="ar-num"><button type="button" data-ar-table="proprio" data-ar-sort="numero">Aposta <span class="ar-seta"></span></button></th>
-                                <th><button type="button" data-ar-table="proprio" data-ar-sort="dezenas">Dezenas <span class="ar-seta"></span></button></th>
+                                <th><button type="button" data-ar-table="proprio" data-ar-sort="dezenas">{{ 'Números' if cc_cfg.key == 'supersete' else 'Dezenas' }} <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="proprio" data-ar-sort="acertos">Acertos <span class="ar-seta"></span></button></th>
                                 <th><button type="button" data-ar-table="proprio" data-ar-sort="coincidiram">Coincidiram <span class="ar-seta"></span></button></th>
                                 <th><button type="button" data-ar-table="proprio" data-ar-sort="faixa">Faixa <span class="ar-seta"></span></button></th>
@@ -305,7 +305,7 @@
         <div id="arRankingCard" class="card border-0 shadow-sm mb-3" style="display:none;">
             <div class="card-header ar-card-head fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <span>Ranking das apostas</span>
-                <input type="search" class="form-control form-control-sm" id="arFiltro" placeholder="Filtrar origem ou dezenas" style="max-width:240px;">
+                <input type="search" class="form-control form-control-sm" id="arFiltro" placeholder="Filtrar origem ou {{ 'números' if cc_cfg.key == 'supersete' else 'dezenas' }}" style="max-width:240px;">
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive" style="max-height:480px;">
@@ -326,7 +326,7 @@
                                 <th class="ar-mid"><button type="button" data-ar-table="ranking" data-ar-sort="_ordem"># <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="ranking" data-ar-sort="origem">Origem <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="ranking" data-ar-sort="numero">Aposta <span class="ar-seta"></span></button></th>
-                                <th><button type="button" data-ar-table="ranking" data-ar-sort="dezenas">Dezenas <span class="ar-seta"></span></button></th>
+                                <th><button type="button" data-ar-table="ranking" data-ar-sort="dezenas">{{ 'Números' if cc_cfg.key == 'supersete' else 'Dezenas' }} <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="ranking" data-ar-sort="melhor">Melhor <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="ranking" data-ar-sort="no_melhor">Vezes <span class="ar-seta"></span></button></th>
                                 <th class="ar-num"><button type="button" data-ar-table="ranking" data-ar-sort="media">Média <span class="ar-seta"></span></button></th>

@@ -164,6 +164,31 @@ def criar_score_boost(
     return boost
 
 
+def _validar_comportamento(
+    ctx: Dict[str, Any],
+    dezenas: List[int],
+    modo: str,
+    n: int,
+) -> Dict[str, Any]:
+    """Valida usando a análise completa calculada uma única vez por geração."""
+    comp_svc = ctx["comportamento_svc"]
+    analise = ctx.get("_comp_analise_total")
+    if analise is None:
+        analise = comp_svc.montar_contexto(janela=0, base_estatistica="geral")
+        ctx["_comp_analise_total"] = analise
+    if not analise.get("sucesso"):
+        return analise
+    alvo_svc = comp_svc._svc() if hasattr(comp_svc, "_svc") else comp_svc
+    return alvo_svc.validar_selecao_panorama_api(
+        dezenas=dezenas,
+        base_estatistica="geral",
+        rank_escolhido=1,
+        modo=modo,
+        dezenas_por_jogo=n,
+        analise=analise,
+    )
+
+
 def criar_validador_comportamento(
     opcoes: OpcoesGeradorPosicao,
     ctx: Dict[str, Any],
@@ -179,13 +204,8 @@ def criar_validador_comportamento(
 
     def validar(dezenas: List[int], extras: Optional[Dict[str, Any]] = None) -> bool:
         try:
-            val = comp_svc.validar_selecao_panorama_api(
-                dezenas=dezenas,
-                base_estatistica="geral",
-                rank_escolhido=1,
-                modo=modo,
-                dezenas_por_jogo=n,
-            )
+            val = _validar_comportamento(ctx, dezenas, modo, n)
+
             if modo == "estrito":
                 return bool(val.get("valido"))
             score = int(val.get("score") or 0)
@@ -237,13 +257,8 @@ def gerar_apostas_com_plugins(
         item = formatar_aposta_posicional(ordem, spec)
         if validar and ctx.get("comportamento_svc"):
             try:
-                val = ctx["comportamento_svc"].validar_selecao_panorama_api(
-                    dezenas=ordem,
-                    base_estatistica="geral",
-                    rank_escolhido=1,
-                    modo=opcoes.modo_comportamento,
-                    dezenas_por_jogo=spec.num_posicoes,
-                )
+                val = _validar_comportamento(ctx, ordem, opcoes.modo_comportamento, spec.num_posicoes)
+
                 item["comportamento_score"] = val.get("score")
                 item["comportamento_valido"] = val.get("valido")
                 item["comportamento_indicadores"] = val.get("indicadores")

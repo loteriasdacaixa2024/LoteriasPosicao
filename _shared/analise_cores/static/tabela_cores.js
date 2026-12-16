@@ -5,7 +5,9 @@
     if (!root) return;
     var API = window.__TC_API__ || root.getAttribute("data-api");
     var dados = null;
-    var modelo = "crescente";
+    // Super Sete: 7 colunas, número de 0 a 9 em cada uma. Só vale a ordem das colunas.
+    var POS = !!window.__TC_POS__;
+    var modelo = POS ? "sorteio" : "crescente";
     var ORDEM = {
         principal: { key: "concurso", dir: "desc" },
         intervalos: { key: "ordem", dir: "asc" },
@@ -259,23 +261,27 @@
         var saida = $("tcApostaSaida");
         var unicos = {};
         var ok = partes.length === 7 && partes.every(function (n) {
+            if (POS) return n >= 0 && n <= 9;
             if (n < 1 || n > 31 || unicos[n]) return false;
             unicos[n] = true;
             return true;
         });
         if (!ok) {
             saida.dataset.pronta = "";
-            saida.innerHTML = '<p class="text-danger small mb-0">Informe 7 dezenas diferentes, de 01 a 31.</p>';
+            saida.innerHTML = POS
+                ? '<p class="text-danger small mb-0">Informe 7 números, de 0 a 9, um por coluna.</p>'
+                : '<p class="text-danger small mb-0">Informe 7 dezenas diferentes, de 01 a 31.</p>';
             return;
         }
         if (!dados || !dados.cores) return;
         var qtd = dados.cores.map(function () { return 0; });
-        var bolas = partes.slice().sort(function (a, b) { return a - b; }).map(function (n) {
+        var ordemBolas = POS ? partes.slice() : partes.slice().sort(function (a, b) { return a - b; });
+        var bolas = ordemBolas.map(function (n) {
             var final = n % 10;
             var cor = dados.cores.filter(function (c) { return c.final === final; })[0];
             var i = dados.cores.indexOf(cor);
             qtd[i] += 1;
-            return { rotulo: (n < 10 ? "0" : "") + n, hex: cor.hex, texto: cor.texto, nome: cor.nome };
+            return { rotulo: (n < 10 && !POS ? "0" : "") + n, hex: cor.hex, texto: cor.texto, nome: cor.nome };
         });
         var linhasCor = ordenar(dados.cores.map(function (cor, i) {
             return { ordem: i, nome: cor.nome, qtd: qtd[i], media: dados.medias[i] };

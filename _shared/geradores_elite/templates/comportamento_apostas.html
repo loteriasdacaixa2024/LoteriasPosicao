@@ -300,10 +300,12 @@
         <a href="/analise/comportamento/" class="text-decoration-none">
             <i class="fas fa-arrow-left me-1"></i>Análise Comportamental
         </a>
+        {% if modality_key != 'supersete' %}
         <span class="text-muted mx-1">·</span>
         <a href="/analise/linhas-dd-du/" class="text-decoration-none">
             <i class="fas fa-arrow-left me-1"></i>Linhas &amp; DD × DU
         </a>
+        {% endif %}
         <span class="text-muted mx-1">·</span>
         <a href="/analise/ciclo-cobertura/" class="text-decoration-none">
             <i class="fas fa-arrow-left me-1"></i>Análise de Ciclos
@@ -340,8 +342,10 @@
     <li class="nav-item"><button type="button" class="nav-link base-tab-btn" data-base="vencedores">Concursos com Vencedores</button></li>
     <li class="nav-item"><button type="button" class="nav-link base-tab-btn" data-base="acumulados">Concursos Acumulados</button></li>
     <li class="nav-item"><button type="button" class="nav-link base-tab-btn" data-base="panorama"><i class="fas fa-layer-group me-1"></i>Panorama Top-3</button></li>
+    {% if modality_key != 'supersete' %}
     <li class="nav-item"><button type="button" class="nav-link base-tab-btn" data-base="linhas"><i class="fas fa-bars me-1"></i>Linhas L1–L10</button></li>
     <li class="nav-item"><button type="button" class="nav-link base-tab-btn" data-base="aliadas"><i class="fas fa-link me-1"></i>Linhas + Ciclo + Somas</button></li>
+    {% endif %}
     {% if modality_key != 'supersete' %}
     <li class="nav-item"><button type="button" class="nav-link base-tab-btn" data-base="faixas"><i class="fas fa-ban me-1"></i>Posição crescente</button></li>
     {% endif %}
@@ -547,7 +551,7 @@
         <div class="card-body py-3">
             <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" id="chkAliadaCiclo" checked>
-                <label class="form-check-label" for="chkAliadaCiclo">Preferir dezenas pendentes do ciclo</label>
+                <label class="form-check-label" for="chkAliadaCiclo">Preferir {{ 'números' if modality_key == 'supersete' else 'dezenas' }} pendentes do ciclo</label>
             </div>
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="chkAliadaSoma" checked>
@@ -606,7 +610,7 @@
             <div class="fx-chips" id="fxChipsPref">
                 <label class="fx-chip" title="Dezenas pendentes do ciclo atual"><input type="checkbox" id="chkFxCiclo" checked> Ciclo</label>
                 <label class="fx-chip" title="Soma na faixa histórica (média ±12%)"><input type="checkbox" id="chkFxSoma" checked> Soma</label>
-                <label class="fx-chip" title="1 ou 2 dezenas do último concurso"><input type="checkbox" id="chkFxRep" checked> Repetidas</label>
+                <label class="fx-chip" title="1 ou 2 {{ 'números' if modality_key == 'supersete' else 'dezenas' }} do último concurso"><input type="checkbox" id="chkFxRep" checked> Repetidas</label>
                 <label class="fx-chip" title="Pelo menos um final repetido (ex.: 08 e 18)"><input type="checkbox" id="chkFxFinais" checked> Finais</label>
                 <label class="fx-chip" title="Padrão inicial do último concurso (aba 4)"><input type="checkbox" id="chkFxPadrao"> Padrão</label>
                 <label class="fx-chip" title="Intervalos entre dezenas na moda histórica"><input type="checkbox" id="chkFxGap"> Gaps</label>
@@ -698,7 +702,7 @@
         </div>
         <div class="card-body py-3">
             <p class="small text-muted mb-2 mx-auto" style="max-width:36rem;">
-                Escolha o rank acima. Clique nas dezenas para montar sua aposta (quantidade definida em «Dezenas» abaixo).
+                Escolha o rank acima. Clique nos {{ 'números' if modality_key == 'supersete' else 'dezenas' }} para montar sua aposta (quantidade definida em «{{ 'Números' if modality_key == 'supersete' else 'Dezenas' }}» abaixo).
                 Use os filtros para ver pares, ímpares, Fibonacci etc.
             </p>
             <div id="panCotasCorpo" class="pan-cotas-grid mb-2 mx-auto" style="max-width:42rem;"></div>
@@ -852,13 +856,13 @@
             <div class="col-12 col-lg-7">
                 <div class="small text-muted" id="motorExplicacao">
                     Cada aposta tenta reproduzir o comportamento <strong>real</strong> de um concurso da tabela
-                    ({{ comportamento_ui.sorteadas or comportamento_ui.dezenas_default }} dezenas sorteadas por concurso).
+                    ({{ comportamento_ui.sorteadas or comportamento_ui.dezenas_default }} {{ 'números sorteados' if modality_key == 'supersete' else 'dezenas sorteadas' }} por concurso).
                 </div>
             </div>
         </div>
         <ul class="small text-muted mb-0 mt-2 ps-3" id="motorDetalhes">
             <li>A <strong>1ª aposta</strong> usa o perfil da <strong>1ª linha</strong> da tabela; a 2ª usa a 2ª linha; e assim por diante (rotaciona).</li>
-            <li>As <strong>dezenas</strong> são novas, mas os <strong>indicadores PA–FB</strong> buscam igualar o perfil escolhido.</li>
+            <li>{{ 'Os' if modality_key == 'supersete' else 'As' }} <strong>{{ 'números' if modality_key == 'supersete' else 'dezenas' }}</strong> {{ 'são novos' if modality_key == 'supersete' else 'são novas' }}, mas os <strong>indicadores PA–FB</strong> buscam igualar o perfil escolhido.</li>
             <li><strong>RT</strong> é calculado em relação ao último concurso do banco (próximo sorteio).</li>
         </ul>
     </div>

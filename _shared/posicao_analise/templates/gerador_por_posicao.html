@@ -438,7 +438,7 @@
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a href="/dados/filtros-posicao/" class="btn btn-sm btn-light"
-               title="Consulta: frequência 31 × 7 e faixas min/máx — não gera apostas">
+               title="{% if pos_cfg.key == 'supersete' or pos_cfg.modality_key == 'supersete' %}Consulta: frequência 10 × 7 e faixas min/máx{% else %}Consulta: frequência 31 × 7 e faixas min/máx{% endif %} — não gera apostas">
                 <i class="fas fa-arrow-left"></i> Frequência por posição
             </a>
             <a href="/analise/por-posicao/" class="btn btn-sm btn-light">
@@ -551,7 +551,7 @@
                                     <i class="fas fa-chart-line text-info"></i> Comportamento → Apostas
                                 </label>
                             </div>
-                            <p class="small text-muted mb-0 mt-1">Valida PA/PR/RT/MO/MS após montar a aposta.</p>
+                            <p class="small text-muted mb-0 mt-1">{% if pos_cfg.key == 'supersete' %}Valida PA/IM/PR/RP/EX/SQ após montar a aposta.{% else %}Valida PA/PR/RT/MO/MS após montar a aposta.{% endif %}</p>
                             <select class="form-select form-select-sm mt-2" id="selModoComp">
                                 <option value="relaxar" selected>Modo relaxar (±1 nos indicadores)</option>
                                 <option value="estrito">Modo estrito</option>
@@ -737,6 +737,9 @@
         const r = await fetch(`${API}/concursos?limit=150${sorteioParam()}`);
         const data = await r.json();
         concursosLista = data.concursos || [];
+        if (POS_CFG.key === 'supersete' && concursosLista.length) {
+            window.__PAN_CONJ_ULTIMO = { concurso: concursosLista[0].concurso, dezenas: concursosLista[0].dezenas_ordem };
+        }
         const sel = document.getElementById('selConferencia');
         sel.innerHTML = '<option value="">— Sem conferência —</option>';
         concursosLista.forEach(c => {

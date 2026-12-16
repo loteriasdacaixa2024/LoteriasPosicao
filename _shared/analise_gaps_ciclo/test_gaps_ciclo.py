@@ -25,6 +25,36 @@ from analise_gaps_ciclo.gerador import gerar_apostas
 from analise_gaps_ciclo.specs import get_gaps_ciclo_spec
 
 
+class TestSuperSetePosicional(unittest.TestCase):
+    """Super Sete: 7 colunas, número de 0 a 9 em cada uma, ordem das colunas, repetição permitida."""
+
+    def test_gap_zero_e_negativo_preservados(self):
+        self.assertEqual(parse_padrao_gaps("2 0 -6 2", True), [2, 0, -6, 2])
+        self.assertEqual(parse_padrao_gaps("2 0 -6 2"), [2, -6, 2])
+        self.assertEqual(gaps_sequencia([5, 7, 9, 3, 5, 6, 8]), [2, 2, -6, 2, 1, 2])
+
+    def test_montar_permite_repetir_numero(self):
+        self.assertIsNone(montar_por_ciclos(5, [0, 2], dezena_min=0, dezena_max=9))
+        self.assertEqual(
+            montar_por_ciclos(5, [0, 2], dezena_min=0, dezena_max=9, posicional=True),
+            [5, 5, 7],
+        )
+        self.assertIsNone(
+            montar_por_ciclos(8, [3], dezena_min=0, dezena_max=9, posicional=True)
+        )
+
+    def test_regua_sem_ordem_crescente(self):
+        historico = [[5, 7, 9, 3, 5, 6, 8], [5, 7, 9, 3, 5, 6, 8], [1, 2, 3, 4, 5, 6, 7]]
+        combo = combinacoes_regua(historico, quantidade=1, posicional=True)[0]
+        self.assertEqual(combo, [5, 7, 9, 3, 5, 6, 8])
+
+    def test_spec_inicial_vai_de_0_a_9(self):
+        spec = get_gaps_ciclo_spec("supersete")
+        self.assertTrue(spec["posicional"])
+        self.assertEqual(spec["pad_width"], 1)
+        self.assertEqual(spec["iniciais_permitidas"], list(range(0, 10)))
+
+
 class TestCoreGaps(unittest.TestCase):
     def test_exemplo_spec(self):
         self.assertEqual(gaps_de([1, 3, 7, 11, 15, 20, 29]), [2, 4, 4, 4, 5, 9])
@@ -272,7 +302,7 @@ class TestGeometria(unittest.TestCase):
         self.assertEqual(ss.rows, 10)
         ind_ss = indicadores_de([5, 5, 5, 0, 9, 3, 4], ss)
         self.assertEqual(ind_ss["linhas"][5], 3)
-        self.assertTrue(any(s.startswith("05-05") for s in ind_ss["sequencias"]))
+        self.assertTrue(any(s.startswith("5-5") for s in ind_ss["sequencias"]))
         self.assertIn("5,0", ind_ss["celulas"])
         self.assertIn("0,3", ind_ss["celulas"])
 

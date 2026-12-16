@@ -322,6 +322,7 @@ class RepeticaoConcursosService:
         total_pares = len(sorteios) - 1
         n_col = cfg["colunas"]
         contagem_col = [Counter() for _ in range(n_col)]
+        perm_col = [{"eventos": 0, "permaneceu": 0} for _ in range(n_col)]
         qtd_rep: List[int] = []
 
         for i in range(1, len(sorteios)):
@@ -329,8 +330,19 @@ class RepeticaoConcursosService:
             cb = _dezenas_ordered(sorteios[i], cfg)
             rep = _repetidas_posicional(ca, cb)
             qtd_rep.append(len(rep))
+            cc = _dezenas_ordered(sorteios[i + 1], cfg) if i + 1 < len(sorteios) else None
             for item in rep:
-                contagem_col[item["posicao"] - 1][item["dezena"]] += 1
+                idx_col = item["posicao"] - 1
+                contagem_col[idx_col][item["dezena"]] += 1
+                if cc is not None:
+                    perm_col[idx_col]["eventos"] += 1
+                    if idx_col < len(cc) and cc[idx_col] == item["dezena"]:
+                        perm_col[idx_col]["permaneceu"] += 1
+
+        taxas_col = [
+            p["permaneceu"] / p["eventos"] * 100 for p in perm_col if p["eventos"]
+        ]
+        media_perm = round(sum(taxas_col) / len(taxas_col), 1) if taxas_col else 0
 
         ult, pen = sorteios[-1], sorteios[-2]
         rep_ult = self._posicional(pen, ult)
@@ -340,6 +352,8 @@ class RepeticaoConcursosService:
         for col in range(1, n_col + 1):
             c = contagem_col[col - 1]
             top = c.most_common(1)
+            ev_col = perm_col[col - 1]["eventos"]
+            taxa_col = round(perm_col[col - 1]["permaneceu"] / ev_col * 100, 1) if ev_col else 0
             contagem_dict = {d: c.get(d, 0) for d in range(cfg.get("digito_min", 0), cfg.get("digito_max", 9) + 1)}
             detalhe.append({
                 "dezena": col,
@@ -347,10 +361,10 @@ class RepeticaoConcursosService:
                 "par": col % 2 == 0,
                 "freq_repeticao_vezes": sum(c.values()),
                 "freq_repeticao_pct": round(sum(c.values()) / total_pares * 100, 2) if total_pares else 0,
-                "permanencia_eventos": 0,
-                "permanencia_vezes": 0,
-                "permanencia_pct": 0,
-                "tendencia": "neutra",
+                "permanencia_eventos": perm_col[col - 1]["eventos"],
+                "permanencia_vezes": perm_col[col - 1]["permaneceu"],
+                "permanencia_pct": taxa_col,
+                "tendencia": _classificar_tendencia(taxa_col, media_perm),
                 "repetiu_ultimo_par_volante": False,
                 "repetiu_ultimo_par_posicional": any(x["posicao"] == col for x in rep_ult),
                 "digito_mais_repete": top[0][0] if top else None,
@@ -376,7 +390,7 @@ class RepeticaoConcursosService:
             "padroes_grupo": {
                 "media_pares_quando_repete": 0,
                 "media_impares_quando_repete": 0,
-                "media_permanencia_apos_repeticao_pct": 0,
+                "media_permanencia_apos_repeticao_pct": media_perm,
             },
             "ranking_mais_repetem": [],
             "dezenas": detalhe,

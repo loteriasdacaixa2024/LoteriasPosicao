@@ -4,7 +4,7 @@
 <div id="rs-root" data-api="{{ api_url }}">
     <header class="rs-banner">
         <h1><i class="fas fa-trophy"></i> Resultados — {{ modality_nome }}</h1>
-        <p>Consulte os últimos concursos e as dezenas deslocadas</p>
+        <p>Consulte os últimos concursos e {{ 'os números deslocados' if modality_key == 'supersete' else 'as dezenas deslocadas' }}</p>
     </header>
 
     <div class="rs-switch" role="tablist">
@@ -29,7 +29,7 @@
 
     <section id="rsAlterados" class="rs-pane" hidden>
         <div class="rs-config">
-            <div class="rs-config-title"><i class="fas fa-sliders-h"></i> Configurações de ajustes das dezenas</div>
+            <div class="rs-config-title"><i class="fas fa-sliders-h"></i> Configurações de ajustes {{ 'dos números' if modality_key == 'supersete' else 'das dezenas' }}</div>
             <div class="rs-config-grid">
                 <label>Qtd. ajustes
                     <select id="rsQtd" class="form-select form-select-sm"></select>
@@ -92,7 +92,7 @@
                         <th class="rs-col-marca"><input type="checkbox" id="rsMarcaTodos" title="Marcar todos os ajustes de todos os concursos" aria-label="Marcar todos os ajustes de todos os concursos"></th>
                         <th><button type="button" class="rs-sort" data-sort="concurso" title="Ordenar por concurso">Concurso <span class="rs-seta" aria-hidden="true"></span></button></th>
                         <th><button type="button" class="rs-sort" data-sort="data" title="Ordenar por data">Data <span class="rs-seta" aria-hidden="true"></span></button></th>
-                        <th><button type="button" class="rs-sort" data-sort="dezenas" title="Ordenar por dezenas">Dezenas originais <span class="rs-seta" aria-hidden="true"></span></button></th>
+                        <th><button type="button" class="rs-sort" data-sort="dezenas" title="Ordenar por {{ 'números' if modality_key == 'supersete' else 'dezenas' }}">{{ 'Números originais' if modality_key == 'supersete' else 'Dezenas originais' }} <span class="rs-seta" aria-hidden="true"></span></button></th>
                         <th class="rs-col-mes"><button type="button" class="rs-sort" data-sort="mes" title="Ordenar por mês">Mês <span class="rs-seta" aria-hidden="true"></span></button></th>
                         <th><button type="button" class="rs-sort" data-sort="ajustes" title="Ordenar pelos ajustes"><span id="rsThAjustes">Ajustes</span> <span class="rs-seta" aria-hidden="true"></span></button></th>
                     </tr>
@@ -429,7 +429,7 @@
         return (nums || []).map((n) => `<span class="rs-bola ${classe}">${pad(n)}</span>`).join('');
     }
     function deslocar(nums, offset) {
-        const min = Number(pacote.dezena_min) || 1;
+        const min = pacote.dezena_min == null ? 1 : Number(pacote.dezena_min);
         const max = Number(pacote.dezena_max) || 31;
         const span = max - min + 1;
         const out = nums.map((n) => {

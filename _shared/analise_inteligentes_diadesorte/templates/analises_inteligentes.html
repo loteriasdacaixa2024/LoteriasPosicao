@@ -949,6 +949,19 @@
     display: inline-flex;
     text-align: left;
   }
+  #ai-root #aiTabelaJogosPadrao th.col-num-seq,
+  #ai-root #aiTabelaJogosPadrao td.td-num-seq {
+    text-align: center !important;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  #ai-root #aiTabelaJogosPadrao td.td-num-seq .ai-num-seq {
+    display: inline-block;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    min-width: var(--ai-num-seq, 7ch);
+  }
   #ai-root #aiTabelaJogosPadrao th.col-conc-jogo,
   #ai-root #aiTabelaJogosPadrao td.td-conc-jogo {
     text-align: center !important;
@@ -2157,28 +2170,35 @@
     </div>
   </div>
 
+  {% if modality_key == 'supersete' %}
   <div class="ai-hint mb-3">
-    Esta rota é <strong>análise</strong> ({% if modality_key == 'diadesorte' or modality_key == 'supersete' %}8{% else %}7{% endif %} abas). Em <strong>Padrões II</strong>, a coluna
+    O Super Sete tem <strong>7 colunas</strong>, e em cada uma sai um número de <strong>0 a 9</strong>.
+    O resultado vale na ordem das colunas e o mesmo número pode se repetir. Não há dezena nem padrão inicial,
+    por isso as abas de padrões, combinações de dígitos e checagem de dezenas não aparecem nesta modalidade.
+  </div>
+  {% else %}
+  <div class="ai-hint mb-3">
+    Esta rota é <strong>análise</strong> ({% if modality_key == 'diadesorte' %}8{% else %}7{% endif %} abas). Em <strong>Padrões II</strong>, a coluna
     <em>Jogos</em> abre <strong>Padrões II (Apostas)</strong> (selecione, copie ou exporte para apostar).
     Os padrões selecionados alimentam o
     <a href="{{ construtor_url }}">Construtor de Construções</a> e os Geradores Elite.
   </div>
+  {% endif %}
 
   <ul class="nav nav-tabs mb-3" id="aiTabs" role="tablist">
-    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-resultados" type="button" data-aba="resultados">1 · Resultados &amp; Dígitos</button></li>
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-resultados" type="button" data-aba="resultados">1 · {% if modality_key == 'supersete' %}Resultados por coluna{% else %}Resultados &amp; Dígitos{% endif %}</button></li>
+    {% if modality_key != 'supersete' %}
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-combinacoes" type="button" data-aba="combinacoes">2 · Combinações</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-padroes" type="button" data-aba="padroes">3 · Padrões I</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-padroes-ii" type="button" data-aba="padroes-ii">4 · Padrões II</button></li>
+    {% endif %}
     {% if modality_key == 'diadesorte' %}
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-recorrencia" type="button" data-aba="recorrencia">5 · Recorrências</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-jogos-padrao" type="button" data-aba="jogos-padrao">6 · Apostas por Padrão</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-panorama" type="button" data-aba="panorama">7 · Panorama Histórico</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-checagem-seq" type="button" data-aba="checagem-seq">8 · Checagem de Sequências</button></li>
     {% elif modality_key == 'supersete' %}
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-jogos-padrao" type="button" data-aba="jogos-padrao">5 · Apostas por Padrão</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-tubular" type="button" data-aba="tubular">6 · Visualização Tubular</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-panorama" type="button" data-aba="panorama">7 · Panorama Histórico</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-checagem-seq" type="button" data-aba="checagem-seq">8 · Checagem de Sequências</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-tubular" type="button" data-aba="tubular">2 · Visualização Tubular</button></li>
     {% else %}
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-jogos-padrao" type="button" data-aba="jogos-padrao">5 · Apostas por Padrão</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-panorama" type="button" data-aba="panorama">6 · Panorama Histórico</button></li>
@@ -2219,15 +2239,17 @@
             <tr>
               <th class="ai-sort" data-sort="concurso" data-table="res">Concurso <span class="ai-sort-ind">⇅</span></th>
               <th class="ai-sort" data-sort="data" data-table="res">Data <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort col-dezenas" data-sort="dezenas_fmt" data-table="res">Dezenas <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-dezenas" data-sort="dezenas_fmt" data-table="res">{% if modality_key == 'supersete' %}Colunas 1 a 7{% else %}Dezenas{% endif %} <span class="ai-sort-ind">⇅</span></th>
               {% if extra_mes %}
               <th class="ai-sort" data-sort="mes_num" data-table="res">Mês <span class="ai-sort-ind">⇅</span></th>
               {% endif %}
-              <th class="ai-sort col-digitos-unicos" data-sort="digitos_ordenados_fmt" data-table="res">Dígitos Ord. <span class="ai-sort-ind">⇅</span></th>
-              <th class="ai-sort" data-sort="qtd_digitos" data-table="res">Qtd <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort col-digitos-unicos" data-sort="digitos_ordenados_fmt" data-table="res">{% if modality_key == 'supersete' %}Números que saíram{% else %}Dígitos Ord.{% endif %} <span class="ai-sort-ind">⇅</span></th>
+              <th class="ai-sort" data-sort="qtd_digitos" data-table="res">{% if modality_key == 'supersete' %}Quantos{% else %}Qtd{% endif %} <span class="ai-sort-ind">⇅</span></th>
               <th class="ai-sort col-soma" data-sort="soma" data-table="res">Soma <span class="ai-sort-ind">⇅</span></th>
+              {% if modality_key != 'supersete' %}
               <th class="ai-sort col-volume" data-sort="volume_combinacoes" data-table="res">Volume C(n,{{ sorteadas }}) <span class="ai-sort-ind">⇅</span></th>
               <th class="col-gerar">Ações</th>
+              {% endif %}
             </tr>
           </thead>
           <tbody></tbody>
@@ -2800,7 +2822,7 @@
               <th class="ai-chk-th" title="Marcar / desmarcar página">
                 <input type="checkbox" class="form-check-input" id="aiJogosPadChkPagina" disabled>
               </th>
-              <th class="text-center" title="Numeração sequencial (ordem atual)">Nº</th>
+              <th class="text-center col-num-seq" title="Posição nesta lista, com o filtro e a ordenação atuais, e a posição real da aposta na lista completa do padrão. Ex.: 204/3666.">Pos./Nº</th>
               <th class="ai-sort" data-sort="padrao_inicial" data-table="jogos">Padrão <span class="ai-sort-ind">⇅</span></th>
               <th class="ai-sort col-dezenas-centro" data-sort="dezenas_fmt" data-table="jogos">Aposta <span class="ai-sort-ind">⇅</span></th>
               <th class="ai-sort" data-sort="soma" data-table="jogos">Soma <span class="ai-sort-ind">⇅</span></th>
@@ -3126,7 +3148,7 @@
 <script src="{{ url_for('geradores_elite.static', filename='mes_sorte_select.js') }}?v=3"></script>
 {% endif %}
 {% if modality_key == 'supersete' %}
-<script src="/analise/api/inteligentes/assets/tubular.js?v=20261117v1"></script>
+<script src="/analise/api/inteligentes/assets/tubular.js?v=20261214pos2"></script>
 {% endif %}
 <script>
 (function () {
@@ -3551,7 +3573,8 @@
     const metaRes = slicePagina(linhasRes, 'res');
     const metaPad = slicePagina(linhasPad, 'pad');
     renderKpis(CACHE);
-    const colRes = EXTRA_MES ? 9 : 8;
+    const POSICIONAL = MODALITY_KEY === 'supersete';
+    const colRes = POSICIONAL ? (EXTRA_MES ? 6 : 5) : (EXTRA_MES ? 9 : 8);
     const colPad = EXTRA_MES ? 12 : 11;
     document.querySelector('#aiTabelaResultados tbody').innerHTML = metaRes.rows.map(l => `
       <tr class="${+l.concurso === FOCO_CONCURSO ? 'tr-concurso-foco' : ''}" data-concurso="${esc(l.concurso)}">
@@ -3562,8 +3585,8 @@
         <td class="td-left text-start td-digitos-unicos"><span class="digitos-linha">${(l.digitos_ordenados||[]).map(d=>`<span class="digitos-chip">${esc(d)}</span>`).join('')}</span></td>
         <td><strong>${esc(l.qtd_digitos)}</strong></td>
         <td class="td-soma"><strong class="ai-col-alinha">${esc(l.soma)}</strong></td>
-        <td class="td-volume"><span class="ai-col-alinha" title="C(${esc(l.qtd_numeros_validos)},${esc(root.dataset.sorteadas || '')})">${fmtVolume(l)}</span></td>
-        <td class="text-nowrap td-gerar"><span class="ai-acoes">${acoesHtml(l)}</span></td>
+        ${POSICIONAL ? '' : `<td class="td-volume"><span class="ai-col-alinha" title="C(${esc(l.qtd_numeros_validos)},${esc(root.dataset.sorteadas || '')})">${fmtVolume(l)}</span></td>
+        <td class="text-nowrap td-gerar"><span class="ai-acoes">${acoesHtml(l)}</span></td>`}
       </tr>`).join('') || `<tr><td colspan="${colRes}" class="text-muted">Sem dados</td></tr>`;
     document.querySelector('#aiTabelaPadroes tbody').innerHTML = metaPad.rows.map(l => {
       const dez = dezenasOrdenadasDe(l);
@@ -6965,9 +6988,24 @@
     }
   }
 
+  function aplicarLarguraNumSeq() {
+    const tabela = document.getElementById('aiTabelaJogosPadrao');
+    if (!tabela) return;
+    const nPos = String(Math.max(1, Number(JOGOS_PAD.total) || 1)).length;
+    let maxId = 0;
+    const all = JOGOS_PAD.all || [];
+    for (let i = 0; i < all.length; i += 1) {
+      const id = Number(all[i] && all[i].id);
+      if (id > maxId) maxId = id;
+    }
+    if (!maxId) maxId = all.length || 1;
+    tabela.style.setProperty('--ai-num-seq', `${nPos + 1 + String(maxId).length}ch`);
+  }
+
   function renderJogosPadrao() {
     const tbody = document.querySelector('#aiTabelaJogosPadrao tbody');
     if (!tbody) return;
+    aplicarLarguraNumSeq();
     const rows = JOGOS_PAD.cache || [];
     renderCruzamentoJogosPad();
     if (!JOGOS_PAD.padrao) {
@@ -7022,13 +7060,16 @@
         ? `<span class="ai-col-alinha" title="${esc(diagDica(diags, 'aposta'))}">${htmlDiagTexto(diags)}</span>`
         : '<span class="text-muted">—</span>';
       const numSeq = baseNum + i + 1;
-      const numCls = jaSaiu ? 'text-center td-num-ja-saiu' : 'text-center text-muted';
+      const numReal = Number(j.id);
+      const temReal = Number.isFinite(numReal) && numReal > 0;
+      const numRotulo = temReal ? `${numSeq}/${numReal}` : String(numSeq);
+      const numCls = jaSaiu ? 'text-center td-num-seq td-num-ja-saiu' : 'text-center td-num-seq text-muted';
       const numTit = jaSaiu
-        ? ` title="Sequência ${numSeq} já saiu no concurso ${esc(conc)} — não escolher novamente"`
-        : '';
+        ? ` title="Posição ${numSeq} nesta lista. Posição real ${temReal ? numReal : '—'} na lista completa do padrão. Já saiu no concurso ${esc(conc)} — não escolher novamente"`
+        : ` title="Posição ${numSeq} nesta lista. Posição real ${temReal ? numReal : '—'} na lista completa do padrão"`;
       return `<tr class="${trCls}"${isWin ? ' data-vencedor="1"' : ''}${jaSaiu ? ' data-ja-saiu="1"' : ''}${concTit}>
         <td><input type="checkbox" class="form-check-input ai-aposta-chk" data-dez="${esc(key)}" ${checked}></td>
-        <td class="${numCls}"${numTit}>${numSeq}</td>
+        <td class="${numCls}"${numTit}><span class="ai-col-alinha ai-num-seq">${numRotulo}</span></td>
         <td class="td-padrao"><code>${esc(j.padrao_inicial || JOGOS_PAD.padrao)}</code></td>
         <td class="td-dezenas-centro font-monospace">${htmlDezenasComDestaque(j.dezenas_fmt, JOGOS_PAD.buscaDezenas)}</td>
         <td class="td-soma-destaque">${esc(j.soma)}</td>

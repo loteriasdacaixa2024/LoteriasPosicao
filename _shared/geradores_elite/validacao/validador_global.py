@@ -42,7 +42,13 @@ _MODELOS = {
     "timemania": ("models.sorteio_timemania", "SorteioTimemania"),
     "duplasena": ("models.sorteio_duplasena", "SorteioDuplaSena"),
     "maismilionaria": ("models.sorteio_maismilionaria", "SorteioMaisMilionaria"),
+    "supersete": ("models.sorteio_supersete", "SorteioSuperSete"),
 }
+
+
+def _posicional(modality_key: Optional[str]) -> bool:
+    """Super Sete: a ordem das colunas identifica a aposta (nunca um conjunto)."""
+    return (modality_key or "").strip().lower() == "supersete"
 
 
 def dezenas_padrao_sorteio(sorteio: Any) -> List[int]:
@@ -83,8 +89,14 @@ def _load_model(modality_key: str) -> Optional[Type[Any]]:
         return None
 
 
-def _normalizar_chave(dezenas: Sequence[int]) -> frozenset:
+def _normalizar_chave(dezenas: Sequence[int], posicional: bool = False):
+    if posicional:
+        return tuple(int(d) for d in dezenas)
     return frozenset(int(d) for d in dezenas)
+
+
+def _chave_legivel(chave) -> List[int]:
+    return list(chave) if isinstance(chave, tuple) else sorted(chave)
 
 
 def _extrair_dezenas(item: Any, campo: str = "dezenas") -> Optional[List[int]]:
@@ -117,15 +129,16 @@ def _log_path(modality_key: str) -> Path:
     return base / f"auditoria_{modality_key}.jsonl"
 
 
-def _carregar_memoria_disco(modality_key: str) -> Set[frozenset]:
+def _carregar_memoria_disco(modality_key: str) -> Set[Any]:
     path = _memoria_path(modality_key)
     if not path.exists():
         return set()
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-        out: Set[frozenset] = set()
+        out: Set[Any] = set()
+        pos = _posicional(modality_key)
         for item in raw.get("combinacoes") or []:
-            out.add(frozenset(int(x) for x in item))
+            out.add(_normalizar_chave(item, pos))
         return out
     except Exception:
         return set()
@@ -136,7 +149,7 @@ def _salvar_memoria_disco(modality_key: str, memoria: Set[frozenset]) -> None:
     payload = {
         "atualizado_em": datetime.now().isoformat(timespec="seconds"),
         "qtd": len(memoria),
-        "combinacoes": [sorted(c) for c in memoria],
+        "combinacoes": [_chave_legivel(c) for c in memoria],
     }
     try:
         path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
@@ -184,7 +197,7 @@ class ValidadorGeradoresElite:
             return set()
         fn = dezenas_fn or dezenas_padrao_sorteio
         try:
-            hist = carregar_combinacoes_historicas(model, fn)
+            hist = carregar_combinacoes_historicas(model, fn, _posicional(modality_key))
         except Exception:
             hist = set()
         with _LOCK:
@@ -224,7 +237,8 @@ class ValidadorGeradoresElite:
 
         aprovados: List[Any] = []
         rejeitadas: List[Dict[str, Any]] = []
-        vistos_lote: Set[frozenset] = set()
+        vistos_lote: Set[Any] = set()
+        pos = _posicional(modality_key)
         agora = datetime.now().isoformat(timespec="seconds")
 
         for item in itens:
@@ -236,26 +250,29 @@ class ValidadorGeradoresElite:
                     "chave": None,
                 })
                 continue
-            chave = _normalizar_chave(dz)
+            chave = _normalizar_chave(dz, pos)
             if chave in vistos_lote:
                 rejeitadas.append({
                     "item": item,
-                    "motivo": "Rejeitada — duplicada no mesmo lote (ordem irrelevante)",
-                    "chave": sorted(chave),
+                    "motivo": (
+                        "Rejeitada — duplicada no mesmo lote"
+                        if pos else "Rejeitada — duplicada no mesmo lote (ordem irrelevante)"
+                    ),
+                    "chave": _chave_legivel(chave),
                 })
                 continue
-            if checar_historico and aposta_ja_sorteada(dz, historico):
+            if checar_historico and aposta_ja_sorteada(dz, historico, pos):
                 rejeitadas.append({
                     "item": item,
                     "motivo": "Rejeitada — combinação já sorteada anteriormente",
-                    "chave": sorted(chave),
+                    "chave": _chave_legivel(chave),
                 })
                 continue
             if checar_memoria and chave in memoria:
                 rejeitadas.append({
                     "item": item,
                     "motivo": "Rejeitada — sequência já utilizada por outro gerador",
-                    "chave": sorted(chave),
+                    "chave": _chave_legivel(chave),
                 })
                 continue
             vistos_lote.add(chave)
@@ -267,7 +284,7 @@ class ValidadorGeradoresElite:
                 for item in aprovados:
                     dz = _extrair_dezenas(item, campo_dezenas)
                     if dz:
-                        mem.add(_normalizar_chave(dz))
+                        mem.add(_normalizar_chave(dz, pos))
                 _salvar_memoria_disco(modality_key, mem)
 
         stats = {
@@ -404,7 +421,7 @@ class ValidadorGeradoresElite:
         for item in out["aprovados"]:
             dz = _extrair_dezenas(item, campo_dezenas)
             if dz:
-                aprov_chaves.add(_normalizar_chave(dz))
+                aprov_chaves.add(_normalizar_chave(dz, _posicional(modality_key)))
 
         novas: Dict[str, List[Any]] = {principal_key: out["aprovados"]}
         for k, lst in listas.items():
@@ -413,11 +430,11 @@ class ValidadorGeradoresElite:
             filtrada = []
             for item in lst:
                 dz = _extrair_dezenas(item, campo_dezenas)
-                if dz and _normalizar_chave(dz) in aprov_chaves:
+                if dz and _normalizar_chave(dz, _posicional(modality_key)) in aprov_chaves:
                     filtrada.append(item)
                 elif isinstance(item, (list, tuple)):
                     try:
-                        if _normalizar_chave(item) in aprov_chaves:
+                        if _normalizar_chave(item, _posicional(modality_key)) in aprov_chaves:
                             filtrada.append(item)
                     except Exception:
                         pass

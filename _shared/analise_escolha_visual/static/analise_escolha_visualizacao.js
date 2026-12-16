@@ -9,6 +9,7 @@
   const root = document.getElementById('ev-root');
   if (!root) return;
 
+  const POS = root.dataset.modalityKey === 'supersete';
   const content = document.getElementById('evVizContent');
   const buttons = root.querySelectorAll('.ev-viz-mode');
   if (!content || !buttons.length) return;
@@ -81,7 +82,7 @@
       ? window.EvEscolha.getMeta()
       : {
         pad: parseInt(root.dataset.padWidth || '2', 10) || 2,
-        dezenaMin: parseInt(root.dataset.dezenaMin || '1', 10) || 1,
+        dezenaMin: Number.isNaN(parseInt(root.dataset.dezenaMin, 10)) ? 1 : parseInt(root.dataset.dezenaMin, 10),
         dezenaMax: parseInt(root.dataset.dezenaMax || '31', 10) || 31,
         extraMes: String(root.dataset.extraMes || '') === '1',
       };
@@ -94,7 +95,10 @@
   }
 
   /** Laranja = normal; roxo = repetiu do concurso anterior na lista. */
-  function tomBola(n, anteriorNums) {
+  function tomBola(n, anteriorNums, col) {
+    if (POS) {
+      return (anteriorNums && col != null && anteriorNums[col] === Number(n)) ? 'roxo' : 'laranja';
+    }
     if (anteriorNums && anteriorNums.has(Number(n))) return 'roxo';
     return 'laranja';
   }
@@ -109,6 +113,7 @@
   }
 
   function numsOrdenados(s) {
+    if (POS) return (s.numeros || []).map(Number);
     if (s.numeros_ordenados && s.numeros_ordenados.length) {
       return s.numeros_ordenados.map(Number);
     }
@@ -134,6 +139,20 @@
     const cards = sorteios.map((s) => {
       const set = new Set(numsOrdenados(s));
       let cells = '';
+      if (POS) {
+        const cols = numsOrdenados(s);
+        for (let d = 0; d <= 9; d++) {
+          for (let c = 0; c < 7; c++) {
+            cells += `<span class="ev-viz-dot${cols[c] === d ? ' is-on' : ''}">${d}</span>`;
+          }
+        }
+        return `<article class="ev-viz-card-circulo">
+        <header class="ev-viz-card-head">
+          <span class="ev-viz-card-meta"><strong>#${esc(s.concurso)}</strong> <span class="ev-viz-data">${esc(s.data || '')}</span></span>
+        </header>
+        <div class="ev-viz-grid-dots is-pos">${cells}</div>
+      </article>`;
+      }
       for (let n = min; n <= max; n++) {
         const on = set.has(n);
         cells += `<span class="ev-viz-dot${on ? ' is-on' : ''}">${fmt(n, m.pad)}</span>`;
@@ -154,9 +173,9 @@
     const rows = sorteios.map((s, index) => {
       const nums = numsOrdenados(s);
       const ant = anteriorDo(sorteios, index);
-      const antSet = ant ? new Set(numsOrdenados(ant)) : null;
-      const bolas = nums.map((n) =>
-        `<span class="ev-viz-bola tom-${tomBola(n, antSet)}">${fmt(n, m.pad)}</span>`
+      const antSet = ant ? (POS ? numsOrdenados(ant) : new Set(numsOrdenados(ant))) : null;
+      const bolas = nums.map((n, ci) =>
+        `<span class="ev-viz-bola tom-${tomBola(n, antSet, ci)}">${POS ? n : fmt(n, m.pad)}</span>`
       ).join('');
       const muitas = nums.length >= 12 ? ' ev-viz-muitas' : '';
       return `<div class="ev-viz-row-h">
@@ -176,9 +195,9 @@
     const cards = sorteios.map((s, index) => {
       const nums = numsOrdenados(s);
       const ant = anteriorDo(sorteios, index);
-      const antSet = ant ? new Set(numsOrdenados(ant)) : null;
-      const bolas = nums.map((n) =>
-        `<span class="ev-viz-bola tom-${tomBola(n, antSet)}">${fmt(n, m.pad)}</span>`
+      const antSet = ant ? (POS ? numsOrdenados(ant) : new Set(numsOrdenados(ant))) : null;
+      const bolas = nums.map((n, ci) =>
+        `<span class="ev-viz-bola tom-${tomBola(n, antSet, ci)}">${POS ? n : fmt(n, m.pad)}</span>`
       ).join('');
       const muitas = nums.length >= 12 ? ' ev-viz-muitas' : '';
       return `<article class="ev-viz-card-v${muitas}">

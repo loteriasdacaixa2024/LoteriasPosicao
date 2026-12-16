@@ -226,7 +226,7 @@
     </button>
     <div class="collapse show" id="collapseComoUsar">
         <div class="px-3 pb-3 small text-muted">
-            <p class="mb-2"><strong>O que faz:</strong> mostra quantas dezenas repetiram entre dois concursos seguidos,
+            <p class="mb-2"><strong>O que faz:</strong> mostra quantas {% if cfg.layout == 'colunas' %}colunas repetiram o número{% else %}dezenas repetiram{% endif %} entre dois concursos seguidos,
                 a frequência histórica{% if cfg.layout != 'colunas' %}, padrões par/ímpar{% endif %}
                 e tendência de permanência no concurso seguinte.</p>
             <p class="mb-2"><strong>Gerar apostas:</strong> use
@@ -273,7 +273,7 @@
                     {% endif %}
                     {% if 'posicional' in cfg.modos %}
                     <p class="modo-legenda-inline{% if cfg.modos[0] == 'posicional' %} ativo{% endif %}" data-legenda="posicional">
-                        <em>Posicional</em> — mesma dezena na mesma {% if cfg.layout == 'colunas' %}coluna{% else %}posição (P1 a P{{ cfg.sorteadas }}){% endif %}.
+                        <em>Posicional</em> — {% if cfg.layout == 'colunas' %}mesmo número na mesma coluna{% else %}mesma dezena na mesma posição (P1 a P{{ cfg.sorteadas }}){% endif %}.
                     </p>
                     {% endif %}
                     {% if 'hibrido' in cfg.modos %}

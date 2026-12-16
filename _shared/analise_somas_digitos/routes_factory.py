@@ -29,7 +29,11 @@ def _page_context(modality_key: str) -> dict:
         "estudos_ui": Base.ui_config(),
         "api_base": "/analise/api/somas-digitos",
         "page_title": "Análise de Somas e Dígitos",
-        "page_subtitle": "Soma das dezenas · dígitos distintos · tabelas de frequência",
+        "page_subtitle": (
+            "Soma dos números · dígitos distintos · tabelas de frequência"
+            if modality_key == "supersete"
+            else "Soma das dezenas · dígitos distintos · tabelas de frequência"
+        ),
         "construtor_habilitado": construtor_habilitado,
         "construtor_url": "/geradores-elite/construtor-construcoes/",
         "gerador_elite_url": "/geradores-elite/",

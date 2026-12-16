@@ -28,6 +28,7 @@ def register_tabela_cores(analise_bp: Blueprint, modality_key: str) -> None:
             page_subtitle="Quantidade por concurso, frequência, repetição e intervalo",
             modality_nome=nome,
             api_base="/analise/api/tabela-cores",
+            posicional=(key == "supersete"),
         )
 
     @analise_bp.route("/tabela-cores/static/<path:filename>")

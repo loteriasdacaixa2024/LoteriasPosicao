@@ -11,17 +11,19 @@
 </style>
 <div class="container-fluid py-3">
   <details class="guia-uso">
-    <summary>Como usar este desdobramento</summary>
+    <summary>Como escolher os dígitos e baixar as apostas</summary>
     <ol>
-      <li>Em cada coluna, informe os dígitos desejados de 0 a 9, separados por vírgula. Até 3 dígitos por coluna.</li>
-      <li>Clique em <b>Gerar combinações</b>. O total e a lista aparecem logo abaixo.</li>
-      <li>O limite da Caixa é 2187 combinações (3 dígitos nas 7 colunas).</li>
+      <li>Cada campo é uma coluna do volante, da esquerda para a direita. A coluna 1 é o primeiro dígito da aposta. A coluna 7 é o último.</li>
+      <li>Escreva, separados por vírgula, só os dígitos que você aceita naquela coluna. Em Coluna 1, <b>2,4,6</b> significa que a aposta começa em 2, em 4 ou em 6. Não se monta a aposta inteira de uma vez.</li>
+      <li>Preencha as 7 colunas. O mesmo dígito pode entrar em colunas diferentes. Cada coluna aceita no máximo 3 dígitos, de 0 a 9.</li>
+      <li>Clique em <b>Gerar combinações</b>. O sistema cruza essas escolhas. Três dígitos em cada coluna geram 2187 apostas. A lista de baixo já é o resultado. Não há o que marcar nela.</li>
+      <li>Clique em <b>Baixar apostas (.TXT)</b>. O arquivo traz uma aposta por linha, com os 7 dígitos separados por espaço, na ordem das colunas. Exemplo: <b>2 1 0 3 1 2 4</b>.</li>
     </ol>
   </details>
   <div class="card shadow-sm border-0 mb-3">
     <div class="card-body">
       <h4 class="fw-bold mb-2">Desdobramentos — Super Sete</h4>
-      <p class="text-muted mb-0">Selecione os dígitos por coluna (0-9). O sistema gera as combinações possíveis respeitando as regras por coluna.</p>
+      <p class="text-muted mb-0">Em cada coluna, escolha os dígitos daquela posição. A seta acima explica o cruzamento e o download.</p>
     </div>
   </div>
   <div class="card shadow-sm border-0 mb-3">
@@ -33,8 +35,14 @@
   </div>
   <div class="card shadow-sm border-0">
     <div class="card-body">
-      <h6 class="fw-bold mb-2">Resultado</h6>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <h6 class="fw-bold mb-0">Resultado</h6>
+        <button type="button" class="btn btn-success fw-bold" id="btn-baixar" disabled>
+          <i class="fas fa-file-download me-2"></i>Baixar apostas (.TXT)
+        </button>
+      </div>
       <div id="total" class="mb-2 text-success fw-bold"></div>
+      <p class="small text-muted mb-2">Cada linha é uma aposta, da coluna 1 até a coluna 7.</p>
       <pre id="out" style="max-height:340px;overflow:auto;"></pre>
     </div>
   </div>
@@ -45,12 +53,28 @@
 {% block scripts %}
 <script>
 const root = document.getElementById('cols');
+let apostasAtuais = [];
 for (let c = 1; c <= 7; c++) {
   const wrap = document.createElement('div');
   wrap.className = 'col-md-6 col-lg-3';
-  wrap.innerHTML = `<label class="form-label fw-bold">Coluna ${c}</label><input class="form-control" id="col-${c}" placeholder="Ex: 1,4,7">`;
+  wrap.innerHTML = `<label class="form-label fw-bold">Coluna ${c}</label><input class="form-control" id="col-${c}" placeholder="Ex: 1,4,7" inputmode="numeric">`;
   root.appendChild(wrap);
 }
+function textoApostas(lista) {
+  return lista.map(aposta => aposta.map(n => String(n)).join(' ')).join('\r\n');
+}
+function baixarApostas() {
+  if (!apostasAtuais.length) return;
+  const blob = new Blob([textoApostas(apostasAtuais) + '\r\n'], {type: 'text/plain;charset=utf-8'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'desdobramento_supersete.txt';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(link.href);
+}
+document.getElementById('btn-baixar').addEventListener('click', baixarApostas);
 document.getElementById('btn-gerar').addEventListener('click', async () => {
   const colunas = [];
   for (let c = 1; c <= 7; c++) {
@@ -63,12 +87,17 @@ document.getElementById('btn-gerar').addEventListener('click', async () => {
     body: JSON.stringify({ colunas })
   });
   const data = await r.json();
+  const baixar = document.getElementById('btn-baixar');
   if (data.status !== 'success') {
+    apostasAtuais = [];
+    baixar.disabled = true;
     Swal.fire('Erro', data.message || 'Falha ao gerar.', 'error');
     return;
   }
+  apostasAtuais = data.apostas || [];
+  baixar.disabled = !apostasAtuais.length;
   document.getElementById('total').textContent = `Total de apostas: ${data.total}`;
-  document.getElementById('out').textContent = data.apostas.map(a => a.join('')).join('\n');
+  document.getElementById('out').textContent = textoApostas(apostasAtuais);
 });
 </script>
 {% include 'geracao_padrao_script.html' %}

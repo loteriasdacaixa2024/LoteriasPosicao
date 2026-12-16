@@ -314,7 +314,7 @@
                 <span class="text-muted small">{{ modality_nome }} — {{ conc_cfg.subtitle_gerador }}</span>
                 {% include '_diagonais_aposta.html' %}
             </div>
-            <div class="cc-ultimo-sorteio" id="concUltimoSorteio" title="Referência — mesmas dezenas destacadas no volante">
+            <div class="cc-ultimo-sorteio" id="concUltimoSorteio" title="Referência — mesmos {{ 'números' if modality_key == 'supersete' else 'dezenas' }} destacados no volante">
                 <div class="cc-ultimo-sorteio-label">Último sorteio</div>
                 <div class="cc-ultimo-sorteio-meta" id="concUltimoMeta">Carregando…</div>
                 <div class="cc-ultimo-sorteio-row" id="concUltimoRow"></div>
@@ -358,7 +358,7 @@
             <p class="small text-muted mb-0">
                 <strong>Passos rápidos:</strong> o pool padrão é preenchido automaticamente (mais frequentes).
                 Ajuste no volante se desejar, confira os parâmetros e clique em <strong>Gerar apostas</strong>.
-                Dezenas do último sorteio aparecem com <strong>borda dourada</strong> no volante.
+                {{ 'Números' if modality_key == 'supersete' else 'Dezenas' }} do último sorteio aparecem com <strong>borda dourada</strong> no volante.
             </p>
         </div>
     </div>
@@ -370,7 +370,7 @@
                     id="tab-{{ est.id }}"
                     data-bs-toggle="tab" data-bs-target="#pane-{{ est.id }}" type="button" role="tab"
                     data-est="{{ est.id }}" data-ativa="{{ '1' if est.ativa else '0' }}">
-                {{ est.nome }} <span class="text-muted">({{ est.pool_size }} dez)</span>
+                {{ est.nome }} <span class="text-muted">({{ est.pool_size }} {{ 'núm.' if modality_key == 'supersete' else 'dez' }})</span>
                 {% if est.padrao %}<span class="badge-padrao">Padrão</span>{% endif %}
                 {% if not est.ativa %}<i class="fas fa-lock ms-1 small opacity-75"></i>{% endif %}
             </button>
@@ -395,7 +395,7 @@
                     <div class="cc-panel cc-step-card cc-step-1 p-3">
                         <div class="d-flex align-items-center justify-content-between gap-2 mb-0">
                             <h3 class="h6 cc-step-title mb-0">
-                                <span class="cc-step-badge">1</span> Pool de {{ est.pool_size }} dezenas
+                                <span class="cc-step-badge">1</span> Pool de {{ est.pool_size }} {{ 'números' if modality_key == 'supersete' else 'dezenas' }}
                             </h3>
                             <span class="cc-contador small" id="counter-{{ est.id }}">0 / {{ est.pool_size }}</span>
                         </div>
@@ -432,7 +432,7 @@
                                 <i class="fas fa-eraser"></i> Limpar
                             </button>
                         </div>
-                        <div class="small text-muted text-center" id="pool-info-{{ est.id }}">0 dezenas selecionadas</div>
+                        <div class="small text-muted text-center" id="pool-info-{{ est.id }}">0 {{ 'números' if modality_key == 'supersete' else 'dezenas' }} selecionados</div>
                     </div>
 
                     <div class="cc-panel cc-step-card cc-step-2 p-3">
@@ -478,7 +478,7 @@
 
                         <div class="text-center text-muted py-3" id="placeholder-{{ est.id }}">
                             <i class="fas fa-hourglass-half fa-2x mb-2 opacity-50"></i>
-                            <p class="small mb-0">Complete o pool de {{ est.pool_size }} dezenas para habilitar a geração.</p>
+                            <p class="small mb-0">Complete o pool de {{ est.pool_size }} {{ 'números' if modality_key == 'supersete' else 'dezenas' }} para habilitar a geração.</p>
                         </div>
 
                         <div class="d-flex gap-2 mt-2">
@@ -529,7 +529,8 @@
         return ESTRATEGIAS_ATIVAS.has(estId);
     }
 
-    function fmt(n) { return String(n).padStart(2, '0'); }
+    const POS = {{ 'true' if modality_key == 'supersete' else 'false' }};
+    function fmt(n) { return POS ? String(n) : String(n).padStart(2, '0'); }
 
     function numsDaAposta(a) {
         if (Array.isArray(a)) return a.map(Number);

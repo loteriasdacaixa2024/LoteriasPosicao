@@ -213,10 +213,29 @@
         out.sort((a, b) => a - b);
         return out;
     }
+    function ehSSPan(cfg) {
+        return !!cfg && ((cfg.key || cfg.modality_key) === 'supersete' || cfg.layout === 'colunas');
+    }
+    function seqColunas(dz) {
+        const grupos = [];
+        let i = 0;
+        while (i < dz.length - 1) {
+            if (Math.abs(dz[i + 1] - dz[i]) === 1) {
+                let j = i;
+                while (j + 1 < dz.length && Math.abs(dz[j + 1] - dz[j]) === 1) j += 1;
+                grupos.push(dz.slice(i, j + 1));
+                i = j + 1;
+            } else {
+                i += 1;
+            }
+        }
+        return grupos;
+    }
     function limitesPan(cfg) {
+        const ss = ehSSPan(cfg);
         return {
-            min: cfg && cfg.dezena_min != null ? Number(cfg.dezena_min) : 1,
-            max: cfg && cfg.dezena_max != null ? Number(cfg.dezena_max) : 31,
+            min: cfg && cfg.dezena_min != null ? Number(cfg.dezena_min) : (ss ? 0 : 1),
+            max: cfg && cfg.dezena_max != null ? Number(cfg.dezena_max) : (ss ? 9 : 31),
         };
     }
     function nCasasPan(cfg, item) {
@@ -229,26 +248,26 @@
         while (slots.length < n) slots.push(null);
         return slots;
     }
-    function proximaCasaPan(slots, index, atual, delta, lim) {
+    function proximaCasaPan(slots, index, atual, delta, lim, repete) {
         let v = atual == null ? (delta > 0 ? lim.min - 1 : lim.max + 1) : Number(atual);
         const span = lim.max - lim.min + 1;
         for (let step = 0; step < span; step += 1) {
             v += delta;
             if (v > lim.max || v < lim.min) return null;
-            if (!slots.some((n, j) => j !== index && Number(n) === v)) return v;
+            if (repete || !slots.some((n, j) => j !== index && Number(n) === v)) return v;
         }
         return null;
     }
-    function htmlCasasPan(dz, i, n, pad) {
+    function htmlCasasPan(dz, i, n, pad, ss) {
         const slots = dz.slice(0, n);
         while (slots.length < n) slots.push(null);
         return `<div class="pan-conj-casas">${slots.map((v, si) => {
             const val = v == null ? '' : pad(v);
             return `<span class="pan-conj-casa">
-                <input class="pan-conj-num" data-pan-i="${i}" data-pan-slot="${si}" value="${val}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Dezena ${si + 1} da aposta ${i + 1}" title="Dezena ${si + 1}. Soma, diagonal e padrão acompanham na hora.">
+                <input class="pan-conj-num" data-pan-i="${i}" data-pan-slot="${si}" value="${val}" inputmode="numeric" maxlength="${ss ? 1 : 2}" autocomplete="off" aria-label="${ss ? 'Coluna' : 'Dezena'} ${si + 1} da aposta ${i + 1}" title="${ss ? 'Coluna' : 'Dezena'} ${si + 1}. Soma e indicadores acompanham na hora.">
                 <span class="pan-conj-spin">
-                    <button type="button" class="pan-conj-step" data-pan-i="${i}" data-pan-slot="${si}" data-delta="1" tabindex="-1" aria-label="Aumentar dezena ${si + 1}">▲</button>
-                    <button type="button" class="pan-conj-step" data-pan-i="${i}" data-pan-slot="${si}" data-delta="-1" tabindex="-1" aria-label="Diminuir dezena ${si + 1}">▼</button>
+                    <button type="button" class="pan-conj-step" data-pan-i="${i}" data-pan-slot="${si}" data-delta="1" tabindex="-1" aria-label="Aumentar ${ss ? 'coluna' : 'dezena'} ${si + 1}">▲</button>
+                    <button type="button" class="pan-conj-step" data-pan-i="${i}" data-pan-slot="${si}" data-delta="-1" tabindex="-1" aria-label="Diminuir ${ss ? 'coluna' : 'dezena'} ${si + 1}">▼</button>
                 </span>
             </span>`;
         }).join('')}</div>`;
@@ -272,12 +291,15 @@
             return;
         }
         num = Math.min(lim.max, Math.max(lim.min, num));
-        if (slots.some((v, j) => j !== slot && Number(v) === num)) {
+        const ssEd = ehSSPan(estado.cfg);
+        if (!ssEd && slots.some((v, j) => j !== slot && Number(v) === num)) {
             window.__renderPanoramaConjunto(estado.lista, estado.cfg);
             return;
         }
         slots[slot] = num;
-        const nums = slots.filter((v) => v != null).sort((a, b) => a - b);
+        const nums = ssEd
+            ? slots.filter((v) => v != null)
+            : slots.filter((v) => v != null).sort((a, b) => a - b);
         if (nums.length !== n) {
             window.__renderPanoramaConjunto(estado.lista, estado.cfg);
             return;
@@ -304,7 +326,7 @@
             if (!item) return;
             const lim = limitesPan(estado.cfg);
             const slots = slotsPan(item, nCasasPan(estado.cfg, item));
-            const next = proximaCasaPan(slots, slot, slots[slot], Number(btn.dataset.delta) || 0, lim);
+            const next = proximaCasaPan(slots, slot, slots[slot], Number(btn.dataset.delta) || 0, lim, ehSSPan(estado.cfg));
             if (next == null) return;
             aplicarCasaPan(box, idx, slot, next);
         });
@@ -320,7 +342,7 @@
             if (!item) return;
             const lim = limitesPan(estado.cfg);
             const slots = slotsPan(item, nCasasPan(estado.cfg, item));
-            const next = proximaCasaPan(slots, slot, slots[slot], ev.key === 'ArrowUp' ? 1 : -1, lim);
+            const next = proximaCasaPan(slots, slot, slots[slot], ev.key === 'ArrowUp' ? 1 : -1, lim, ehSSPan(estado.cfg));
             if (next == null) return;
             aplicarCasaPan(box, idx, slot, next);
         });
@@ -329,9 +351,10 @@
             if (!inp || !box.contains(inp)) return;
             const estado = box.__panConjEstado;
             if (!estado) return;
-            const digitos = String(inp.value || '').replace(/\D/g, '').slice(0, 2);
+            const larg = ehSSPan(estado.cfg) ? 1 : 2;
+            const digitos = String(inp.value || '').replace(/\D/g, '').slice(0, larg);
             if (inp.value !== digitos) inp.value = digitos;
-            if (digitos.length < 2) return;
+            if (digitos.length < larg) return;
             aplicarCasaPan(box, Number(inp.dataset.panI), Number(inp.dataset.panSlot), digitos);
         });
         box.addEventListener('change', (ev) => {
@@ -372,13 +395,14 @@
             return;
         }
         if (!(Number(c.sorteadas) > 0)) c.sorteadas = lista[0].dezenas.length;
-        const padW = c.pad != null ? c.pad : 2;
+        const ehSuperSete = key === 'supersete' || c.layout === 'colunas';
+        const padW = c.pad != null ? c.pad : (ehSuperSete ? 1 : 2);
         const pad = (n) => padN(n, padW);
         const ultimo = c.ultimo || window.__PAN_CONJ_ULTIMO || {};
         const ultDez = new Set((ultimo.dezenas || ultimo.numeros || []).map(Number));
         const nUlt = ultimo.concurso || ultimo.numero || '—';
         const ehDs = key === 'diadesorte';
-        const ehSuperSete = key === 'supersete' || c.layout === 'colunas';
+        const ultOrdem = (ultimo.dezenas || ultimo.numeros || []).map(Number);
         const showPadrao = !ehSuperSete;
         const showDiag = !ehSuperSete && typeof window.__diagsDaAposta === 'function';
         const hist = c.historico || {};
@@ -405,7 +429,7 @@
             thead.innerHTML = linhaSorteio
                 ? `<tr>
                     ${th('Data', 'data')}${th('Mês', 'mes')}${th('Soma', 'soma')}${th('P/I', 'pi')}${th('Seq', 'seq')}
-                    ${th('Rep. ' + nUlt, 'rep')}${th('Finais', 'finais')}${th('Dígitos', 'digitos')}
+                    ${th('Rep. ' + nUlt, 'rep')}${ehSuperSete ? '' : th('Finais', 'finais')}${th(ehSuperSete ? 'Números distintos' : 'Dígitos', 'digitos')}
                     ${showDiag ? th('Diagonal', 'diagonal') : ''}
                     ${showPadrao ? th('Padrão', 'padrao') : ''}
                 </tr>`
@@ -414,7 +438,7 @@
                     ${showGaps ? th('Gaps', 'gaps') : ''}
                     ${showRegua ? th('Régua', 'regua') : ''}
                     ${th('Aposta', 'aposta')}${th('Soma', 'soma')}${th('P/I', 'pi')}${th('Seq', 'seq')}
-                    ${th('Rep. ' + nUlt, 'rep')}${th('Finais', 'finais')}${th('Dígitos', 'digitos')}
+                    ${th('Rep. ' + nUlt, 'rep')}${ehSuperSete ? '' : th('Finais', 'finais')}${th(ehSuperSete ? 'Números distintos' : 'Dígitos', 'digitos')}
                     ${showDiag ? th('Diagonal', 'diagonal') : ''}
                     ${showPadrao ? th('Padrão', 'padrao') : ''}
                     ${showSeqJogos ? th('Nº | Seq', 'seqjogos', 'Número do padrão | sequência válida desta aposta.') : ''}
@@ -423,15 +447,17 @@
         const freq = {};
         let comDiagonal = 0;
         const rows = lista.map((a, i) => {
-            const dz = a.dezenas.slice().sort((x, y) => x - y);
+            const dz = ehSuperSete ? a.dezenas.slice() : a.dezenas.slice().sort((x, y) => x - y);
             dz.forEach((d) => { freq[d] = (freq[d] || 0) + 1; });
             const soma = dz.reduce((s, n) => s + n, 0);
             const pares = dz.filter((n) => n % 2 === 0).length;
-            const seqs = sequencias(dz);
+            const seqs = ehSuperSete ? seqColunas(dz) : sequencias(dz);
             const seqTxt = seqs.length
-                ? seqs.map((g) => g.map(pad).join('–')).join(', ')
+                ? seqs.map((g) => g.map(pad).join(ehSuperSete ? '·' : '–')).join(', ')
                 : 'nenhuma';
-            const reps = dz.filter((n) => ultDez.has(n));
+            const reps = ehSuperSete
+                ? dz.filter((n, idx) => ultOrdem[idx] === n)
+                : dz.filter((n) => ultDez.has(n));
             const fins = {};
             dz.forEach((n) => { const f = n % 10; fins[f] = (fins[f] || 0) + 1; });
             const finGrupos = Object.keys(fins).filter((f) => fins[f] >= 2).sort();
@@ -481,7 +507,7 @@
             const seqOk = !seqLonga && seqs.length >= 1 && seqs.length <= 2;
             const seqAt = seqLonga || seqs.length === 0 || seqs.length >= 3;
             const seqTitle = seqLonga
-                ? `Sequência de ${maiorSeq} dezenas seguidas — rara no histórico`
+                ? `Sequência de ${maiorSeq} ${ehSuperSete ? 'colunas vizinhas' : 'dezenas seguidas'} — rara no histórico`
                 : '';
             const repOk = reps.length === 1 || reps.length === 2;
             const finOk = finGrupos.length >= 1;
@@ -491,7 +517,7 @@
             const nCasas = nCasasPan(c, a);
             const apostaEdit = linhaSorteio
                 ? ''
-                : htmlCasasPan(dz, i, nCasas, pad);
+                : htmlCasasPan(dz, i, nCasas, pad, ehSuperSete);
             const nPad = a.n_padrao != null && a.n_padrao !== '' ? a.n_padrao : null;
             const seqGerada = a.sequencia_n != null && a.sequencia_n !== ''
                 ? a.sequencia_n
@@ -521,7 +547,7 @@
                 ${cel('pi', pares, semCor ? '' : (paresOk ? 'pan-conj-ok' : 'pan-conj-at'), `${pares}P / ${dz.length - pares}I`)}
                 ${cel('seq', seqs.length, semCor ? '' : (seqAt ? 'pan-conj-at' : (seqOk ? 'pan-conj-ok' : '')), seqTxt, seqTitle)}
                 ${cel('rep', reps.length, semCor ? '' : (repOk ? 'pan-conj-ok' : 'pan-conj-at'), reps.length ? marca(reps.length, reps.map(pad).join(', ')) : '0')}
-                ${cel('finais', finGrupos.length, semCor ? '' : (finOk ? 'pan-conj-ok' : 'pan-conj-at'), finTxt)}
+                ${ehSuperSete ? '' : cel('finais', finGrupos.length, semCor ? '' : (finOk ? 'pan-conj-ok' : 'pan-conj-at'), finTxt)}
                 ${cel('digitos', nDig, semCor ? '' : (digOk ? 'pan-conj-ok' : 'pan-conj-at'), nDig)}
                 ${colDiag}
                 ${showPadrao ? cel('padrao', nPad != null ? nPad : padrao, '', `<a class="pan-conj-pad-link" href="${padUrl}" target="_blank" rel="noopener" title="Abrir na aba 4 · Padrões II">Padrão ${padrao}</a>${padExtra}`) : ''}
@@ -572,7 +598,7 @@
                 : '';
             rodape.innerHTML = diagNota + (conc
                 ? `<strong>Concentração:</strong> ${conc}`
-                : 'Nenhuma dezena se repetiu em 3 ou mais apostas.');
+                : (ehSuperSete ? 'Nenhum número se repetiu em 3 ou mais apostas.' : 'Nenhuma dezena se repetiu em 3 ou mais apostas.'));
         }
         box.classList.remove('d-none');
     };

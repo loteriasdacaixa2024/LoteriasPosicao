@@ -961,6 +961,12 @@ class ConferenciaApostasFolderService:
         )
         return int(sorteio.concurso) if sorteio else None
 
+    def ultimo_concurso_pasta(self, numeros: Optional[List[int]] = None) -> Optional[int]:
+        """Maior número de pasta em conferencia_apostas (com ou sem resultado no banco)."""
+        if numeros is None:
+            numeros = self._numeros_pastas()
+        return max(numeros) if numeros else None
+
     def listar_indice_concursos(self) -> Dict[str, Any]:
         """Lista concursos sem ler apostas.json — usado pelo seletor de alcance."""
         numeros = self._numeros_pastas()
@@ -984,6 +990,7 @@ class ConferenciaApostasFolderService:
             "concursos": concursos,
             "total": len(concursos),
             "ultimo_apurado": max(apurados) if apurados else None,
+            "ultimo_pasta": max(numeros) if numeros else None,
         }
 
     def listar_concursos_disponiveis(
@@ -994,7 +1001,7 @@ class ConferenciaApostasFolderService:
         """Lista pastas de conferencia_apostas.
 
         escopo=todos lê cada apostas.json (comportamento anterior, sem parâmetro).
-        escopo=ultimo lê só o último concurso que já tem resultado oficial.
+        escopo=ultimo lê só a pasta de concurso mais recente (maior número).
         escopo=especifico lê só o concurso informado.
         """
         base = self.pasta_base()
@@ -1012,7 +1019,7 @@ class ConferenciaApostasFolderService:
                 return []
             numeros_alvo = [alvo] if alvo in numeros else []
         elif escopo_norm == "ultimo":
-            alvo = self.ultimo_concurso_apurado(numeros)
+            alvo = self.ultimo_concurso_pasta(numeros)
             numeros_alvo = [alvo] if alvo else []
         else:
             numeros_alvo = list(numeros)

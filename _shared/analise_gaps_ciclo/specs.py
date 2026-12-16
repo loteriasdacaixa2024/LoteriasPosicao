@@ -29,14 +29,20 @@ def get_gaps_ciclo_spec(modality_key: str) -> Dict[str, Any]:
     pad = int(est.get("pad_width") or (1 if dmax < 10 else 2))
     default_max = max(dmin, dmax - max(0, k - 1))
     inicial_max = int(_INICIAL_MAX_OVERRIDE.get(modality_key, default_max))
+    if modality_key == "supersete":
+        inicial_max = dmax  # coluna 1 pode ser qualquer número de 0 a 9
     inicial_max = min(max(inicial_max, dmin), dmax)
     iniciais = list(range(dmin, inicial_max + 1))
     gap_max = int(_GAP_MAX_OVERRIDE.get(modality_key, min(dmax - dmin, 25)))
     gap_max = max(1, min(gap_max, dmax - dmin))
     if dmax >= 10:
         pad = max(2, pad)
+    posicional = modality_key == "supersete"
+    if posicional:
+        pad = 1
     return {
         "key": modality_key,
+        "posicional": posicional,
         "nome": est["nome"],
         "dezena_min": dmin,
         "dezena_max": dmax,

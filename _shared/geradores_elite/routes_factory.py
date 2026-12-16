@@ -1114,7 +1114,8 @@ def build_geradores_elite_blueprint(modality_key: str) -> Blueprint:
             ultimo_sorteio=ultimo_sorteio,
             ball_css=ball_ui["css"],
             ball_classes=ball_ui["classes"],
-            digitos_habilitado=True,
+            # Pool de dígitos compõe dezenas de 2 algarismos; o Super Sete usa o volante por coluna.
+            digitos_habilitado=(modality_key != "supersete"),
         )
 
     @bp.route("/gerador-digitos-inteligente/")

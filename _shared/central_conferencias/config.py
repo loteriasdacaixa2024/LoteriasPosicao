@@ -120,8 +120,12 @@ CONF = {
         "sorteio_model": ("models.sorteio_maismilionaria", "SorteioMaisMilionaria"),
         "dezenas_method": "dezenas_lista",
         "menu_hist_desc": "Confere dezenas + trevos vs. sorteios",
-        "menu_conv_desc": "TXT ↔ JSON (6 a 12 dezenas)",
+        "menu_conv_desc": "TXT ↔ JSON (6 a 12 dezenas + trevos T:xx-yy)",
         "has_trevos": True,
+        "trevo_min": 1,
+        "trevo_max": 6,
+        "trevo_pick_min": 2,
+        "trevo_pick_max": 6,
         "faixas": [
             (6, "6 acertos + 2 trevos"),
             (6, "6 acertos + 1 ou nenhum trevo"),
@@ -134,7 +138,7 @@ CONF = {
             (2, "2 acertos + 2 trevos"),
             (2, "2 acertos + 1 trevo"),
         ],
-        "exemplo_txt": "03 15 22 33 45 50",
+        "exemplo_txt": "03 15 22 33 45 50 T:03-06",
     },
     "duplasena": {
         "key": "duplasena",
@@ -169,8 +173,8 @@ CONF = {
         "combo_size": 10,
         "sorteio_model": ("models.sorteio_timemania", "SorteioTimemania"),
         "dezenas_method": "dezenas_lista",
-        "menu_hist_desc": "Confere apostas vs. sorteios — 10 dezenas",
-        "menu_conv_desc": "TXT ↔ JSON (10 dezenas)",
+        "menu_hist_desc": "Confere apostas vs. sorteios — 10 dezenas + Time",
+        "menu_conv_desc": "TXT ↔ JSON (10 dezenas + Time:Nome)",
         "has_time": True,
         "faixas": [
             (7, "7 acertos"),
@@ -179,7 +183,7 @@ CONF = {
             (4, "4 acertos"),
             (3, "3 acertos"),
         ],
-        "exemplo_txt": "03 08 15 22 28 33 40 45 52 60",
+        "exemplo_txt": "03 08 15 22 28 33 40 45 52 60 Time:Flamengo",
     },
     "diasorte": {
         "key": "diasorte",

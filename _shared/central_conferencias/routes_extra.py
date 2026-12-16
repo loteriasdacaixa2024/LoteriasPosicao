@@ -119,7 +119,7 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
                 return jsonify({
                     "sucesso": False,
                     "erro": "escopo inválido",
-                    "mensagem": "Escolha todos, um concurso específico ou o último concurso apurado.",
+                    "mensagem": "Escolha todos, um concurso específico ou o último concurso da pasta.",
                 }), 400
 
             folder = _folder()
@@ -130,6 +130,7 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
                     "escopo": "indice",
                     "total": indice["total"],
                     "ultimo_apurado": indice["ultimo_apurado"],
+                    "ultimo_pasta": indice.get("ultimo_pasta"),
                     "concursos": indice["concursos"],
                     "pasta_base": folder.pasta_base(),
                     "modalidade": cfg["nome"],
@@ -148,7 +149,7 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
             if escopo == "ultimo":
                 ultimo_apurado = concursos[0]["numero_concurso"] if concursos else None
                 if not concursos:
-                    mensagem = "Nenhum concurso com resultado oficial foi encontrado nas pastas."
+                    mensagem = "Nenhuma pasta de concurso foi encontrada."
             elif escopo == "especifico" and not concursos:
                 mensagem = f"A pasta do concurso {concurso} não foi encontrada."
 
@@ -157,6 +158,7 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
                 "escopo": escopo,
                 "concurso": concurso,
                 "ultimo_apurado": ultimo_apurado,
+                "ultimo_pasta": ultimo_apurado if escopo == "ultimo" else None,
                 "total": len(concursos),
                 "mensagem": mensagem,
                 "concursos": concursos,

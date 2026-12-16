@@ -49,11 +49,18 @@ def validar_selecao_panorama(
     ultimo_prev: Optional[List[int]] = None,
     extras: Optional[Dict[str, int]] = None,
     modo: str = "estrito",
+    posicional: bool = False,
 ) -> Dict[str, Any]:
-    """Valida conjunto de dezenas contra alvos do rank (estrito ou relaxar ±1)."""
+    """Valida conjunto de dezenas contra alvos do rank (estrito ou relaxar ±1).
+
+    No modo posicional (Super Sete) a ordem das colunas e os dígitos repetidos são mantidos.
+    """
     modo = (modo or "estrito").strip().lower()
     relaxar = modo == "relaxar"
-    dz = sorted({int(d) for d in (dezenas or [])})
+    if posicional:
+        dz = [int(d) for d in (dezenas or [])]
+    else:
+        dz = sorted({int(d) for d in (dezenas or [])})
 
     if len(dz) != k:
         return {

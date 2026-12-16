@@ -184,14 +184,14 @@
         <div class="form-check form-switch gcg-sessao" id="gcgWrapS1">
           <input class="form-check-input" type="checkbox" role="switch" id="gcgS1" checked>
           <label class="form-check-label fw-bold" for="gcgS1">Sessão 1 — Gaps</label>
-          <div class="small text-muted">Padrões de distância entre dezenas consecutivas</div>
+          <div class="small text-muted">{% if modality_key == 'supersete' %}Padrões de distância entre colunas vizinhas{% else %}Padrões de distância entre dezenas consecutivas{% endif %}</div>
         </div>
       </div>
       <div class="col-md-6">
         <div class="form-check form-switch gcg-sessao" id="gcgWrapS2">
           <input class="form-check-input" type="checkbox" role="switch" id="gcgS2" checked>
           <label class="form-check-label fw-bold" for="gcgS2">Sessão 2 — Régua</label>
-          <div class="small text-muted">Uma dezena por posição, na referência da combinação ordenada</div>
+          <div class="small text-muted">{% if modality_key == 'supersete' %}Um número por coluna, na referência de cada coluna{% else %}Uma dezena por posição, na referência da combinação ordenada{% endif %}</div>
         </div>
       </div>
       <div class="col-12" id="gcgLeituraWrap">

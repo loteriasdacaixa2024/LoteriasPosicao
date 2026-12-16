@@ -1,15 +1,21 @@
-<div id="dl-aba-geracao" hidden data-slug="{{ nav_cfg.key }}">
+<div id="dl-aba-geracao" hidden data-slug="{{ nav_cfg.key }}"{% if nav_cfg.key == 'supersete' %} class="gp-sem-padrao-inicial"{% endif %}>
     <div class="gp-concurso">
         <label class="small mb-0" for="gpConcursoSel">Concurso</label>
         <select id="gpConcursoSel" class="form-select form-select-sm gp-concurso-sel" title="Do concurso atual até o 1. O número é o último sorteio já saído."></select>
-        <label class="gp-cinco" for="gpCinco" title="Ligado: preenche a sugestão da modalidade, cada padrão com repetição 1. Desligado: a escolha do padrão fica manual.">
-            <input type="checkbox" id="gpCinco" checked>
-            Sugestão
-        </label>
-        <label class="gp-cinco gp-liberar" for="gpLiberarAtual" title="Desligado: o padrão que acabou de sair fica bloqueado. Ligado: a geração pode repetir esse mesmo padrão.">
-            <input type="checkbox" id="gpLiberarAtual" role="switch">
-            Liberar padrão que acabou de sair
-        </label>
+        <div class="gp-modos">
+            <label class="gp-cinco" for="gpCinco" title="{% if nav_cfg.key == 'supersete' %}Preenche 1 a 7, cada um com repetição 1. Uma linha por coluna do Super Sete.{% else %}Preenche 1, 2, 3, 4, 5 e 6, cada um com repetição 1. São os seis padrões que mais saíram.{% endif %}">
+                <input type="checkbox" id="gpCinco" role="switch" checked>
+                {% if nav_cfg.key == 'supersete' %}Linhas 1 a 7{% else %}Padrões 1 a 6{% endif %}
+            </label>
+            <label class="gp-cinco" for="gpSucessao" title="Seis números a partir da sucessão do Nº: o que costuma vir depois do que acabou de sair, junto com os que estão na hora. Só um preenchimento fica ligado. Os dois desligados deixam a escolha manual."{% if nav_cfg.key == 'supersete' %} hidden{% endif %}>
+                <input type="checkbox" id="gpSucessao" role="switch">
+                Sucessão
+            </label>
+            <label class="gp-cinco" for="gpLiberarAtual" title="Desligado, o padrão que acabou de sair fica bloqueado. Ligado, a geração pode repetir esse padrão."{% if nav_cfg.key == 'supersete' %} hidden{% endif %}>
+                <input type="checkbox" id="gpLiberarAtual" role="switch">
+                Liberar padrão
+            </label>
+        </div>
         <button type="button" class="ico-atualizar" id="gpInsightAbre" title="Recarregar a página" aria-label="Recarregar a página">
             <i class="fas fa-rotate-right" aria-hidden="true"></i>
         </button>
@@ -20,14 +26,19 @@
         <span id="gpConcursoData" class="text-muted small"></span>
         <span id="gpConcursoMes" class="gp-mes" hidden></span>
         <span class="gp-concurso-bloco"><span id="gpConcursoDezenas" class="gp-sorteio"></span></span>
-        <span class="gp-sep" aria-hidden="true">|</span>
-        <span class="gp-concurso-bloco"><span id="gpConcursoPadrao" class="gp-padrao-usado"></span></span>
+        <span class="gp-sep gp-sep-padrao" aria-hidden="true">|</span>
+        <span class="gp-concurso-bloco gp-padrao-bloco"><span id="gpConcursoPadrao" class="gp-padrao-usado"></span></span>
         <p class="gp-concurso-ref" id="gpConcursoRef">Referência ==> — | Preparação ==> —</p>
         <p class="gp-concurso-nota" id="gpConcursoNota">O número é o último sorteio já saído. Os jogos valem para o seguinte, e o comparativo usa o resultado oficial desse seguinte.</p>
     </div>
     <details class="guia-uso gp-regras">
         <summary>Distribuição dos grupos e regras de repetição</summary>
         <p class="gp-nota" id="gpNota">
+            {% if nav_cfg.key == 'supersete' %}
+            No Super Sete são 7 colunas, e em cada uma sai um número de 0 a 9. O número já é o dígito da coluna. Não existe dezena nem padrão inicial, e o 0 conta como os demais.
+            As linhas 1 a 7 ficam todas. Cada repetição 1 entra no grupo A e no grupo B.
+            O grupo A leva um número que saiu neste concurso. O grupo B só usa números que não saíram. A ordem da aposta é a ordem das colunas.
+            {% else %}
             Cada aposta do grupo A leva uma das repetidas marcadas. O grupo B não leva dezena deste concurso.
             A mesma aposta não sai nos dois grupos. Duas apostas compartilham de 2 a 4 dezenas.
             A lista só traz padrões que já saíram, e deixa de fora o padrão que acabou de sair.
@@ -35,33 +46,74 @@
             O jogo segue as regras para montar a aposta do Resumo Geral, só com estas dezenas.
             Cada aposta leva pelo menos uma sequência e um final repetido, como no Resumo Geral. A forma mais comum é uma sequência de duas dezenas.
             <span id="gpNotaMes">O mês de cada aposta pode ser trocado e nunca começa igual ao mês que acabou de sair.</span>
+            <span id="gpNotaTrevos"{% if nav_cfg.key != 'maismilionaria' %} hidden{% endif %}>Na +Milionária cada aposta leva de 2 a 6 trevos (números de 1 a 6). Escolha os trevos antes de gerar; eles entram no TXT e no apostas.json como T:xx-yy.</span>
+            <span id="gpNotaTime"{% if nav_cfg.key != 'timemania' %} hidden{% endif %}>Na Timemania cada aposta leva 10 dezenas e 1 Time do Coração. Escolha o time antes de gerar; ele entra no TXT/JSON como Time:Nome.</span>
             O padrão que não comporta a repetida fica de fora, com aviso. Os demais permanecem.
             <i class="fas fa-info-circle" title="O número do padrão, de 1 a 85, vem de Análises Inteligentes. A quantidade trava quantas apostas daquele padrão entram em cada grupo. Arraste a linha para mudar a ordem."></i>
+            {% endif %}
         </p>
     </details>
     <aside class="gp-insight" id="gpInsight" hidden>
         <button type="button" class="gp-insight-x" id="gpInsightFechar" aria-label="Fechar">×</button>
         <p class="gp-insight-titulo" id="gpInsightTitulo"></p>
         <ol class="gp-insight-lista" id="gpInsightLista"></ol>
-        <button type="button" class="gp-insight-usar" id="gpInsightUsar">Usar estes 6</button>
+        <button type="button" class="gp-insight-usar" id="gpInsightUsar">Usar estes</button>
     </aside>
     <div class="gp-miolo">
     <div class="gp-miolo-tabela">
     <table class="gp-config">
+        <colgroup>
+            <col class="gp-col-pega">
+            <col class="gp-col-np">
+            <col class="gp-col-rep">
+            <col class="gp-col-pad">
+        </colgroup>
         <thead>
             <tr>
                 <th class="gp-pega-th" title="Arraste a linha para mudar a ordem."></th>
-                <th class="c-np" data-campo="n" data-rotulo="Número do Padrão"><button type="button" class="gp-ord" title="Número do padrão em Análises Inteligentes. Clique para ordenar.">Número do Padrão</button></th>
+                <th class="c-np" data-campo="n" data-rotulo="{% if nav_cfg.key == 'supersete' %}Linha{% else %}Número do Padrão{% endif %}"><button type="button" class="gp-ord" title="{% if nav_cfg.key == 'supersete' %}Linha de 1 a 7. Cada uma soma uma aposta por grupo. Não é um padrão.{% else %}Número do padrão em Análises Inteligentes. Clique para ordenar.{% endif %}">{% if nav_cfg.key == 'supersete' %}Linha{% else %}Número do Padrão{% endif %}</button></th>
                 <th class="c-rep" data-campo="qtd" data-rotulo="Repetição"><button type="button" class="gp-ord" title="Quantas vezes este padrão entra em cada grupo. Clique para ordenar.">Repetição</button></th>
-                <th class="c-pad" data-campo="padrao" data-rotulo="Padrão"><button type="button" class="gp-ord" title="Linha de cada dezena, pelo dígito inicial. Clique para ordenar.">Padrão</button></th>
+                <th class="c-pad" data-campo="padrao" data-rotulo="Padrão"><button type="button" class="gp-ord" title="{% if nav_cfg.key == 'supersete' %}Linha de cada número{% else %}Linha de cada dezena, pelo dígito inicial{% endif %}. Clique para ordenar.">Padrão</button></th>
             </tr>
         </thead>
         <tbody id="gpLinhas"></tbody>
     </table>
-    <p class="text-center small text-muted mb-2">
-        <span class="gp-vol-aviso">O volume das apostas sai da quantidade de cada padrão escolhido.</span>
-        <span class="gp-total">Total por grupo: <strong id="gpTotal">10</strong></span>
-    </p>
+    <div class="gp-rodape-total mb-2">
+        <p class="gp-rodape-aviso small text-muted mb-1">
+            <span class="gp-vol-aviso">{% if nav_cfg.key == 'supersete' %}O volume das apostas sai da quantidade de cada linha.{% else %}O volume das apostas sai da quantidade de cada padrão escolhido.{% endif %}</span>
+            <span class="gp-total">Total por grupo: <strong id="gpTotal">10</strong></span>
+        </p>
+        <table class="gp-config gp-rodape-cols" aria-hidden="false">
+            <colgroup>
+                <col class="gp-col-pega">
+                <col class="gp-col-np">
+                <col class="gp-col-rep">
+                <col class="gp-col-pad">
+            </colgroup>
+            <tbody>
+                <tr>
+                    <td class="gp-pega"></td>
+                    <td class="c-np"></td>
+                    <td class="c-rep"></td>
+                    <td class="c-pad">
+                        <div class="gp-gasto-linha">
+                            <span class="gp-preco-unit" id="gpPrecoUnit">
+                                <button type="button" class="gp-preco-unit-btn" id="gpPrecoUnitBtn" title="Preço da aposta individual. Clique para ver outras quantidades." aria-expanded="false" aria-controls="gpPrecoUnitLista">
+                                    <span class="gp-preco-unit-rotulo">aposta</span>
+                                    <span class="gp-preco-unit-valor" id="gpPrecoUnitValor">—</span>
+                                    <span class="gp-preco-unit-mais" id="gpPrecoUnitMais" hidden>▾</span>
+                                </button>
+                                <span class="gp-preco-unit-lista" id="gpPrecoUnitLista" hidden></span>
+                            </span>
+                            <span id="gpGasto" class="gp-gasto" title="Atual desta modalidade / acumulado das 9 modalidades" aria-live="polite">
+                                <span class="gp-gasto-atual">R$ 0,00</span><span class="gp-gasto-sep"> / </span><span class="gp-gasto-outras">R$ 0,00</span>
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
     </div>
     <div class="gp-miolo-leitura">
     <div class="gp-linhas" id="gpPools"></div>
@@ -73,7 +125,26 @@
             <i class="fas fa-dice me-2"></i>Gerar apostas
         </div>
         <div class="card-body">
-            <p class="small text-muted mb-2">O volume sai da quantidade de cada padrão. <span id="gpNotaMesGerador">O mês de cada aposta fica na tabela e nunca começa igual ao mês que acabou de sair.</span></p>
+            <p class="small text-muted mb-2">{% if nav_cfg.key == 'supersete' %}O volume sai da quantidade de cada linha.{% else %}O volume sai da quantidade de cada padrão.{% endif %} <span id="gpNotaMesGerador"{% if nav_cfg.key == 'supersete' %} hidden{% endif %}>O mês de cada aposta fica na tabela e nunca começa igual ao mês que acabou de sair.</span></p>
+            <div id="gpTrevosWrap" class="gp-trevos mb-2"{% if nav_cfg.key != 'maismilionaria' %} hidden{% endif %}>
+                <span class="small fw-bold me-2">Trevos (1 a 6):</span>
+                <span id="gpTrevos" class="gp-trevos-opcoes d-inline-flex flex-wrap gap-2 align-items-center">
+                    {% for t in range(1, 7) %}
+                    <label class="mb-0 d-inline-flex align-items-center gap-1" title="Trevo {{ t }}">
+                        <input type="checkbox" class="form-check-input m-0 gp-trevo-chk" value="{{ t }}"{% if t in [3, 6] %} checked{% endif %}>
+                        <span class="num-dir">{{ '%02d'|format(t) }}</span>
+                    </label>
+                    {% endfor %}
+                </span>
+                <span id="gpTrevosInfo" class="small text-muted ms-2">marque de 2 a 6 — entram em todas as apostas geradas</span>
+            </div>
+            <div id="gpTimeWrap" class="gp-time mb-2"{% if nav_cfg.key != 'timemania' %} hidden{% endif %}>
+                <label class="small fw-bold me-2 mb-0" for="gpTimeSel">Time do Coração:</label>
+                <select id="gpTimeSel" class="form-select form-select-sm d-inline-block" style="width:auto;min-width:14rem;" title="Time do Coração de cada aposta gerada">
+                    <option value="">Selecione o time…</option>
+                </select>
+                <span id="gpTimeInfo" class="small text-muted ms-2">seleciona o mais sorteado de /analise/#times</span>
+            </div>
             <div class="gp-acoes">
                 <button type="button" class="btn fw-bold" id="gpGerar" style="background:var(--primary);border-color:var(--primary);color:#fff;">
                     <i class="fas fa-bolt"></i> Gerar
@@ -97,7 +168,10 @@
                 <button type="button" class="btn btn-sm btn-warning" id="gpJaSaiu" disabled title="Compara cada aposta com os resultados oficiais, do concurso 1 até o atual">
                     <i class="fas fa-history me-1"></i>Já saiu?
                 </button>
-                <span class="badge" id="gpBadge" style="background:var(--accent);color:#171303;">Aguardando</span>
+                <button type="button" class="btn fw-bold" id="gpConferencia" hidden disabled title="Envia as apostas geradas para o concurso seguinte, em Concursos Disponíveis" style="background:#198754;border-color:#198754;color:#fff;">
+                    Enviar apostas para conferência
+                </button>
+                <span class="badge" id="gpBadge" style="background:var(--accent);color:var(--on-accent,#171303);">Aguardando</span>
             </div>
             <div id="gpAvisos" class="gp-avisos"></div>
             <div id="gpSaida" class="mt-3"></div>

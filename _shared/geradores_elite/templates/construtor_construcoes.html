@@ -882,7 +882,7 @@
                 </div>
                 <div class="cc-ultimo-sorteio-row">
                     {% for d in ultimo_sorteio.dezenas %}
-                    <span class="dez-ball-mini">{{ '%02d'|format(d) }}</span>
+                    <span class="dez-ball-mini">{{ d if modality_key == 'supersete' else '%02d'|format(d) }}</span>
                     {% endfor %}
                     {% if ultimo_sorteio.mes_nome %}
                     <span class="cc-ultimo-mes mes-nome-{{ ultimo_sorteio.mes_nome }}">
@@ -906,7 +906,7 @@
         </div>
         <p class="small text-muted mb-0">
             Fixo: <strong>{{ ui_config.qtd_apostas_fixa }} apostas</strong> por construção
-            · conjunto-base: <strong>máx. {{ ui_config.max_conjunto_base }} dezenas</strong>.
+            {% if modality_key == 'supersete' %}· conjunto-base: <strong>até 3 dígitos por coluna</strong>.{% else %}· conjunto-base: <strong>máx. {{ ui_config.max_conjunto_base }} dezenas</strong>.{% endif %}
             Mesma matéria-prima, múltiplas formas de organizar.
         </p>
     </div>
@@ -954,11 +954,16 @@
         </div>
         <div id="ccComoUsarCorpo">
             <ol class="cc-passos small text-muted">
+                {% if modality_key == 'supersete' %}
+                <li><strong>Conjunto-base</strong> — Escolha até 3 dígitos (0–9) em cada coluna C1–C7 (manual ou importação). É a matéria-prima fixa de todas as construções.</li>
+                <li><strong>Configuração da sessão</strong> — Dê um nome, defina quantos dígitos por coluna entram na importação e clique em <strong>Salvar conjunto-base</strong>. Isso libera os passos seguintes.</li>
+                {% else %}
                 <li><strong>Conjunto-base</strong> — Escolha de {{ ui_config.pick_min }} a {{ ui_config.max_conjunto_base }} dezenas no volante (manual ou importação). É a matéria-prima fixa de todas as construções.</li>
                 <li><strong>Configuração da sessão</strong> — Dê um nome, defina quantas dezenas por aposta e clique em <strong>Salvar conjunto-base</strong>. Isso libera os passos seguintes.</li>
-                <li><strong>Nova construção</strong> — Escolha a estratégia (balanceada, personalizada, conforme comportamento etc.) e clique em <strong>Gerar construção</strong>. Repita para criar outras engenharias com as mesmas dezenas.</li>
+                {% endif %}
+                <li><strong>Nova construção</strong> — Escolha a estratégia (balanceada, personalizada, conforme comportamento etc.) e clique em <strong>Gerar construção</strong>. Repita para criar outras engenharias com {% if modality_key == 'supersete' %}o mesmo conjunto-base{% else %}as mesmas dezenas{% endif %}.</li>
                 <li><strong>Construções salvas</strong> — Revise as {{ ui_config.qtd_apostas_fixa }} apostas de cada construção. Edite, exclua, exporte em .TXT ou use <strong>Enviar → Manual S10</strong> para levar as apostas à Seção 10 Manual{% if ui_config.has_mes %} (com Mês da Sorte no export TXT){% elif ui_config.has_time %} (com Time do Coração){% elif ui_config.has_trevos %} (com Trevos){% endif %}.</li>
-                <li><strong>Refinar apostas</strong> — Depois de gerar, o painel cria variações pontuadas <em>sem apagar as originais</em>. As refinadas aparecem embaixo, só com dezenas do conjunto-base. <strong>Baixar apostas refinadas</strong> gera o TXT no mesmo formato do export{% if ui_config.has_mes %} (incluindo o Mês da Sorte){% endif %}.</li>
+                <li><strong>Refinar apostas</strong> — Depois de gerar, o painel cria variações pontuadas <em>sem apagar as originais</em>. As refinadas aparecem embaixo, só com {% if modality_key == 'supersete' %}dígitos do conjunto-base{% else %}dezenas do conjunto-base{% endif %}. <strong>Baixar apostas refinadas</strong> gera o TXT no mesmo formato do export{% if ui_config.has_mes %} (incluindo o Mês da Sorte){% endif %}.</li>
                 <li><strong>Conferir com sorteio</strong> — Compare todas as construções com um concurso real e veja qual pontuou mais (acertos em verde).</li>
             </ol>
         </div>
@@ -1138,7 +1143,7 @@
                 <h2 class="h6 cc-step-title">
                     <span class="cc-step-badge">3</span> Nova construção
                 </h2>
-                <p class="cc-step-hint">Defina a estratégia de organização das mesmas dezenas. Cada clique gera mais 10 apostas com perfil diferente.</p>
+                <p class="cc-step-hint">Defina a estratégia de organização {% if modality_key == 'supersete' %}do mesmo conjunto-base{% else %}das mesmas dezenas{% endif %}. Cada clique gera mais 10 apostas com perfil diferente.</p>
                 <div class="row g-2 mb-2">
                     <div class="col-md-6">
                         <label class="form-label small mb-1">Estratégia de construção</label>
@@ -1393,7 +1398,7 @@
                 </ul>
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="ccTabPontualPane" role="tabpanel">
-                        <p class="small text-muted mb-2">Escolha um concurso e descubra qual construção teve melhor desempenho. Dezenas acertadas aparecem em verde.</p>
+                        <p class="small text-muted mb-2">Escolha um concurso e descubra qual construção teve melhor desempenho. {% if modality_key == 'supersete' %}Colunas acertadas{% else %}Dezenas acertadas{% endif %} aparecem em verde.</p>
                         <div class="row g-2 align-items-end">
                             <div class="col-md-6">
                                 <label class="form-label small mb-1">Concurso</label>
@@ -1411,7 +1416,7 @@
                         <p class="small text-muted mb-2">
                             Compara construções da sessão com o mesmo conjunto-base. Resultados ficam salvos — use
                             <strong>Analisar todas no histórico</strong> (passo 4) ou o botão em cada construção.
-                            Nesta modalidade o sorteio traz <strong>{{ ui_config.pick_default }} dezenas</strong>
+                            Nesta modalidade o sorteio traz <strong>{{ ui_config.pick_default }} {% if modality_key == 'supersete' %}números, um por coluna{% else %}dezenas{% endif %}</strong>
                             — o máximo de acertos por aposta é <strong>{{ ui_config.acertos_max_possivel }}</strong>.
                         </p>
                         <div class="text-center mb-2">

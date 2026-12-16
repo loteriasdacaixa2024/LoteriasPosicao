@@ -892,7 +892,7 @@
                 {% else %}
                 quantas
                 {% endif %}
-                dezenas do próximo jogo — antes da apuração.
+                {% if cfg.layout == 'colunas' %}números, um por coluna, do próximo jogo{% else %}dezenas do próximo jogo{% endif %} — antes da apuração.
                 <span class="d-block mt-1">
                 <strong>Embaixo:</strong> a comparação é sempre com o resultado real.
                 Use <em>Último sorteio</em> depois da apuração, ou <em>Sorteio escolhido</em> para um concurso da lista.
@@ -992,8 +992,8 @@
     const params = new URLSearchParams(window.location.search);
 
     function pad(n) {
-        const w = (CFG.dezena_min === 0 || CFG.layout === 'colunas') ? 2 : 2;
-        return String(n).padStart(w, '0');
+        if (CFG.layout === 'colunas') return String(n);
+        return String(n).padStart(2, '0');
     }
 
     function atualizarLegendaModo() {
@@ -1368,6 +1368,7 @@
     let avisoLimiteFeito = false;
 
     function padN(n) {
+        if (CFG.layout === 'colunas') return String(n);
         return String(n).padStart((dmin === 0 || dmax >= 100) ? 2 : (n < 10 ? 1 : 2), '0');
     }
     function faixa() {
@@ -1616,10 +1617,11 @@
         const origEl = document.getElementById('ixOrigemLbl');
         if (origEl) {
             const qtd = indicados.size;
+            const palNum = CFG.layout === 'colunas' ? 'números' : 'dezenas';
             origEl.innerHTML = origem.url
-                ? `Indicação <strong>SUPER</strong> (<strong class="ix-qtd">${qtd}</strong> dezenas) — origem:
+                ? `Indicação <strong>SUPER</strong> (<strong class="ix-qtd">${qtd}</strong> ${palNum}) — origem:
                    <a href="${hrefApp(origem.url)}">${origem.label || 'ver fonte'}</a>. Clique nos números para ajustar.`
-                : `Indicação SUPER (<strong class="ix-qtd">${qtd}</strong> dezenas). Clique nos números para ajustar.`;
+                : `Indicação SUPER (<strong class="ix-qtd">${qtd}</strong> ${palNum}). Clique nos números para ajustar.`;
         }
         atualizarVoltar();
         renderRanking();
@@ -1643,7 +1645,7 @@
         return nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
     }
     function pad2(n) {
-        return String(n).padStart(2, '0');
+        return String(n).padStart({{ 1 if cfg.layout == 'colunas' else 2 }}, '0');
     }
     function renderPainelFreq() {
         const box = document.getElementById('ixPainelFreq');
@@ -1795,7 +1797,7 @@
     let ordemConc = 'classificado';
 
     function pad2(n) {
-        return String(n).padStart(2, '0');
+        return String(n).padStart({{ 1 if cfg.layout == 'colunas' else 2 }}, '0');
     }
     function fmtN(n) {
         return Number(n).toLocaleString('pt-BR');
@@ -2035,7 +2037,7 @@
     let timer = null;
 
     function pad2(n) {
-        return String(n).padStart(2, '0');
+        return String(n).padStart({{ 1 if cfg.layout == 'colunas' else 2 }}, '0');
     }
     function fmtN(n) {
         return Number(n).toLocaleString('pt-BR');

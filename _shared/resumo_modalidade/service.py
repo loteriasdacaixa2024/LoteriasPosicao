@@ -35,6 +35,29 @@ def _dist(counter: Counter, total: int, top: Optional[int] = None) -> List[Dict[
     return [{"valor": k, "qtd": int(v), "pct": _pct(v, total)} for k, v in items]
 
 
+def _leitura(spec: ResumoSpec, bruto: Sequence[int]) -> List[int]:
+    """Super Sete permanece na ordem das colunas. As outras modalidades entram classificadas."""
+    nums = [int(x) for x in bruto][: spec.sorteadas]
+    if spec.motor == "colunas":
+        return nums
+    return sorted(nums)
+
+
+def _sequencias_coluna(nums: Sequence[int]) -> List[List[int]]:
+    """Vizinhos de colunas seguidas cujo dígito sobe ou desce 1."""
+    lista = [int(x) for x in nums]
+    seqs: List[List[int]] = []
+    i = 0
+    while i < len(lista):
+        j = i
+        while j + 1 < len(lista) and abs(lista[j + 1] - lista[j]) == 1:
+            j += 1
+        if j > i:
+            seqs.append(lista[i : j + 1])
+        i = j + 1
+    return seqs
+
+
 def _sequencias(nums: Sequence[int]) -> List[List[int]]:
     ordenadas = sorted(int(x) for x in nums)
     seqs: List[List[int]] = []
@@ -211,6 +234,10 @@ class ResumoModalidadeService:
         uni = spec.dezena_max - spec.dezena_min + 1
         faixa_codigos = [f[0] for f in spec.faixas]
         faixa_labels = {f[0]: f[3] for f in spec.faixas}
+        colunas = spec.motor == "colunas"
+
+        def fmt(n: int) -> str:
+            return str(int(n)) if colunas else _fmt2(n)
 
         somas: List[int] = []
         pi: Counter = Counter()
@@ -237,7 +264,7 @@ class ResumoModalidadeService:
         freq_dez: Counter = Counter()
         last_idx: Dict[int, int] = {}
         for i_s, s in enumerate(sorteios):
-            dz = sorted(int(x) for x in s["dezenas"])[:n_s]
+            dz = _leitura(spec, s["dezenas"])
             sm = sum(dz)
             somas.append(sm)
             pares = sum(1 for d in dz if d % 2 == 0)
@@ -260,7 +287,7 @@ class ResumoModalidadeService:
                 cnt_f[c][counts[c]] += 1
                 series_f[c].append(counts[c])
 
-            seqs = _sequencias(dz)
+            seqs = _sequencias_coluna(dz) if colunas else _sequencias(dz)
             seq_qtd[len(seqs)] += 1
             if seqs:
                 tem_seq += 1
@@ -275,11 +302,15 @@ class ResumoModalidadeService:
                 tem_final_igual += 1
             flags_final.append(1 if n_grupos else 0)
             padrao_ocup["-".join(str(x) for x in sorted(fins.values(), reverse=True))] += 1
-            padrao_inicial["-".join(str(d // 10) for d in dz)] += 1
+            if not colunas:
+                padrao_inicial["-".join(str(d // 10) for d in dz)] += 1
 
             r = None
             if prev is not None:
-                r = len(set(dz) & set(prev))
+                if colunas and len(prev) == len(dz):
+                    r = sum(1 for a, b in zip(dz, prev) if a == b)
+                else:
+                    r = len(set(dz) & set(prev))
                 reps_ant.append(r)
             flags_rep_ge2.append(1 if (r or 0) >= 2 else 0)
             prev = dz
@@ -368,8 +399,8 @@ class ResumoModalidadeService:
                     temporal_confirmados.append({"evento": name, **r})
 
         ult = sorteios[-1]
-        ult_dz = sorted(int(x) for x in ult["dezenas"])[:n_s]
-        ult_seq = _sequencias(ult_dz)
+        ult_dz = _leitura(spec, ult["dezenas"])
+        ult_seq = _sequencias_coluna(ult_dz) if colunas else _sequencias(ult_dz)
         ult_counts = {c: 0 for c in faixa_codigos}
         for d in ult_dz:
             c = faixa_de(d, spec)
@@ -380,7 +411,11 @@ class ResumoModalidadeService:
         ult_p = len(ult_pares)
         ult_rep_nums: List[int] = []
         if n >= 2:
-            ult_rep_nums = sorted(set(ult_dz) & set(int(x) for x in sorteios[-2]["dezenas"]))
+            anterior = _leitura(spec, sorteios[-2]["dezenas"])
+            if colunas and len(anterior) == len(ult_dz):
+                ult_rep_nums = [a for a, b in zip(ult_dz, anterior) if a == b]
+            else:
+                ult_rep_nums = sorted(set(ult_dz) & set(anterior))
         ult_por_faixa: Dict[str, List[int]] = {c: [] for c in faixa_codigos}
         for d in ult_dz:
             c = faixa_de(d, spec)
@@ -391,10 +426,10 @@ class ResumoModalidadeService:
         for fin, qtd in sorted(ult_fins.items()):
             if qtd >= 2:
                 nums = [d for d in ult_dz if d % 10 == fin]
-                ult_fin_grupos.append({"final": fin, "dezenas": [_fmt2(x) for x in nums]})
-        ult_seq_txt = ["–".join(_fmt2(x) for x in g) for g in ult_seq]
+                ult_fin_grupos.append({"final": fin, "dezenas": [fmt(x) for x in nums]})
+        ult_seq_txt = ["–".join(fmt(x) for x in g) for g in ult_seq]
         ult_soma = sum(ult_dz)
-        ult_padrao = "-".join(str(d // 10) for d in ult_dz)
+        ult_padrao = "" if colunas else "-".join(str(d // 10) for d in ult_dz)
         ult_bma = " + ".join(f"{ult_counts[c]}{c}" for c in faixa_codigos)
 
         ciclo_atual = None
@@ -406,7 +441,7 @@ class ResumoModalidadeService:
                 "saidas": len(aberto["vistos"]),
                 "pendentes_qtd": uni - len(aberto["vistos"]),
                 "pct": _pct(len(aberto["vistos"]), uni),
-                "pendentes": [_fmt2(x) for x in (aberto.get("pendentes") or [])],
+                "pendentes": [fmt(x) for x in (aberto.get("pendentes") or [])],
                 "pendentes_num": [int(x) for x in (aberto.get("pendentes") or [])],
                 "vistos_num": sorted(int(x) for x in (aberto.get("vistos") or [])),
             }
@@ -448,6 +483,9 @@ class ResumoModalidadeService:
                     else f"{n_s} dezenas de {spec.dezena_min}–{spec.dezena_max}"
                 )
                 + (f" + {spec.extra_label}" if spec.extra_label else ""),
+                "motor": spec.motor,
+                "dezena_min": spec.dezena_min,
+                "dezena_max": spec.dezena_max,
                 "total_concursos": n,
                 "primeiro": sorteios[0]["concurso"],
                 "primeiro_data": str(sorteios[0].get("data") or ""),
@@ -458,20 +496,20 @@ class ResumoModalidadeService:
             "ultimo": {
                 "concurso": ult["concurso"],
                 "data": str(ult.get("data") or ""),
-                "dezenas": [_fmt2(x) for x in ult_dz],
+                "dezenas": [fmt(x) for x in ult_dz],
                 "soma": ult_soma,
                 "par_impar": f"{ult_p}P / {n_s - ult_p}I",
-                "pares": [_fmt2(x) for x in ult_pares],
-                "impares": [_fmt2(x) for x in ult_impares],
+                "pares": [fmt(x) for x in ult_pares],
+                "impares": [fmt(x) for x in ult_impares],
                 "bma": ult_bma,
-                "faixas": {c: [_fmt2(x) for x in ult_por_faixa[c]] for c in faixa_codigos},
+                "faixas": {c: [fmt(x) for x in ult_por_faixa[c]] for c in faixa_codigos},
                 "sequencias": len(ult_seq),
                 "sequencias_quais": ult_seq_txt,
                 "padrao_inicial": ult_padrao,
                 "rep_anterior": len(ult_rep_nums),
-                "rep_dezenas": [_fmt2(x) for x in ult_rep_nums],
+                "rep_dezenas": [fmt(x) for x in ult_rep_nums],
                 "finais_quais": ult_fin_grupos,
-                "novas_ciclo": [_fmt2(x) for x in ult_novas],
+                "novas_ciclo": [fmt(x) for x in ult_novas],
             },
             "kpis": {
                 "soma_media": round(statistics.mean(somas), 1),

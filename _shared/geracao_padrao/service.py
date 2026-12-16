@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
-"""Geração por padrão inicial, por modalidade.
+"""Geração por padrão inicial, no volante de cada modalidade.
 
-As dezenas saem das linhas do Resumo (o que não saiu no último concurso).
-No Dia de Sorte, cada aposta do grupo A leva uma das repetidas marcadas.
-O grupo B não leva dezena do concurso atual.
-A aposta inteira não se repete nos dois grupos.
-Duas apostas diferentes compartilham de 2 a 4 dezenas.
-Os campos medidos (mês, pares, soma, gaps e o restante) não repetem o último concurso
-e, entre as apostas válidas, ficam os valores mais comuns no histórico.
+O Dia de Sorte conserva as regras já fechadas: dezenas que não saíram,
+uma repetida no grupo A, nenhuma no grupo B, apostas que compartilham
+de 2 a 4 dezenas, e o mês. As outras modalidades usam o próprio intervalo,
+o próprio tamanho de jogo e todas as linhas do dígito inicial. Mês só
+entra quando a modalidade tem mês. Se as dezenas que ficaram de fora
+não fecham o jogo, entram dezenas que saíram.
 """
 from __future__ import annotations
 
 import heapq
 import os
 import random
+import re
 import sys
 import time
 from collections import Counter
@@ -49,11 +49,18 @@ class Perfil:
     dmin: int = 1
     dmax: int = 31
     mes: bool = True
+    time: bool = False
     cols: int = 10
+    # Tamanho final da aposta (Timemania: sorteio 7, aposta 10).
+    aposta: int = 0
 
     @property
     def max_linha(self) -> int:
         return int(self.dmax) // 10
+
+    @property
+    def tamanho_aposta(self) -> int:
+        return int(self.aposta or self.jogo)
 
 
 PERFIL = Perfil()
@@ -69,11 +76,183 @@ def linha_de(n: int) -> int:
 
 
 def fmt(n: int) -> str:
+    if PERFIL.key == "supersete":
+        return str(int(n))
     return f"{int(n):02d}"
 
 
 def juntar(nums: Sequence[int]) -> str:
     return " ".join(fmt(n) for n in nums)
+
+
+def _completar_aposta(dezenas: Sequence[int], alvo: int, semente: str) -> List[int]:
+    """Completa a aposta até o tamanho oficial (ex.: Timemania 7→10), sem repetir."""
+    unicos: List[int] = []
+    vistos = set()
+    for n in dezenas:
+        n = int(n)
+        if n in vistos:
+            continue
+        if n < PERFIL.dmin or n > PERFIL.dmax:
+            continue
+        vistos.add(n)
+        unicos.append(n)
+    if len(unicos) >= alvo:
+        return sorted(unicos[:alvo])
+    rnd = random.Random(f"{semente}|{juntar(unicos)}|{alvo}")
+    candidatos = [n for n in range(PERFIL.dmin, PERFIL.dmax + 1) if n not in vistos]
+    rnd.shuffle(candidatos)
+    while len(unicos) < alvo and candidatos:
+        unicos.append(candidatos.pop())
+    return sorted(unicos)
+
+
+def _catalogo_times_gp() -> List[Dict[str, Any]]:
+    try:
+        from simulador_globo.dados_times import TIMES_DO_CORACAO
+        return [
+            {"num": int(k), "nome": str(v)}
+            for k, v in sorted(TIMES_DO_CORACAO.items(), key=lambda kv: int(kv[0]))
+        ]
+    except Exception:
+        return []
+
+
+def _preco_aposta_simples(modality_key: str) -> float:
+    """Preço da aposta simples (volante mínimo) da modalidade."""
+    try:
+        from configuracoes.settings_service import obter_preco_simples
+
+        return float(obter_preco_simples(str(modality_key)))
+    except Exception:
+        pass
+    try:
+        from configuracoes.regras_modalidade import get_regras, preco_aposta
+
+        regras = get_regras(str(modality_key))
+        n = int(regras.get("pick_default") or regras.get("pick_min") or 0)
+        valor = preco_aposta(str(modality_key), n) if n else None
+        if valor is not None:
+            return float(valor)
+    except Exception:
+        pass
+    return 0.0
+
+
+def _tabela_precos_ctx(modality_key: str) -> dict:
+    """Tabela de preços por quantidade de dezenas (ou marcas) para a UI discreta."""
+    try:
+        from configuracoes.regras_modalidade import get_regras
+
+        regras = get_regras(str(modality_key))
+        tabela = []
+        for item in regras.get("tabela_precos") or []:
+            try:
+                dez = int(item.get("dezenas"))
+                valor = float(item.get("valor"))
+            except (TypeError, ValueError, AttributeError):
+                continue
+            if dez < 1 or valor < 0:
+                continue
+            linha = {"dezenas": dez, "valor": round(valor, 2)}
+            obs = str(item.get("obs") or "").strip()
+            if obs:
+                linha["obs"] = obs
+            tabela.append(linha)
+        tabela.sort(key=lambda x: x["dezenas"])
+        return {
+            "tabela_precos": tabela,
+            "pick_min": int(regras.get("pick_min") or 0),
+            "pick_max": int(regras.get("pick_max") or 0),
+            "pick_default": int(regras.get("pick_default") or regras.get("pick_min") or 0),
+        }
+    except Exception:
+        return {"tabela_precos": [], "pick_min": 0, "pick_max": 0, "pick_default": 0}
+
+
+def _limpar_nome_time_gp(raw: Any) -> str:
+    texto = re.sub(r"\s*/\s*[A-Za-z]{2}\s*$", "", str(raw or "").strip())
+    texto = re.sub(r"\s+", " ", texto).strip()
+    if not texto:
+        return ""
+    try:
+        from central_conferencias.conversor_service import normalizar_time
+
+        canon = normalizar_time(texto)
+        if canon:
+            return canon
+    except Exception:
+        pass
+    return texto.title() if texto.isupper() else texto
+
+
+def _times_com_ranking(linhas: Sequence[Dict[str, Any]] = ()) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """Mesma lógica de /analise/#times: ordena pelo time mais sorteado."""
+    # Preferência: serviço da própria Timemania (fonte da aba #times).
+    try:
+        from services.analise_timemania_service import AnaliseTimemaniaSService
+
+        dados = AnaliseTimemaniaSService.analise_geral()
+        if dados and dados.get("dados_times"):
+            itens = []
+            for t in dados["dados_times"]:
+                num = int(t.get("time_num") or 0)
+                if not (1 <= num <= 80):
+                    continue
+                itens.append({
+                    "num": num,
+                    "nome": _limpar_nome_time_gp(t.get("time_nome")) or f"Time {num}",
+                    "freq": int(t.get("freq") or 0),
+                })
+            itens.sort(key=lambda item: (-int(item["freq"]), int(item["num"])))
+            top = itens[0] if itens and int(itens[0].get("freq") or 0) > 0 else None
+            return itens, top
+    except Exception:
+        pass
+
+    freq: Counter = Counter()
+    nomes: Dict[int, str] = {}
+    for linha in linhas or []:
+        try:
+            tn = int(linha.get("time_num") or 0)
+        except (TypeError, ValueError):
+            tn = 0
+        if not (1 <= tn <= 80):
+            continue
+        freq[tn] += 1
+        limpo = _limpar_nome_time_gp(linha.get("time_nome"))
+        if limpo:
+            nomes[tn] = limpo
+
+    # Fallback direto no model, se as linhas da geração não trouxerem time_num.
+    if not freq:
+        try:
+            from models.sorteio_timemania import SorteioTimemania, TIMES_DO_CORACAO
+
+            for s in SorteioTimemania.query.all():
+                tn = int(getattr(s, "time_num", 0) or 0)
+                if not (1 <= tn <= 80):
+                    continue
+                freq[tn] += 1
+                limpo = _limpar_nome_time_gp(getattr(s, "time_nome", ""))
+                if limpo:
+                    nomes[tn] = limpo
+                elif tn in TIMES_DO_CORACAO and tn not in nomes:
+                    nomes[tn] = str(TIMES_DO_CORACAO[tn])
+        except Exception:
+            pass
+
+    catalogo = {int(t["num"]): str(t["nome"]) for t in _catalogo_times_gp()}
+    itens: List[Dict[str, Any]] = []
+    for num in range(1, 81):
+        itens.append({
+            "num": num,
+            "nome": nomes.get(num) or catalogo.get(num) or f"Time {num}",
+            "freq": int(freq.get(num) or 0),
+        })
+    itens.sort(key=lambda item: (-int(item["freq"]), int(item["num"])))
+    top = itens[0] if itens and int(itens[0].get("freq") or 0) > 0 else (itens[0] if itens else None)
+    return itens, top
 
 
 def qtd_linha(nums: Sequence[int]) -> str:
@@ -96,6 +275,20 @@ def pool_por_linha(ultimo: Sequence[int]) -> Dict[int, List[int]]:
 def leitura_repetidas(ultimo: Sequence[int], penultimo: Sequence[int]) -> Dict[str, List[int]]:
     """Tira as que já repetiram e as que estão nos pares. Sobram as ímpares do resultado."""
     ult = [int(x) for x in ultimo]
+    if PERFIL.key == "supersete":
+        # Super Sete: repetiu quando a MESMA coluna trouxe o mesmo número do concurso anterior.
+        ant_col = [int(x) for x in penultimo]
+        iguais = [i for i in range(min(len(ult), len(ant_col))) if ult[i] == ant_col[i]]
+        repetidos = sorted({ult[i] for i in iguais})
+        pode = sorted({ult[i] for i in range(len(ult)) if i not in iguais})
+        pares = sorted(n for n in set(ult) if n % 2 == 0)
+        pares_set = set(pares)
+        return {
+            "repetidos": repetidos,
+            "pode": pode,
+            "pares": pares,
+            "candidatas": [n for n in pode if n not in pares_set],
+        }
     ant = {int(x) for x in penultimo}
     repetidos = sorted(n for n in set(ult) if n in ant)
     pode = sorted(n for n in set(ult) if n not in ant)
@@ -129,7 +322,7 @@ def need_do_padrao(padrao: str) -> Optional[Dict[int, int]]:
     linhas_ok = set(range(PERFIL.max_linha + 1))
     if len(toks) != PERFIL.jogo or any(t not in linhas_ok for t in toks):
         return None
-    need = {0: 0, 1: 0, 2: 0, 3: 0}
+    need = {i: 0 for i in linhas_ok}
     for t in toks:
         need[t] += 1
     return need
@@ -214,6 +407,8 @@ def _padrao_final(nums: Sequence[int]) -> str:
 
 
 def _padrao_inicial(nums: Sequence[int]) -> str:
+    if PERFIL.key == "supersete":
+        return ""
     return " ".join(str(linha_de(n)) for n in nums)
 
 
@@ -231,8 +426,13 @@ def _medida_barata(nums: Sequence[int], ultimo: Sequence[int]) -> Dict[str, str]
     dz = [int(x) for x in nums]
     pares = [n for n in dz if n % 2 == 0]
     impares = [n for n in dz if n % 2 != 0]
-    ant = {int(x) for x in ultimo}
-    repetidos = [n for n in dz if n in ant]
+    if PERFIL.key == "supersete":
+        # Mesma coluna com o mesmo número do concurso anterior.
+        ant_col = [int(x) for x in ultimo]
+        repetidos = [n for i, n in enumerate(dz) if i < len(ant_col) and ant_col[i] == n]
+    else:
+        ant = {int(x) for x in ultimo}
+        repetidos = [n for n in dz if n in ant]
     return {
         "pares": qtd_linha(pares),
         "impares": qtd_linha(impares),
@@ -248,8 +448,16 @@ def _medida_barata(nums: Sequence[int], ultimo: Sequence[int]) -> Dict[str, str]
 
 
 def _chocou(medida: Dict[str, str], proibido: Dict[str, str], campos: Iterable[str]) -> bool:
+    """Recusa a aposta que repete uma leitura do concurso em destaque.
+
+    O traço é ausência de leitura. Não é uma assinatura da modalidade:
+    no grupo B ele aparece sempre, porque a aposta não leva dezena daquele concurso.
+    """
     for campo in campos:
-        if medida.get(campo) and medida.get(campo) == proibido.get(campo):
+        valor = medida.get(campo)
+        if not valor or valor == "—":
+            continue
+        if valor == proibido.get(campo):
             return True
     return False
 
@@ -273,12 +481,16 @@ _FAIXA = (2, 4)
 
 def _iter_combos(pools: Dict[int, List[int]], need: Dict[int, int], semente: str):
     grupos = []
-    for i in range(4):
+    for i in sorted(need):
         k = int(need.get(i) or 0)
+        if k <= 0:
+            continue
         opcoes = list(combinations(pools.get(i) or [], k))
-        if k and not opcoes:
+        if not opcoes:
             return
-        grupos.append(opcoes or [()])
+        grupos.append(opcoes)
+    if not grupos:
+        return
     total = 1
     for g in grupos:
         total *= len(g)
@@ -426,8 +638,59 @@ def _bonus_forma(combo: Sequence[int], forma: Dict[str, Any]) -> int:
     return 0
 
 
-def _top(pools, need, fixas, ultimo, proibido, freq, semente: str, forma: Optional[Dict[str, Any]] = None):
+def _forma_que_cabe(pools, need, fixas, ultimo, forma: Dict[str, Any], semente: str) -> Dict[str, Any]:
+    """Tira sequência ou final repetido quando o padrão desta modalidade não consegue formá-los."""
+    forma = dict(forma or {})
+    if not forma.get("exige_seq") and not forma.get("exige_fin"):
+        return forma
+    viu = 0
+    tem_seq = False
+    tem_fin = False
+    for parcial in _iter_combos(pools, need, semente + "-forma"):
+        combo = tuple(sorted(list(fixas) + list(parcial)))
+        if len(combo) != PERFIL.jogo or len(set(combo)) != PERFIL.jogo:
+            continue
+        viu += 1
+        if not tem_seq and _grupos_seq(combo):
+            tem_seq = True
+        if not tem_fin and _tem_final_igual(combo):
+            tem_fin = True
+        if viu >= 80 and (not forma.get("exige_seq") or tem_seq) and (not forma.get("exige_fin") or tem_fin):
+            break
+        if viu >= 400:
+            break
+    if forma.get("exige_seq") and not tem_seq:
+        forma["exige_seq"] = False
+    if forma.get("exige_fin") and not tem_fin:
+        forma["exige_fin"] = False
+    return forma
+
+
+def _campos_livres(pools, need, fixas, ultimo, proibido, semente: str) -> Tuple[str, ...]:
+    """Leitura que toda aposta deste padrão repete não serve de trava."""
+    amostra = []
+    for parcial in _iter_combos(pools, need, semente + "-leitura"):
+        combo = tuple(sorted(list(fixas) + list(parcial)))
+        if len(combo) != PERFIL.jogo or len(set(combo)) != PERFIL.jogo:
+            continue
+        amostra.append(_medida_barata(combo, ultimo))
+        if len(amostra) >= 80:
+            break
+    if not amostra:
+        return _BARATOS
+    livres = []
+    for campo in _BARATOS:
+        pro = proibido.get(campo)
+        if not pro or pro == "—":
+            continue
+        if any(med.get(campo) != pro for med in amostra):
+            livres.append(campo)
+    return tuple(livres)
+
+
+def _top(pools, need, fixas, ultimo, proibido, freq, semente: str, forma: Optional[Dict[str, Any]] = None, campos: Optional[Sequence[str]] = None):
     forma = forma or {}
+    campos = tuple(campos) if campos is not None else _BARATOS
     heap: List[Tuple[int, int, Tuple[int, ...], Dict[str, str]]] = []
     for i, parcial in enumerate(_iter_combos(pools, need, semente)):
         combo = tuple(sorted(list(fixas) + list(parcial)))
@@ -437,7 +700,7 @@ def _top(pools, need, fixas, ultimo, proibido, freq, semente: str, forma: Option
         if bonus < 0:
             continue
         medida = _medida_barata(combo, ultimo)
-        if _chocou(medida, proibido, _BARATOS):
+        if _chocou(medida, proibido, campos):
             continue
         nota = _pontuar(medida, freq) + bonus
         item = (nota, -i, combo, medida)
@@ -516,10 +779,7 @@ def _escolher(candidatos, qtd: int, ultimo, proibido, refs, layout, freq, texto_
         if combo in usados:
             continue
         cheia = _completo(combo, ultimo, refs, layout, texto_geo, indicadores_de)
-        if PERFIL.key == "diadesorte":
-            if _cruza_diagonal(cheia, proibido):
-                continue
-        elif _chocou(cheia, proibido, ("diagonais",)):
+        if PERFIL.key == "diadesorte" and _cruza_diagonal(cheia, proibido):
             continue
         usados.add(combo)
         escolhidos.append((combo, cheia))
@@ -562,10 +822,18 @@ def ranking_repetidas(linhas: Sequence[Dict[str, Any]], candidatas: Sequence[int
     cont: Counter = Counter()
     ultimo_i: Dict[int, int] = {}
     total = max(len(linhas) - 1, 0)
+    posicional = PERFIL.key == "supersete"
     for i in range(total):
-        atual = {int(x) for x in (linhas[i].get("dezenas") or [])}
-        anterior = {int(x) for x in (linhas[i + 1].get("dezenas") or [])}
-        for n in atual & anterior:
+        if posicional:
+            # Conta cada coluna cujo número se repetiu do concurso anterior.
+            atual_l = [int(x) for x in (linhas[i].get("dezenas") or [])]
+            anterior_l = [int(x) for x in (linhas[i + 1].get("dezenas") or [])]
+            achados = [a for a, b in zip(atual_l, anterior_l) if a == b]
+        else:
+            atual = {int(x) for x in (linhas[i].get("dezenas") or [])}
+            anterior = {int(x) for x in (linhas[i + 1].get("dezenas") or [])}
+            achados = list(atual & anterior)
+        for n in achados:
             cont[n] += 1
             if n not in ultimo_i:
                 ultimo_i[n] = i
@@ -585,7 +853,8 @@ def ranking_repetidas(linhas: Sequence[Dict[str, Any]], candidatas: Sequence[int
 def _historico(linhas: Sequence[Dict[str, Any]]) -> Dict[Tuple[int, ...], Dict[str, Any]]:
     achados: Dict[Tuple[int, ...], Dict[str, Any]] = {}
     for linha in linhas:
-        dz = tuple(sorted(int(x) for x in (linha.get("dezenas") or [])))
+        bruto = [int(x) for x in (linha.get("dezenas") or [])]
+        dz = tuple(bruto if PERFIL.key == "supersete" else sorted(bruto))
         if len(dz) != PERFIL.jogo or dz in achados:
             continue
         achados[dz] = {
@@ -604,18 +873,45 @@ def _resposta_vazia(base: Dict[str, Any], repetidas: Sequence[int], avisos: Sequ
     return {
         "status": "incompativel",
         "concurso": base["concurso"],
-        "mes_evitado": MESES.get(base["mes_num"] or 0, "—"),
+        "mes_evitado": MESES.get(base["mes_num"] or 0, "—") if PERFIL.mes else "—",
         "repetidas": list(repetidas),
         "grupo_a": [],
         "grupo_b": [],
         "avisos": list(avisos),
-        "meses": meses_opcoes(base["freq_mes"], base["mes_num"]),
+        "meses": meses_opcoes(base["freq_mes"], base["mes_num"]) if PERFIL.mes else [],
     }
 
 
 def _linhas_pool(fixas: Sequence[int], base_pools: Dict[int, List[int]]) -> Dict[int, List[int]]:
     fix = {int(x) for x in fixas}
     return {i: [n for n in nums if n not in fix] for i, nums in base_pools.items()}
+
+
+def _completar_pool(pools, need, ultimo, reservadas=()):
+    """Quando a linha não tem dezenas suficientes fora do concurso, completa com as que saíram.
+
+    As repetidas marcadas ficam de fora: cada aposta do grupo A leva só uma delas.
+    """
+    fora = {int(n) for n in reservadas}
+    novo = {i: list(nums) for i, nums in pools.items()}
+    presentes = {n for nums in novo.values() for n in nums} | fora
+    completou = False
+    for i, k in need.items():
+        k = int(k or 0)
+        if k <= 0:
+            continue
+        linha = novo.setdefault(int(i), [])
+        if k <= len(linha):
+            continue
+        for n in ultimo:
+            n = int(n)
+            if n in presentes or linha_de(n) != int(i):
+                continue
+            linha.append(n)
+            presentes.add(n)
+            completou = True
+        linha.sort()
+    return novo, completou
 
 
 def _faixa_ok(combo: Sequence[int], anteriores: Sequence[set]) -> bool:
@@ -647,14 +943,16 @@ def _listar_dia(pools, need, fixas_opcoes, ultimo, proibido, freq, forma):
         pools_g = _linhas_pool(fixas, pools)
         grupos = []
         impossivel = False
-        for i in range(4):
+        for i in sorted(falta):
             k = int(falta.get(i) or 0)
+            if k <= 0:
+                continue
             bruto = list(pools_g.get(i) or [])
             if k > len(bruto):
                 impossivel = True
                 break
-            grupos.append(list(combinations(bruto, k)) if k else [()])
-        if impossivel:
+            grupos.append(list(combinations(bruto, k)))
+        if impossivel or not grupos:
             continue
         for parts in product(*grupos):
             combo = tuple(sorted(list(fixas) + [n for parte in parts for n in parte]))
@@ -756,7 +1054,117 @@ def _repartir_faixa(tarefas, usados, anteriores, proibido, semente: str = ""):
     return melhor
 
 
+def _apostas_supersete(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, Any]:
+    """Super Sete é 7 colunas. O dígito pode repetir e a ordem é a coluna, não um conjunto sorteado."""
+    ultimo = [int(x) for x in (base.get("ultimo") or [])][:7]
+    while len(ultimo) < 7:
+        ultimo.append(0)
+    qtd = 0
+    for item in pedido.get("linhas") or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            qtd += max(0, int(item.get("qtd") or 0))
+        except (TypeError, ValueError):
+            continue
+    qtd = min(max(qtd, 1), 20)
+    anterior = [int(x) for x in (base.get("anterior") or [])][:7]
+    saidos = set(ultimo)
+    fora = [n for n in range(10) if n not in saidos] or list(range(10))
+    permitidas = set((base.get("leitura") or {}).get("candidatas") or [])
+    repetidas = []
+    for n in pedido.get("repetidas") or []:
+        try:
+            valor = int(n)
+        except (TypeError, ValueError):
+            continue
+        if valor in permitidas and valor in saidos and valor not in repetidas:
+            repetidas.append(valor)
+    if not repetidas:
+        repetidas = [n for n in ultimo if n not in repetidas][:1] or [ultimo[0]]
+    rnd = random.Random(f"supersete-{base.get('concurso')}-{qtd}-{','.join(map(str, repetidas))}")
+    usados = {tuple(ultimo)}
+
+    def colunas(com_repetida: bool) -> List[Tuple[int, ...]]:
+        saida = []
+        tentativas = 0
+        while len(saida) < qtd and tentativas < qtd * 50:
+            tentativas += 1
+            # Repetir é manter, numa coluna, o número que ela trouxe no último concurso.
+            cols_rep = [i for i in range(7) if ultimo[i] in repetidas and (not anterior or ultimo[i] != anterior[i])]
+            if not cols_rep:
+                cols_rep = [i for i in range(7) if ultimo[i] in repetidas]
+            guarda = (rnd.choice(cols_rep) if cols_rep else rnd.randrange(7)) if com_repetida else None
+            digito = ultimo[guarda] if guarda is not None and ultimo[guarda] in repetidas else (repetidas[0] if com_repetida else None)
+            cols = []
+            for i in range(7):
+                if com_repetida and i == guarda:
+                    cols.append(int(digito))
+                    continue
+                opcoes = [n for n in fora if n != ultimo[i]] or list(fora)
+                cols.append(int(rnd.choice(opcoes)))
+            chave = tuple(cols)
+            if chave in usados:
+                continue
+            if com_repetida and not (set(chave) & set(repetidas)):
+                continue
+            usados.add(chave)
+            saida.append(chave)
+        return saida
+
+    def linhas_de(combos: Sequence[Tuple[int, ...]]) -> List[Dict[str, Any]]:
+        linhas = []
+        for i, cols in enumerate(combos):
+            medida = _medida_barata(cols, ultimo)
+            linhas.append({
+                "ordem": i + 1,
+                "n": i + 1,
+                "padrao": " ".join(str(n) for n in cols),
+                "dezenas": list(cols),
+                "dezenas_txt": juntar(cols),
+                "mes_num": None,
+                "mes": "",
+                "mes_nome": "",
+                "soma": medida["soma"],
+                "gaps": medida["gaps"],
+                "pares": medida["pares"],
+                "impares": medida["impares"],
+                "qtd_pares": _qtd_de(medida["pares"]),
+                "qtd_impares": _qtd_de(medida["impares"]),
+                "sequencia": medida["sequencia"],
+                "finais": medida["finais"],
+                "padrao_final": medida["padrao_final"],
+                "diagonais": "—",
+                "padrao_inicial": " ".join(str(n) for n in cols),
+                "ja_sorteada": False,
+                "concurso_historico": None,
+                "data_historico": "",
+            })
+        return linhas
+
+    grupo_a = linhas_de(colunas(True))
+    grupo_b = linhas_de(colunas(False))
+    if not grupo_a and not grupo_b:
+        return _resposta_vazia(base, repetidas, ["Nenhuma coluna fechou para o Super Sete."])
+    return {
+        "status": "success",
+        "concurso": base["concurso"],
+        "mes_evitado": "—",
+        "repetidas": repetidas,
+        "grupo_a": grupo_a,
+        "grupo_b": grupo_b,
+        "avisos": [
+            "Super Sete gera por coluna: sete dígitos, na ordem do volante. "
+            "O grupo A leva uma repetida marcada. O grupo B só usa dígitos que não saíram."
+        ],
+        "usou_saidas": False,
+        "meses": [],
+    }
+
+
 def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, Any]:
+    if PERFIL.key == "supersete":
+        return _apostas_supersete(base, pedido or {})
     from analise_gaps_ciclo.geometria import indicadores_de
     from resumo_modalidade.concurso import _texto_geometria
 
@@ -787,10 +1195,16 @@ def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, An
     planos = []
 
     for item in linhas_pedido:
+        if not isinstance(item, dict):
+            avisos.append("Uma linha de padrão veio sem número ou quantidade.")
+            continue
+        bruto = item.get("n")
+        if bruto is None or bruto == "":
+            continue
         try:
-            numero = int(item.get("n"))
+            numero = int(bruto)
             qtd = int(item.get("qtd") or 0)
-        except (TypeError, ValueError, AttributeError):
+        except (TypeError, ValueError):
             avisos.append("Uma linha de padrão veio sem número ou quantidade.")
             continue
         if numero < 1:
@@ -813,17 +1227,11 @@ def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, An
         if not need:
             avisos.append(f"Padrão {numero:02d} não tem {PERFIL.jogo} linhas válidas.")
             continue
-        if PERFIL.key != "diadesorte":
-            for grupo, fixas in (("A", repetidas), ("B", [])):
-                if _need_com_fixas(need, fixas) is None:
-                    avisos.append(
-                        f"Padrão {numero:02d} não comporta as repetidas no grupo {grupo}."
-                    )
         planos.append((numero, padrao, qtd, need))
 
-    if not planos and not avisos:
-        avisos.append("Informe a quantidade de ao menos um padrão.")
-    if avisos:
+    if not planos:
+        if not avisos:
+            avisos.append("Informe a quantidade de ao menos um padrão.")
         return _resposta_vazia(base, repetidas, avisos)
 
     forma = dict(base.get("forma") or {})
@@ -884,65 +1292,114 @@ def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, An
             ]
             _guardar(numero, padrao, grupo, pegos)
     else:
+        completou = False
         for numero, padrao, qtd, need in planos:
-            for grupo, fixas in (("A", repetidas), ("B", [])):
-                falta = _need_com_fixas(need, fixas)
-                pools_g = _linhas_pool(fixas, pools)
-                semente = f"{grupo}-{numero}-{padrao}"
-                top = _top(
-                    pools_g,
-                    falta,
-                    fixas,
-                    ultimo,
-                    proibido,
-                    freq,
-                    semente,
-                    _forma_viavel(pools_g, falta, fixas, forma, semente, qtd),
-                )
-                livres = [(nota, combo, med) for nota, combo, med in top if combo not in usados[grupo]]
+            for grupo, fixas_marcadas in (("A", repetidas), ("B", [])):
+                opcoes = [(int(n),) for n in _fixas_que_cabem(need, fixas_marcadas)] if fixas_marcadas else [()]
+                if fixas_marcadas and not opcoes:
+                    avisos.append(
+                        f"Padrão {numero:02d} não comporta as repetidas no grupo {grupo}."
+                    )
+                    continue
+                vistos = set()
+                acumulado = []
+                for fixa in opcoes:
+                    falta = _need_com_fixas(need, fixa)
+                    if falta is None:
+                        continue
+                    pools_g = _linhas_pool(fixa, pools)
+                    pools_g, usou = _completar_pool(pools_g, falta, ultimo, repetidas)
+                    completou = completou or usou
+                    semente = f"{grupo}-{numero}-{padrao}-{'-'.join(str(n) for n in fixa)}"
+                    forma_g = _forma_que_cabe(
+                        pools_g, falta, fixa, ultimo,
+                        _forma_viavel(pools_g, falta, fixa, forma, semente, qtd),
+                        semente,
+                    )
+                    top = _top(
+                        pools_g,
+                        falta,
+                        fixa,
+                        ultimo,
+                        proibido,
+                        freq,
+                        semente,
+                        forma_g,
+                        _campos_livres(pools_g, falta, fixa, ultimo, proibido, semente),
+                    )
+                    for item in top:
+                        if item[1] in vistos or item[1] in usados[grupo] or item[1] in usados_geral:
+                            continue
+                        vistos.add(item[1])
+                        acumulado.append(item)
+                acumulado.sort(key=lambda item: item[0], reverse=True)
                 pegos = _escolher(
-                    livres, qtd, ultimo, proibido, refs, layout, freq, _texto_geometria, indicadores_de,
+                    acumulado, qtd, ultimo, proibido, refs, layout, freq, _texto_geometria, indicadores_de,
                     nucleo[grupo],
                 )
                 if len(pegos) < qtd:
                     avisos.append(
                         f"Padrão {numero:02d}, grupo {grupo}: a quantidade pedida é {qtd} "
-                        f"e as condições só fecharam {len(pegos)}. A quantidade não foi alterada."
+                        f"e as condições fecharam {len(pegos)}."
                     )
-                    continue
-                _guardar(numero, padrao, grupo, pegos)
+                if pegos:
+                    _guardar(numero, padrao, grupo, pegos)
+        if completou and (grupos["A"] or grupos["B"]):
+            avisos.append(
+                "As dezenas que ficaram de fora do concurso não fecham o jogo. "
+                "A geração também usou dezenas que saíram."
+            )
 
-    if dia:
-        ordem = {numero: i for i, (numero, _padrao, _qtd, _need) in enumerate(planos)}
-        for grupo in grupos:
-            grupos[grupo].sort(key=lambda item: ordem.get(item["n"], 999))
+    ordem = {numero: i for i, (numero, _padrao, _qtd, _need) in enumerate(planos)}
+    for grupo in grupos:
+        grupos[grupo].sort(key=lambda item: ordem.get(item["n"], 999))
 
-    if not dia and avisos:
-        return _resposta_vazia(base, repetidas, avisos)
-    if dia and not grupos["A"] and not grupos["B"]:
+    if not grupos["A"] and not grupos["B"]:
         if not avisos:
             avisos.append("Nenhuma aposta fechou com as regras pedidas.")
         return _resposta_vazia(base, repetidas, avisos)
 
     historico = base.get("historico") or {}
+    pedido_time = None
+    if PERFIL.time:
+        bruto_time = (pedido or {}).get("time") or (pedido or {}).get("time_nome")
+        if bruto_time:
+            try:
+                from central_conferencias.conversor_service import normalizar_time
+                pedido_time = normalizar_time(bruto_time)
+            except Exception:
+                pedido_time = str(bruto_time).strip() or None
     saida = {}
+    alvo_aposta = PERFIL.tamanho_aposta
     for grupo, itens in grupos.items():
-        meses = _meses(base["freq_mes"], base["mes_num"], len(itens))
+        meses = _meses(base["freq_mes"], base["mes_num"], len(itens)) if PERFIL.mes else []
         linhas = []
         for i, item in enumerate(itens):
-            mes_num = meses[i]
+            mes_num = meses[i] if PERFIL.mes else None
+            dezenas_brutas = list(item["dezenas"])
+            if alvo_aposta and len(dezenas_brutas) != alvo_aposta:
+                dezenas_brutas = _completar_aposta(
+                    dezenas_brutas,
+                    alvo_aposta,
+                    f"{base.get('concurso')}|{grupo}|{item.get('n')}|{i}",
+                )
             medida = item["medida"]
-            dezenas = tuple(item["dezenas"])
+            if dezenas_brutas != list(item["dezenas"]):
+                try:
+                    medida = _medida_barata(dezenas_brutas, base.get("ultimo") or [])
+                except Exception:
+                    pass
+            dezenas = tuple(dezenas_brutas)
             hit = historico.get(dezenas) or {}
-            linhas.append({
+            linha_out = {
                 "ordem": i + 1,
                 "n": item["n"],
                 "padrao": item["padrao"],
-                "dezenas": item["dezenas"],
-                "dezenas_txt": juntar(item["dezenas"]),
+                "dezenas": list(dezenas_brutas),
+                "dezenas_txt": juntar(dezenas_brutas),
                 "mes_num": mes_num,
-                "mes": MESES.get(mes_num, "—"),
-                "mes_nome": MES_NOME.get(mes_num, ""),
+                "mes": MESES.get(mes_num, "") if PERFIL.mes else "",
+                "mes_nome": MES_NOME.get(mes_num, "") if PERFIL.mes else "",
                 "soma": medida["soma"],
                 "gaps": medida["gaps"],
                 "pares": medida["pares"],
@@ -957,17 +1414,27 @@ def gerar_com_base(base: Dict[str, Any], pedido: Dict[str, Any]) -> Dict[str, An
                 "ja_sorteada": bool(hit),
                 "concurso_historico": hit.get("concurso"),
                 "data_historico": hit.get("data") or "",
-            })
+            }
+            if PERFIL.time and pedido_time:
+                linha_out["time"] = pedido_time
+                linha_out["time_nome"] = pedido_time
+            linhas.append(linha_out)
         saida[grupo] = linhas
     return {
         "status": "success",
         "concurso": base["concurso"],
-        "mes_evitado": MESES.get(base["mes_num"] or 0, "—"),
+        "mes_evitado": MESES.get(base["mes_num"] or 0, "—") if PERFIL.mes else "—",
         "repetidas": repetidas,
         "grupo_a": saida["A"],
         "grupo_b": saida["B"],
-        "avisos": avisos if dia else [],
-        "meses": meses_opcoes(base["freq_mes"], base["mes_num"]),
+        "avisos": avisos,
+        "usou_saidas": (not dia) and any(
+            "também usou dezenas que saíram" in texto for texto in avisos
+        ),
+        "meses": meses_opcoes(base["freq_mes"], base["mes_num"]) if PERFIL.mes else [],
+        "time": pedido_time if PERFIL.time else None,
+        "tem_time": PERFIL.time,
+        "times": _catalogo_times_gp() if PERFIL.time else [],
     }
 
 
@@ -1024,12 +1491,23 @@ def montar_base(linhas: Sequence[Dict[str, Any]], padroes: Sequence[Dict[str, An
         proibido["diagonais"] = "—"
         proibido["geometria"] = "—"
         proibido["regua"] = "—"
+    time_num = int(atual.get("time_num") or 0) or None
+    time_nome = _limpar_nome_time_gp(atual.get("time_nome")) or None
+    times_rank: List[Dict[str, Any]] = []
+    time_top: Optional[Dict[str, Any]] = None
+    if PERFIL.time:
+        times_rank, time_top = _times_com_ranking(linhas)
     return {
         "concurso": int(atual.get("concurso") or 0),
         "data": atual.get("data") or "",
         "mes_num": int(atual.get("mes_num") or 0) or None,
         "mes": MESES.get(int(atual.get("mes_num") or 0), atual.get("mes_abrev") or "—"),
+        "time_num": time_num,
+        "time_nome": time_nome,
+        "times_rank": times_rank,
+        "time_top": time_top,
         "ultimo": ultimo,
+        "anterior": [int(x) for x in anterior],
         "anterior_concurso": int(linhas[1]["concurso"]) if len(linhas) > 1 else None,
         "pools": pool_por_linha(ultimo),
         "leitura": leitura,
@@ -1191,12 +1669,13 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         nums = base["pools"][i]
         pools.append({"rotulo": f"L{i + 1}", "qtd": len(nums), "dezenas": nums, "txt": juntar(nums)})
     padrao_atual = str((base.get("proibido") or {}).get("padrao_inicial") or "").strip()
-    livres = padroes_liberados(base["padroes"], padrao_atual)
-    livres_n = {int(p["n"]) for p in livres}
     atual_n = next(
         (int(p["n"]) for p in base["padroes"] if str(p.get("padrao") or "").strip() == padrao_atual and p.get("n")),
         None,
     )
+    if PERFIL.key == "supersete":
+        padrao_atual = ""
+        atual_n = None
     proximo, insight_itens = seis_pela_hora(base["padroes"], padrao_atual, int(base["concurso"] or 0))
     sucessao = seis_pela_sucessao(
         base["padroes"],
@@ -1205,12 +1684,11 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         atual_n,
         int(base["concurso"] or 0),
     )
-    if PERFIL.key == "diadesorte":
-        sugestao = [{"n": n, "qtd": 1} for n in range(1, 7)]
-    elif livres and all(int(p["n"]) in livres_n for p in PADROES_PADRAO):
-        sugestao = list(PADROES_PADRAO)
-    else:
-        sugestao = [{"n": int(p["n"]), "qtd": 1} for p in livres[:6]]
+    vagas = 7 if PERFIL.key == "supersete" else 6
+    if PERFIL.key == "supersete":
+        # Super Sete não tem padrão inicial: nada de catálogo, "hora" nem sucessão de padrões.
+        proximo, insight_itens, sucessao = int(base["concurso"] or 0) + 1, [], []
+    sugestao = [{"n": n, "qtd": 1} for n in range(1, vagas + 1)]
     meses = meses_opcoes(base["freq_mes"], base["mes_num"]) if PERFIL.mes else []
     mes_cor = ""
     if PERFIL.mes and base.get("mes_num"):
@@ -1228,9 +1706,13 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         "mes_cor": mes_cor,
         "mes_num": base["mes_num"] if PERFIL.mes else None,
         "tem_mes": PERFIL.mes,
+        "tem_time": PERFIL.time,
+        "preco_aposta": _preco_aposta_simples(PERFIL.key),
+        **_tabela_precos_ctx(PERFIL.key),
         "dmin": PERFIL.dmin,
         "dmax": PERFIL.dmax,
         "jogo": PERFIL.jogo,
+        "tamanho_aposta": PERFIL.tamanho_aposta,
         "volante_cols": PERFIL.cols,
         "dezenas": base["ultimo"],
         "dezenas_txt": juntar(base["ultimo"]),
@@ -1240,9 +1722,16 @@ def _contexto_publico(base: Dict[str, Any]) -> Dict[str, Any]:
         "proibido": base["proibido"],
         "padrao_atual": padrao_atual,
         "padrao_atual_n": atual_n,
-        "padroes": list(base["padroes"]),
+        "padroes": [] if PERFIL.key == "supersete" else list(base["padroes"]),
         "ranking": list(base.get("ranking") or []),
         "meses": meses,
+        "times": (base.get("times_rank") or _catalogo_times_gp()) if PERFIL.time else [],
+        "time_top": base.get("time_top") if PERFIL.time else None,
+        "time_top_num": (base.get("time_top") or {}).get("num") if PERFIL.time else None,
+        "time_top_nome": (base.get("time_top") or {}).get("nome") if PERFIL.time else None,
+        "time_sorteio": base.get("time_nome") if PERFIL.time else None,
+        "time_num": base.get("time_num") if PERFIL.time else None,
+        "vagas": vagas,
         "sugestao": sugestao,
         "sugestao_sucessao": sucessao,
         "insight": {"proximo": proximo, "itens": insight_itens},
@@ -1256,13 +1745,30 @@ class GeracaoPadraoService:
         from analise_estudos.specs import get_estudos_config
 
         cfg = get_estudos_config(modality_key)
+        jogo = int(cfg["sorteadas"])
+        aposta = jogo
+        tem_time = bool(cfg.get("extra_time"))
+        try:
+            from central_conferencias.config import get_conf as cc_get
+
+            cc = cc_get(str(modality_key))
+            tem_time = bool(cc.get("has_time")) or tem_time
+            pick_min = int(cc.get("pick_min") or 0)
+            pick_max = int(cc.get("pick_max") or 0)
+            # Timemania: sorteio 7, aposta fixa 10.
+            if pick_min and pick_min == pick_max and pick_min > jogo:
+                aposta = pick_min
+        except Exception:
+            pass
         PERFIL = Perfil(
             key=str(modality_key),
-            jogo=int(cfg["sorteadas"]),
+            jogo=jogo,
             dmin=int(cfg["dezena_min"]),
             dmax=int(cfg["dezena_max"]),
             mes=bool(cfg.get("extra_mes")),
+            time=tem_time,
             cols=int(cfg.get("volante_cols") or 10),
+            aposta=aposta,
         )
 
     @staticmethod
@@ -1278,10 +1784,17 @@ class GeracaoPadraoService:
         svc = make_inteligentes_service(PERFIL.key)
         dados = svc.listar_resultados(janela=0, base="geral")
         linhas = list(dados.get("linhas") or [])
+        if PERFIL.key == "supersete":
+            for linha in linhas:
+                ordem = linha.get("dezenas_ordem_caixa")
+                if ordem:
+                    linha["dezenas"] = [int(x) for x in ordem]
         if linhas:
             amostra = [int(x) for x in (linhas[0].get("dezenas") or [])]
+            # Não encolher o jogo pelo sorteio quando a aposta é maior (Timemania 10 vs 7).
             if amostra and len(amostra) != PERFIL.jogo:
-                PERFIL.jogo = len(amostra)
+                if len(amostra) > PERFIL.jogo or PERFIL.tamanho_aposta <= len(amostra):
+                    PERFIL.jogo = len(amostra)
         rec = montar_recorrencia(svc, base="geral")
         padroes = [
             {

@@ -41,9 +41,9 @@ def _moda_passos(por_passo: List[Counter]) -> List[Dict[str, Any]]:
     return out
 
 
-def _top_padroes(freq: Counter, limite: int = 20) -> List[Dict[str, Any]]:
+def _top_padroes(freq: Counter, limite: int = 20, manter_zero: bool = False) -> List[Dict[str, Any]]:
     return [
-        {"padrao": p, "gaps": parse_padrao_gaps(p), "frequencia": int(c)}
+        {"padrao": p, "gaps": parse_padrao_gaps(p, manter_zero), "frequencia": int(c)}
         for p, c in freq.most_common(limite)
         if p
     ]
@@ -67,12 +67,14 @@ def _linhas(modality_key: str, janela: int, base: str) -> List[Dict[str, Any]]:
     Base = make_estudos_base(modality_key)
     rows = Base.carregar_sorteios_asc(base_estatistica=base or "geral", janela=int(janela or 0))
     pad = int(get_gaps_ciclo_spec(modality_key)["pad_width"])
+    posicional = modality_key == "supersete"
     out: List[Dict[str, Any]] = []
     for s in reversed(rows):  # mais recente primeiro
         sorteio = dezenas_sequencia(Base.dezenas_ordem(s))
-        clas = dezenas_ordenadas(sorteio)
-        gaps_c = gaps_de(clas)
+        # Super Sete: o resultado vale na ordem das colunas. Não há leitura classificada.
+        clas = list(sorteio) if posicional else dezenas_ordenadas(sorteio)
         gaps_s = gaps_sequencia(sorteio)
+        gaps_c = list(gaps_s) if posicional else gaps_de(clas)
         pad_c = padrao_gaps(gaps_c)
         pad_s = padrao_gaps(gaps_s)
         iguais = pad_c == pad_s
@@ -112,8 +114,12 @@ def analisar_gaps(
     passos = max(0, k - 1)
     freq_c, pad_c, passo_c = _agregar(linhas, "gaps_classificado", "padrao_classificado", passos)
     freq_s, pad_s, passo_s = _agregar(linhas, "gaps_sorteio", "padrao_sorteio", passos)
-    ranking = montar_ranking_comparativo(pad_c, pad_s, limite=20)
-    coincidem = sum(1 for r in linhas if r.get("padroes_iguais"))
+    posicional = bool(spec.get("posicional"))
+    # Super Sete: só existe a leitura por colunas. O ranking conta a ordem do sorteio uma vez.
+    ranking = montar_ranking_comparativo(
+        Counter() if posicional else pad_c, pad_s, limite=20, manter_zero=posicional
+    )
+    coincidem = 0 if posicional else sum(1 for r in linhas if r.get("padroes_iguais"))
     ultimo = linhas[0] if linhas else None
     return {
         "sucesso": True,
@@ -125,8 +131,8 @@ def analisar_gaps(
         "coincidem": coincidem,
         "divergem": max(0, len(linhas) - coincidem),
         "ultimo": ultimo,
-        "top_padroes": _top_padroes(pad_c),
-        "top_padroes_sorteio": _top_padroes(pad_s),
+        "top_padroes": _top_padroes(pad_c, manter_zero=posicional),
+        "top_padroes_sorteio": _top_padroes(pad_s, manter_zero=posicional),
         "top_valores": [
             {"gap": int(g), "frequencia": int(c)}
             for g, c in freq_c.most_common(15)
@@ -196,7 +202,10 @@ def projetar_ciclo(
     k = int(spec["sorteadas"])
 
     def _uma(lei: str) -> Dict[str, Any]:
-        ciclos = ciclos_perfil(gaps_info, perfil=perfil, padrao=padrao, leitura=lei)
+        ciclos = ciclos_perfil(
+            gaps_info, perfil=perfil, padrao=padrao, leitura=lei,
+            posicional=bool(spec.get("posicional")),
+        )
         if len(ciclos) != k - 1:
             return {
                 "sucesso": False,
@@ -208,6 +217,7 @@ def projetar_ciclo(
             }
         aposta = montar_por_ciclos(
             ini, ciclos, dezena_min=spec["dezena_min"], dezena_max=spec["dezena_max"],
+            posicional=bool(spec.get("posicional")),
         )
         return {
             "sucesso": True,

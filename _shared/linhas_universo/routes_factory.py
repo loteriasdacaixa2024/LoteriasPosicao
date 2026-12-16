@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-from flask import Blueprint, jsonify, render_template, request, send_from_directory
+from flask import Blueprint, jsonify, redirect, render_template, request, send_from_directory
 
 from analise_estudos.service_factory import make_estudos_base
 from analise_estudos.specs import get_estudos_config, tem_analise_estudos
@@ -31,6 +31,9 @@ def register_camadas_linhas_dd_du(analise_bp: Blueprint, modality_key: str) -> N
 
     @analise_bp.route("/linhas-dd-du/")
     def linhas_dd_du_page():
+        if modality_key == "supersete":
+            # Posicional (7 colunas, um dígito por coluna): não há linhas de dezenas nem DD × DU.
+            return redirect("/analise/por-posicao/")
         return render_template("linhas_dd_du.html", **_page_context(modality_key))
 
     @analise_bp.route("/linhas-dd-du/static/<path:filename>")

@@ -21,7 +21,7 @@
   body.is-embed #evStatContent > section:nth-child(n+3) { display: none !important; }
 </style>
 {% endif %}
-<link rel="stylesheet" href="/analise/escolha-visual/static/analise_escolha_visual.css?v=20261126sug">
+<link rel="stylesheet" href="/analise/escolha-visual/static/analise_escolha_visual.css?v=20260316seqposs1">
 <div class="container-fluid py-3" id="ev-root"
      data-modality-key="{{ modality_key }}"
      data-api="{{ api_base }}"
@@ -33,6 +33,9 @@
      data-volante-cols="{{ escolha_ui.volante_cols }}"
      data-volante-rows="{{ escolha_ui.volante_rows }}"
      data-extra-mes="{{ 1 if escolha_ui.extra_mes else 0 }}"
+     data-pick-min="{{ pick_min }}"
+     data-pick-max="{{ pick_max }}"
+     data-pick-default="{{ pick_default }}"
      data-meses-cores='{{ (meses_cores or {}) | tojson }}'>
 
     <div class="ev-header mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -78,7 +81,7 @@
                 <i class="fas fa-th"></i> Escolha
             </button>
         </li>
-        <li class="nav-item" role="presentation">
+        <li class="nav-item" role="presentation"{% if modality_key == 'supersete' %} hidden{% endif %}>
             <button class="nav-link" id="ev-tab-estatisticas" data-bs-toggle="tab"
                     data-bs-target="#ev-pane-estatisticas" type="button" role="tab">
                 <i class="fas fa-chart-pie"></i> Estatísticas
@@ -88,6 +91,13 @@
             <button class="nav-link" id="ev-tab-visualizacao" data-bs-toggle="tab"
                     data-bs-target="#ev-pane-visualizacao" type="button" role="tab">
                 <i class="fas fa-eye"></i> Visualização
+            </button>
+        </li>
+        <li class="nav-item" role="presentation"{% if not tem_seq_consecutivas %} hidden{% endif %}>
+            <button class="nav-link" id="ev-tab-sequencias" data-bs-toggle="tab"
+                    data-bs-target="#ev-pane-sequencias" type="button" role="tab"
+                    data-ev-aba="sequencias">
+                <i class="fas fa-link"></i> Sequências Consecutivas
             </button>
         </li>
     </ul>
@@ -506,7 +516,7 @@
                 <div class="ev-viz-modes" role="group" aria-label="Modo de visualização" id="evVizModeGroup">
                     <button type="button" class="btn btn-outline-secondary ev-viz-mode active"
                             data-ev-viz-mode="circulos" id="evVizBtnCirculos" aria-pressed="true">
-                        <i class="fas fa-circle-notch"></i> Volante
+                        <i class="fas fa-circle-notch"></i> Volante{% if modality_key == 'supersete' %} (colunas 1 a 7){% endif %}
                     </button>
                     <button type="button" class="btn btn-outline-secondary ev-viz-mode"
                             data-ev-viz-mode="horizontal" id="evVizBtnHorizontal" aria-pressed="false">
@@ -516,7 +526,7 @@
                             data-ev-viz-mode="vertical" id="evVizBtnVertical" aria-pressed="false">
                         <i class="fas fa-grip-lines-vertical"></i> Vertical
                     </button>
-                    <button type="button" class="btn btn-outline-secondary ev-viz-mode"
+                    <button type="button" class="btn btn-outline-secondary ev-viz-mode"{% if modality_key == 'supersete' %} hidden{% endif %}
                             data-ev-viz-mode="pool" id="evVizBtnPool" aria-pressed="false">
                         <i class="fas fa-th"></i> Pool ({{ '%02d'|format(escolha_ui.dezena_min) }}-{{ '%02d'|format(escolha_ui.dezena_max) }})
                     </button>
@@ -529,6 +539,217 @@
             <div id="evVizContent" class="ev-viz-content" data-ev-viz-mode="circulos"></div>
             {% include 'partials/visualizacao_tubular_seq.html' %}
         </div>
+
+        <!-- ========== ABA SEQUÊNCIAS CONSECUTIVAS ========== -->
+        {% if tem_seq_consecutivas %}
+        <div class="tab-pane fade" id="ev-pane-sequencias" role="tabpanel">
+            <p class="small text-muted mb-3">
+                Runs de dezenas vizinhas no histórico completo (ex.: 01-02 = Dupla, 01-02-03 = Trinca).
+                Não é o Nº da sequência do Panorama.
+            </p>
+
+            <ul class="nav nav-pills ev-seq-subtabs mb-3" id="evSeqSubTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="ev-seq-sub-analise" data-bs-toggle="pill"
+                            data-bs-target="#ev-seq-pane-analise" type="button" role="tab">
+                        <i class="fas fa-chart-bar"></i> Análise
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="ev-seq-sub-gerador" data-bs-toggle="pill"
+                            data-bs-target="#ev-seq-pane-gerador" type="button" role="tab">
+                        <i class="fas fa-dice"></i> Gerador
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="ev-seq-pane-analise" role="tabpanel">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <select class="form-select form-select-sm" id="evSeqBase" style="max-width:14rem">
+                            <option value="geral" selected>Base: Geral</option>
+                            {% if modality_key == 'diadesorte' %}
+                            <option value="vencedores">Com vencedores (7 acertos)</option>
+                            <option value="acumulados">Acumulados</option>
+                            {% endif %}
+                        </select>
+                        <button type="button" class="btn btn-sm btn-primary" id="evSeqBtnAnalisar">
+                            <i class="fas fa-sync-alt"></i> Atualizar análise
+                        </button>
+                        <span class="badge bg-light text-dark border" id="evSeqBadge">—</span>
+                    </div>
+                    <div id="evSeqLoading" class="text-center py-4 text-muted" style="display:none">
+                        <div class="spinner-border spinner-border-sm text-primary"></div>
+                        <p class="mt-2 small mb-0">Analisando histórico…</p>
+                    </div>
+                    <div id="evSeqErro" class="alert alert-danger py-2" style="display:none"></div>
+                    <div class="row g-2 mb-3" id="evSeqKpis"></div>
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header fw-bold py-2">Distribuição por tamanho</div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mb-0 ev-seq-table" id="evSeqTabelaResumo">
+                                    <thead>
+                                        <tr>
+                                            <th><button type="button" class="ev-seq-sort" data-table="resumo" data-sort="nome">Tipo <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="resumo" data-sort="ocorrencias">Ocorrências <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="resumo" data-sort="concursos_com">Concursos <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="resumo" data-sort="percentual_concursos">% concursos <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="resumo" data-sort="sequencias_distintas">Seq. distintas <span class="ev-seq-ind">↕</span></button></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td colspan="5" class="text-muted text-center">Clique em Atualizar análise.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header py-2 d-flex flex-wrap align-items-center gap-2">
+                            <strong>Sequências encontradas</strong>
+                            <select class="form-select form-select-sm ms-auto" id="evSeqFiltroTam" style="max-width:10rem">
+                                <option value="2">Dupla</option>
+                                <option value="3">Trinca</option>
+                                <option value="4">Quadra</option>
+                                <option value="5">Quina</option>
+                                <option value="6">Sexta</option>
+                                <option value="7">Sétima</option>
+                            </select>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height:28rem;overflow:auto">
+                                <table class="table table-sm table-bordered mb-0 ev-seq-table" id="evSeqTabelaDetalhe">
+                                    <thead>
+                                        <tr>
+                                            <th><button type="button" class="ev-seq-sort" data-table="detalhe" data-sort="texto">Sequência <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="detalhe" data-sort="ocorrencias">Ocorrências <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="detalhe" data-sort="percentual_ocorrencias">% do tipo <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="detalhe" data-sort="concursos">Concursos <span class="ev-seq-ind">↕</span></button></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td colspan="4" class="text-muted text-center">—</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header py-2 d-flex flex-wrap align-items-center gap-2">
+                            <strong>Por concurso</strong>
+                            <span class="small text-muted">do último sorteio ao primeiro</span>
+                            <span class="badge bg-light text-dark border ms-auto" id="evSeqConcInfo">—</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mb-0 ev-seq-table" id="evSeqTabelaConcursos">
+                                    <thead>
+                                        <tr>
+                                            <th><button type="button" class="ev-seq-sort" data-table="concursos" data-sort="concurso">Concurso <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="concursos" data-sort="data">Data <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="concursos" data-sort="dezenas">Dezenas <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="concursos" data-sort="seq_nums">Números <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="concursos" data-sort="seq_tipo">Situação <span class="ev-seq-ind">↕</span></button></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td colspan="5" class="text-muted text-center">—</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card shadow-sm mb-2">
+                        <div class="card-header py-2 d-flex flex-wrap align-items-center gap-2">
+                            <strong>Sequências possíveis</strong>
+                            <span class="small text-muted">consecutivas no volante</span>
+                            <select class="form-select form-select-sm ms-auto" id="evSeqPossFiltro" style="max-width:11rem" title="Filtrar por tamanho">
+                                <option value="0" selected>Todas</option>
+                                <option value="2">Duplas</option>
+                                <option value="3">Trincas</option>
+                                <option value="4">Quadras</option>
+                                <option value="5">Quinas</option>
+                                <option value="6">Senas</option>
+                                <option value="7">Heptetos</option>
+                            </select>
+                            <span class="badge bg-light text-dark border" id="evSeqPossInfo">—</span>
+                        </div>
+                        <div class="card-body" id="evSeqPossBody">
+                            <p class="small text-muted mb-0">Carregando…</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="ev-seq-pane-gerador" role="tabpanel">
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header fw-bold py-2">Gerador por sequências</div>
+                        <div class="card-body">
+                            <div class="row g-2 align-items-end mb-3">
+                                <div class="col-auto">
+                                    <label class="form-label small mb-1" for="evSeqQtdDez">Dezenas</label>
+                                    <input type="number" class="form-control form-control-sm" id="evSeqQtdDez"
+                                           min="{{ pick_min }}" max="{{ pick_max }}" value="{{ pick_default }}"
+                                           style="width:4.5rem">
+                                </div>
+                                <div class="col-auto form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" id="evSeqMulti" checked>
+                                    <label class="form-check-label small" for="evSeqMulti">Permitir várias sequências na mesma aposta</label>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3" id="evSeqQtds">
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label class="form-label small mb-1">Duplas</label>
+                                    <input type="number" class="form-control form-control-sm ev-seq-qtd" data-tipo="dupla" min="0" max="200" value="10">
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label class="form-label small mb-1">Trincas</label>
+                                    <input type="number" class="form-control form-control-sm ev-seq-qtd" data-tipo="trinca" min="0" max="200" value="10">
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label class="form-label small mb-1">Quadras</label>
+                                    <input type="number" class="form-control form-control-sm ev-seq-qtd" data-tipo="quadra" min="0" max="200" value="10">
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label class="form-label small mb-1">Quinas</label>
+                                    <input type="number" class="form-control form-control-sm ev-seq-qtd" data-tipo="quina" min="0" max="200" value="0">
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label class="form-label small mb-1">Sextas</label>
+                                    <input type="number" class="form-control form-control-sm ev-seq-qtd" data-tipo="sexta" min="0" max="200" value="0">
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label class="form-label small mb-1">Sétimas</label>
+                                    <input type="number" class="form-control form-control-sm ev-seq-qtd" data-tipo="setima" min="0" max="200" value="0">
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm fw-bold text-white" id="evSeqBtnGerar"
+                                        style="background:var(--primary);border-color:var(--primary)">
+                                    <i class="fas fa-bolt"></i> Gerar apostas
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="evSeqBtnLimpar">
+                                    <i class="fas fa-eraser"></i> Limpar
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="evSeqBtnValidar" disabled>
+                                    <i class="fas fa-shield-alt"></i> Validar histórico
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success" id="evSeqBtnConferir" disabled>
+                                    <i class="fas fa-check-double"></i> Conferir último
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="evSeqBtnExport" disabled>
+                                    <i class="fas fa-download"></i> Exportar TXT
+                                </button>
+                            </div>
+                            <p class="small text-muted mt-2 mb-0" id="evSeqGerStatus">Configure as quantidades e gere.</p>
+                        </div>
+                    </div>
+                    <div id="evSeqAvisos" class="mb-2"></div>
+                    <div id="evSeqResultados" class="ev-seq-resultados"></div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
     </div>
 </div>
 <link rel="stylesheet" href="/analise/api/inteligentes/assets/tubular.css?v=20261001v1">
@@ -540,9 +761,12 @@
   {% endif %}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="/analise/escolha-visual/static/analise_escolha_visual.js?v=20261126sug2"></script>
+<script src="/analise/escolha-visual/static/analise_escolha_visual.js?v=20261214pos3"></script>
 {% include '_slug_arquivo.html' %}
 <script src="/analise/escolha-visual/static/analise_escolha_estatisticas.js?v=20261208rota"></script>
-<script src="/analise/escolha-visual/static/analise_escolha_visualizacao.js?v=20261126viz"></script>
+<script src="/analise/escolha-visual/static/analise_escolha_visualizacao.js?v=20261214pos2"></script>
+{% if tem_seq_consecutivas %}
+<script src="/analise/escolha-visual/static/analise_escolha_sequencias.js?v=20260316seqposs1"></script>
+{% endif %}
 <script src="/analise/api/inteligentes/assets/tubular.js?v=20261115v1"></script>
 {% endblock %}

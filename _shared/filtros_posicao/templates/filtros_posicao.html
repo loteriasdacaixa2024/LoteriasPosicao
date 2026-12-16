@@ -179,7 +179,7 @@
     <div class="fp-hero">
         <div>
             <h1>Filtros por posição — {{ modality_nome }}</h1>
-            <p>Consulta: faixas, ranking e frequência 31 × 7. Esta tela não gera apostas.</p>
+            <p>Consulta: faixas, ranking e frequência {{ '10 × 7 (números de 0 a 9 em cada coluna)' if modality_key == 'supersete' else '31 × 7' }}. Esta tela não gera apostas.</p>
         </div>
         <a class="fp-hero-link" href="/geradores-elite/gerador-por-posicao/"
            title="Abre o gerador que usa ordem de sorteio + atraso, repetição, Sniper e comportamento">
@@ -188,7 +188,7 @@
     </div>
 
     <div class="fp-toolbar">
-        <div class="fp-toggle" id="fpModo">
+        <div class="fp-toggle" id="fpModo"{% if modality_key == 'supersete' %} hidden{% endif %}>
             <button type="button" data-modo="crescente" class="active">Ordem crescente (filtro Excel)</button>
             <button type="button" data-modo="sorteio">Ordem de sorteio (globo)</button>
         </div>
@@ -231,7 +231,10 @@
     const api = root.dataset.api;
     const isDupla = root.dataset.dupla === '1';
     const isSS = root.dataset.ss === '1';
-    let modo = isSS ? 'crescente' : 'crescente';
+    let modo = 'crescente';
+    const T = isSS
+        ? { dez: 'Número', freq: 'Frequência dos números por coluna', univ: 'todos os números de 0 a 9', tabela: 'Todos os números desta coluna', jaSairam: 'números já saíram nesta coluna' }
+        : { dez: 'Dezena', freq: 'Frequência das dezenas por posição', univ: 'todas as dezenas do universo', tabela: 'Todas as dezenas desta posição', jaSairam: 'dezenas já saíram nesta posição' };
     let sorteio = 1;
     let data = null;
     let chart = null;
@@ -302,7 +305,7 @@
         const universo = document.getElementById('fpPrintUniverso');
         if (!criterio || !universo) return;
         const u = (data && data.universo) || {};
-        const modoTxt = data && data.modo === 'sorteio' ? 'Ordem de sorteio' : 'Ordem crescente';
+        const modoTxt = isSS ? 'Ordem das colunas' : (data && data.modo === 'sorteio' ? 'Ordem de sorteio' : 'Ordem crescente');
         criterio.textContent = `Critério: ${modoTxt}`;
         const faixa = (u.primeiro && u.ultimo)
             ? `Concursos ${u.primeiro} a ${u.ultimo}`
@@ -358,9 +361,9 @@
         const linhas = matriz.linhas || [];
         const maxPorCol = colunas.map((_, i) => Math.max(0, ...linhas.map(l => (l.contagens || [])[i] || 0)));
         const totaisCol = colunas.map((_, i) => linhas.reduce((acc, l) => acc + ((l.contagens || [])[i] || 0), 0));
-        const modoTxt = data.modo === 'sorteio' ? 'Ordem de sorteio' : 'Ordem crescente';
+        const modoTxt = isSS ? 'Ordem das colunas' : (data.modo === 'sorteio' ? 'Ordem de sorteio' : 'Ordem crescente');
         const u = data.universo || {};
-        const thead = `<tr><th class="dez">Dezena</th>${colunas.map(c =>
+        const thead = `<tr><th class="dez">${T.dez}</th>${colunas.map(c =>
             `<th title="${esc(c.label)}">${esc(c.label)}</th>`
         ).join('')}</tr>`;
         const tbody = linhas.map(l => {
@@ -375,8 +378,8 @@
         box.innerHTML = `
             <div class="fp-matriz-wrap">
                 <div class="fp-matriz-head">
-                    <h2>Frequência das dezenas por posição</h2>
-                    <span class="small text-muted">${esc(modoTxt)} · ${u.total || 0} concursos · todas as dezenas do universo</span>
+                    <h2>${T.freq}</h2>
+                    <span class="small text-muted">${esc(modoTxt)} · ${u.total || 0} concursos · ${T.univ}</span>
                 </div>
                 <table class="fp-matriz">
                     <thead>${thead}</thead>
@@ -420,7 +423,7 @@
         const ancora = `
             <div class="fp-ancora">
                 <h2>O que você precisa saber para apostar</h2>
-                <p class="small mb-2">Número que <b>mais saiu</b> em cada posição (com ajuste quando a mesma dezena vence duas posições).</p>
+                <p class="small mb-2">Número que <b>mais saiu</b> em cada ${isSS ? 'coluna' : 'posição'}${isSS ? '' : ' (com ajuste quando a mesma dezena vence duas posições)'}.</p>
                 <div class="fp-bolas">${bolas || '—'}</div>
             </div>`;
 
@@ -434,11 +437,11 @@
         const tabelaMinMax = `
             <div class="fp-minmax${tabelaAberta ? '' : ' fechada'}">
                 <button type="button" class="fp-minmax-toggle" id="fpMinMaxToggle" aria-expanded="${tabelaAberta ? 'true' : 'false'}">
-                    <h2>Mínimo e máximo por posição (filtro real do Excel)</h2>
+                    <h2>Mínimo e máximo por posição${isSS ? '' : ' (filtro real do Excel)'}</h2>
                     <span class="fp-seta" aria-hidden="true">▾</span>
                 </button>
                 <div class="fp-minmax-body">
-                    <p class="small text-muted mb-2">Menor e maior dezena que já saíram naquela posição, em todos os concursos.</p>
+                    <p class="small text-muted mb-2">${isSS ? 'Menor e maior número que já saíram naquela coluna, em todos os concursos.' : 'Menor e maior dezena que já saíram naquela posição, em todos os concursos.'}</p>
                     <div style="overflow:auto">
                         <table class="fp-minmax-table tabela-ordenavel">
                             <thead>
@@ -492,7 +495,7 @@
                     <canvas id="fpChart" height="220"></canvas>
                 </div>
                 <div class="fp-card">
-                    <h3 id="fpTableTitle">Todas as dezenas desta posição</h3>
+                    <h3 id="fpTableTitle">${T.tabela}</h3>
                     <div style="max-height:360px;overflow:auto">
                         <table class="fp-freq tabela-ordenavel" id="fpTable"></table>
                     </div>
@@ -534,7 +537,7 @@
         title.textContent =
             `${p.label}: mais saiu ${camp.label || '—'} (${camp.freq || 0}×) · filtro ${p.min_fmt}–${p.max_fmt}`;
         tableTitle.textContent =
-            `${p.label} — ${p.qtd_distintos} dezenas já saíram nesta posição`;
+            `${p.label} — ${p.qtd_distintos} ${T.jaSairam}`;
 
         const freqs = p.frequencias || [];
         const maxF = Math.max(1, ...freqs.map(x => x.freq));
@@ -546,7 +549,7 @@
                 <td style="width:40%"><div class="fp-bar"><span style="width:${(100 * x.freq / maxF).toFixed(1)}%"></span></div></td>
             </tr>`).join('');
         table.innerHTML =
-            `<thead><tr><th>Dezena</th><th>Vezes</th><th>%</th><th data-ordem="nao"></th></tr></thead><tbody>${rows}</tbody>`;
+            `<thead><tr><th>${T.dez}</th><th>Vezes</th><th>%</th><th data-ordem="nao"></th></tr></thead><tbody>${rows}</tbody>`;
 
         if (chart) chart.destroy();
         const top = freqs.slice(0, 16);

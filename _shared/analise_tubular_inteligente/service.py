@@ -65,6 +65,31 @@ def _digitos_unicos(nums: Sequence[int]) -> Tuple[int, str]:
     return len(digs), " ".join(str(d) for d in digs)
 
 
+# ---- Super Sete (posicional): 7 colunas, um número de 0 a 9 por coluna, ordem do volante ----
+
+def _colunas_vizinhas(nums: Sequence[int]) -> List[int]:
+    """Pares de colunas vizinhas cuja diferença é 1 (Cn e Cn+1). Devolve os índices n (1..6)."""
+    n = [int(x) for x in nums]
+    return [i + 1 for i in range(len(n) - 1) if abs(n[i + 1] - n[i]) == 1]
+
+
+def _assinatura_colunas_vizinhas(nums: Sequence[int]) -> str:
+    pares = _colunas_vizinhas(nums)
+    if not pares:
+        return "Sem colunas vizinhas em sequência"
+    nome = ", ".join(f"C{i}-C{i + 1}" for i in pares)
+    return f"{len(pares)} par(es) de colunas vizinhas ({nome})"
+
+
+def _numeros_repetidos(nums: Sequence[int]) -> Tuple[bool, str]:
+    cont = Counter(int(x) for x in nums)
+    reps = sorted((n, q) for n, q in cont.items() if q > 1)
+    if not reps:
+        return False, "Sem número repetido"
+    quais = " · ".join(f"{n} ×{q}" for n, q in reps)
+    return True, f"{len(reps)} número(s) repetido(s): {quais}"
+
+
 def _status_lista(items: List[Dict[str, Any]]) -> None:
     if not items:
         return
@@ -112,6 +137,7 @@ class AnaliseTubularInteligenteService:
         if total == 0:
             return {"sucesso": False, "erro": "Sem concursos na base selecionada."}
 
+        posicional = modality_key == "supersete"
         cnt_seq = Counter()
         cnt_finais = Counter()
         cnt_somas = Counter()
@@ -125,13 +151,19 @@ class AnaliseTubularInteligenteService:
         prev_nums: Optional[List[int]] = None
         for r in rows:
             # Análise tubular usa dezenas em ordem crescente (como a visualização)
-            nums = sorted(int(x) for x in Base.dezenas_ordem(r))
-            seqs = _analisar_sequencias(nums)
-            if seqs:
-                draws_com_seq += 1
-            cnt_seq[_assinatura_sequencias(seqs)] += 1
-
-            tem_fin, desc_fin = _finais_iguais(nums)
+            if posicional:
+                nums = [int(x) for x in Base.dezenas_ordem(r)]
+                if _colunas_vizinhas(nums):
+                    draws_com_seq += 1
+                cnt_seq[_assinatura_colunas_vizinhas(nums)] += 1
+                tem_fin, desc_fin = _numeros_repetidos(nums)
+            else:
+                nums = sorted(int(x) for x in Base.dezenas_ordem(r))
+                seqs = _analisar_sequencias(nums)
+                if seqs:
+                    draws_com_seq += 1
+                cnt_seq[_assinatura_sequencias(seqs)] += 1
+                tem_fin, desc_fin = _finais_iguais(nums)
             if tem_fin:
                 cnt_finais[desc_fin] += 1
 
@@ -142,11 +174,14 @@ class AnaliseTubularInteligenteService:
             impares = len(nums) - pares
             cnt_pi[f"{pares}P / {impares}I"] += 1
 
-            iniciais = " ".join(str(n // 10) for n in nums)
-            finais_d = " ".join(str(n % 10) for n in nums)
-            cnt_ini_fim[f"I:[{iniciais}] F:[{finais_d}]"] += 1
-
-            qtd_dig, _ = _digitos_unicos(nums)
+            if posicional:
+                # Não há dezena nem inicial: cada coluna já é o dígito de 0 a 9.
+                qtd_dig = len(set(nums))
+            else:
+                iniciais = " ".join(str(n // 10) for n in nums)
+                finais_d = " ".join(str(n % 10) for n in nums)
+                cnt_ini_fim[f"I:[{iniciais}] F:[{finais_d}]"] += 1
+                qtd_dig, _ = _digitos_unicos(nums)
             cnt_digitos[f"{qtd_dig} dígitos únicos"] += 1
 
             if cfg.get("extra_mes"):
@@ -156,7 +191,11 @@ class AnaliseTubularInteligenteService:
                     cnt_meses[mes_nome] += 1
 
             if prev_nums is not None:
-                if any(n in prev_nums for n in nums):
+                if posicional:
+                    # Mesma coluna com o mesmo número do concurso anterior.
+                    if any(a == b for a, b in zip(nums, prev_nums)):
+                        repeticoes += 1
+                elif any(n in prev_nums for n in nums):
                     repeticoes += 1
             prev_nums = nums
 
@@ -164,7 +203,7 @@ class AnaliseTubularInteligenteService:
         finais_rank = _rank_counter(cnt_finais, total, top=10)
         if not finais_rank:
             finais_rank = [{
-                "descricao": "Sem finais iguais",
+                "descricao": "Sem número repetido" if posicional else "Sem finais iguais",
                 "frequencia": 0,
                 "percentual": 0.0,
                 "status": "MENOS",
@@ -205,4 +244,20 @@ class AnaliseTubularInteligenteService:
             "padroes_iniciais_finais": padroes_if,
             "meses": meses,
             "digitos_unicos": digitos_unicos,
+            "posicional": posicional,
+            "rotulos": (
+                {
+                    "sequencias": "Colunas vizinhas em sequência",
+                    "finais": "Números repetidos no concurso",
+                    "repeticoes": "Repetições",
+                    "repeticao_item": "Concursos com coluna repetida",
+                    "repeticao_txt": "repetiram o número na mesma coluna do concurso anterior",
+                    "kpi_seq": "Concursos com<br>colunas vizinhas",
+                    "kpi_finais": "Números<br>repetidos",
+                    "kpi_top": "Top repetição<br>dominante",
+                    "ini_fim": "",
+                }
+                if posicional
+                else {}
+            ),
         }

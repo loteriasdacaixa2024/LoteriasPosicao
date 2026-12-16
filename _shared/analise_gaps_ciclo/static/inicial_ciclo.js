@@ -6,7 +6,7 @@
 
   const API = window.__IC_API__ || root.dataset.api;
   const SPEC = window.__IC_SPEC__ || {};
-  const padW = Math.max(2, Number(SPEC.pad_width) > 0 ? Number(SPEC.pad_width) : 2);
+  const padW = SPEC.posicional ? 1 : Math.max(2, Number(SPEC.pad_width) > 0 ? Number(SPEC.pad_width) : 2);
 
   let base = 'geral';
   let janela = SPEC.janela_default != null ? Number(SPEC.janela_default) : 0;

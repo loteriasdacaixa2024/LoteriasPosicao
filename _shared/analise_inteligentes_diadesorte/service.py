@@ -531,6 +531,64 @@ def pares_impares(dezenas: Sequence[int]) -> Dict[str, int]:
     return {"pares": pares, "impares": len(dezenas) - pares}
 
 
+def _linha_posicional(
+    concurso: int,
+    data: str,
+    ordem: Sequence[int],
+    mes_num: Optional[int],
+    mes_nome: str,
+    *,
+    min_dezena: int = 0,
+    max_dezena: int = 9,
+) -> Dict[str, Any]:
+    """Super Sete: 7 colunas, um número de 0 a 9 em cada uma, na ordem do volante.
+
+    Não existe dezena, padrão inicial nem padrão final. O número sorteado já é o dígito.
+    """
+    colunas = [int(d) for d in ordem]
+    saidos = sorted(set(colunas))
+    faltam = [n for n in range(min_dezena, max_dezena + 1) if n not in set(colunas)]
+    pi = pares_impares(colunas)
+    texto = " ".join(str(d) for d in colunas)
+    return {
+        "concurso": int(concurso),
+        "data": data or "",
+        "posicional": True,
+        "dezenas": colunas,
+        "dezenas_ordem_caixa": colunas,
+        "dezenas_ordem_caixa_fmt": texto,
+        "dezenas_fmt": texto,
+        "mes_num": int(mes_num or 0) or None,
+        "mes_nome": mes_nome or "",
+        "mes_abrev": MESES_ABREV.get(int(mes_num or 0), ""),
+        "digitos": [str(d) for d in saidos],
+        "digitos_fmt": ", ".join(str(d) for d in saidos),
+        "digitos_ordenados": [str(d) for d in saidos],
+        "digitos_ordenados_fmt": " ".join(str(d) for d in saidos),
+        "qtd_digitos": len(saidos),
+        "numeros_validos": saidos,
+        "qtd_numeros_validos": len(saidos),
+        "volume_combinacoes": len(saidos) ** len(colunas),
+        "padrao_inicial": "",
+        "padrao_final": "",
+        "pares": pi["pares"],
+        "impares": pi["impares"],
+        "pares_impares_fmt": f"{pi['pares']}P / {pi['impares']}I",
+        "nao_sairam": faltam,
+        "nao_sairam_fmt": " ".join(str(x) for x in faltam),
+        "qtd_nao_sairam": len(faltam),
+        "nao_sairam_16": faltam,
+        "nao_sairam_16_fmt": " ".join(str(x) for x in faltam),
+        "soma": sum(colunas),
+        "acoes": {
+            "ver_combinacoes": False,
+            "gerar_gc": False,
+            "gerador_elite": False,
+            "n": len(saidos),
+        },
+    }
+
+
 def analisar_concurso_linha(
     concurso: int,
     data: str,
@@ -542,9 +600,15 @@ def analisar_concurso_linha(
     max_dezena: int = MAX_DEZENA,
     min_dezena: int = 1,
     pad: int = 2,
+    posicional: bool = False,
 ) -> Dict[str, Any]:
     # ordem_caixa: ordem oficial do sorteio — uso interno / tubular
     ordem_caixa = [int(d) for d in dezenas_ordem[:tamanho_jogo]]
+    if posicional:
+        return _linha_posicional(
+            concurso, data, ordem_caixa, mes_num, mes_nome,
+            min_dezena=min_dezena, max_dezena=max_dezena,
+        )
     # Dezenas da aba Padrões / Resultados: sempre crescentes (como o resultado publicado)
     dezenas = sorted(ordem_caixa)
     digs_ord = digitos_ordenados_unicos(dezenas)
@@ -602,8 +666,11 @@ def catalogo_combinacoes_digitos(
     min_dezena: int = 1,
     tamanho_jogo: int = TAMANHO_JOGO,
     pad: int = 2,
+    posicional: bool = False,
 ) -> List[Dict[str, Any]]:
-    """Equivalente a indexN: todas C(10, N) com números válidos da modalidade."""
+    """Equivalente a indexN: todas C(10, N) com números válidos da modalidade.
+
+    Posicional (Super Sete): o pool vale para as 7 colunas, o número repete e o volume é n^7."""
     n = max(1, min(10, int(n_digitos)))
     rows: List[Dict[str, Any]] = []
     for i, combo in enumerate(combinations(DIGITOS, n), 1):
@@ -616,8 +683,11 @@ def catalogo_combinacoes_digitos(
             "qtd_numeros_validos": len(validos),
             "numeros_validos": validos,
             "numeros_validos_fmt": " ".join(_fmt(x) for x in validos),
-            "volume_combinacoes": combinacoes_n(len(validos), tamanho_jogo),
-            "pode_gerar_jogo": len(validos) >= tamanho_jogo,
+            "volume_combinacoes": (
+                len(validos) ** tamanho_jogo if posicional
+                else combinacoes_n(len(validos), tamanho_jogo)
+            ),
+            "pode_gerar_jogo": len(validos) >= (2 if posicional else tamanho_jogo),
         })
     return rows
 
@@ -685,10 +755,17 @@ def gerar_jogos_por_digitos(
     """Geração tipo gcN: amostragem no pool, preferindo perfil do concurso real."""
     digs = [str(d) for d in digitos]
     pool = numeros_validos(digs, max_dezena=max_dezena, min_dezena=min_dezena, pad=pad)
-    if len(pool) < tamanho_jogo:
+    posicional = modality_key == "supersete"
+    # Super Sete: cada coluna sorteia um número do pool e o número pode repetir.
+    minimo_pool = 2 if posicional else tamanho_jogo
+    if len(pool) < minimo_pool:
         return {
             "sucesso": False,
-            "erro": f"Pool insuficiente: {len(pool)} números válidos (mínimo {tamanho_jogo}).",
+            "erro": (
+                f"Pool insuficiente: {len(pool)} número(s) (mínimo {minimo_pool})."
+                if posicional
+                else f"Pool insuficiente: {len(pool)} números válidos (mínimo {tamanho_jogo})."
+            ),
             "digitos": digs,
             "pool": pool,
             "jogos": [],
@@ -704,7 +781,10 @@ def gerar_jogos_por_digitos(
     max_tent = alvo_cand * 40
     while len(candidatos) < alvo_cand and tentativas < max_tent:
         tentativas += 1
-        amostra = sorted(rng.sample(pool, tamanho_jogo))
+        if posicional:
+            amostra = [rng.choice(pool) for _ in range(tamanho_jogo)]
+        else:
+            amostra = sorted(rng.sample(pool, tamanho_jogo))
         chave = tuple(amostra)
         if chave in vistos:
             continue
@@ -713,7 +793,7 @@ def gerar_jogos_por_digitos(
         sc = _score_jogo_perfil(amostra, perfil)
         candidatos.append({
             "dezenas": amostra,
-            "dezenas_fmt": " ".join(_fmt(x) for x in amostra),
+            "dezenas_fmt": " ".join(str(x) if posicional else _fmt(x) for x in amostra),
             "soma": sum(amostra),
             "pares": pi["pares"],
             "impares": pi["impares"],
@@ -735,7 +815,7 @@ def gerar_jogos_por_digitos(
         "digitos_fmt": ",".join(digs),
         "pool": pool,
         "qtd_pool": len(pool),
-        "volume_teorico": combinacoes_n(len(pool), tamanho_jogo),
+        "volume_teorico": (len(pool) ** tamanho_jogo) if posicional else combinacoes_n(len(pool), tamanho_jogo),
         "jogos": jogos,
         "qtd_gerados": len(jogos),
         "perfil_analise": perfil,
@@ -837,6 +917,7 @@ class AnaliseInteligentesService:
                 max_dezena=lim["max_dezena"],
                 min_dezena=lim["min_dezena"],
                 pad=lim["pad"],
+                posicional=(cls.modality_key == "supersete"),
             ))
 
         concursos = [int(l["concurso"]) for l in linhas] if linhas else []
@@ -860,6 +941,7 @@ class AnaliseInteligentesService:
             min_dezena=lim["min_dezena"],
             tamanho_jogo=lim["tamanho_jogo"],
             pad=lim["pad"],
+            posicional=(cls.modality_key == "supersete"),
         )
         return {
             "sucesso": True,

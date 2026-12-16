@@ -126,7 +126,7 @@
     </div>
 
     <p class="asd-hint mb-3">
-        Referência histórica = sorteios oficiais ({{ estudos_ui.sorteadas }} dezenas).
+        Referência histórica = sorteios oficiais ({{ estudos_ui.sorteadas }} {{ 'colunas' if estudos_ui.posicional else 'dezenas' }}).
         Use estas tabelas como guia ao montar o conjunto-base no Construtor.
     </p>
 
@@ -159,5 +159,5 @@
     window.__ASD_UI__ = {{ estudos_ui | tojson }};
     window.__ASD_API__ = {{ api_base | tojson }};
 </script>
-<script src="/analise/somas-digitos/static/analise_somas_digitos.js?v=20261029ordem"></script>
+<script src="/analise/somas-digitos/static/analise_somas_digitos.js?v=20261214pos"></script>
 {% endblock %}

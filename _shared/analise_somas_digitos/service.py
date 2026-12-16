@@ -274,7 +274,8 @@ class AnaliseSomasDigitosService:
 
         # Tabela principal: 4–9 dígitos (o que o usuário mais gostou)
         resumo_qtd = []
-        for q in range(4, 10):
+        faixa_q = range(1, 8) if modality_key == "supersete" else range(4, 10)
+        for q in faixa_q:
             n = cnt_qtd.get(q, 0)
             resumo_qtd.append({
                 "qtd_digitos": q,

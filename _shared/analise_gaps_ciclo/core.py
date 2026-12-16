@@ -36,13 +36,14 @@ def padrao_gaps(gaps: Sequence[int]) -> str:
     return " ".join(str(int(g)) for g in gaps)
 
 
-def parse_padrao_gaps(raw: str) -> List[int]:
+def parse_padrao_gaps(raw: str, manter_zero: bool = False) -> List[int]:
+    """Lê o padrão de gaps. O zero só vale no Super Sete (mesmo número em colunas vizinhas)."""
     out: List[int] = []
     for tok in str(raw or "").replace(",", " ").split():
         if not tok.lstrip("-").isdigit():
             continue
         n = int(tok)
-        if n != 0:
+        if n != 0 or manter_zero:
             out.append(n)
     return out
 
@@ -52,6 +53,7 @@ def montar_ranking_comparativo(
     freq_sorteio: Counter,
     *,
     limite: int = 20,
+    manter_zero: bool = False,
 ) -> List[Dict[str, Any]]:
     """Ranking único: padrões das duas leituras, com bônus se aparecerem nas duas."""
     chaves = set(freq_classificado) | set(freq_sorteio)
@@ -66,7 +68,7 @@ def montar_ranking_comparativo(
         fonte = "ambos" if ambos else ("classificado" if fc else "sorteio")
         rows.append({
             "padrao": p,
-            "gaps": parse_padrao_gaps(p),
+            "gaps": parse_padrao_gaps(p, manter_zero),
             "freq_classificado": fc,
             "freq_sorteio": fs,
             "em_ambos": ambos,
@@ -86,8 +88,12 @@ def montar_por_ciclos(
     *,
     dezena_min: int,
     dezena_max: int,
+    posicional: bool = False,
 ) -> Optional[List[int]]:
-    """POS1 = inicial; POSn = anterior + ciclo. Falha se sair do universo ou repetir."""
+    """POS1 = inicial; POSn = anterior + ciclo. Falha se sair do universo ou repetir.
+
+    Posicional (Super Sete): cada coluna tem o seu número e o mesmo número pode repetir.
+    """
     start = int(inicial)
     if start < int(dezena_min) or start > int(dezena_max):
         return None
@@ -95,7 +101,7 @@ def montar_por_ciclos(
     seen = {start}
     for c in ciclos:
         nxt = pos[-1] + int(c)
-        if nxt < int(dezena_min) or nxt > int(dezena_max) or nxt in seen:
+        if nxt < int(dezena_min) or nxt > int(dezena_max) or (nxt in seen and not posicional):
             return None
         pos.append(nxt)
         seen.add(nxt)
@@ -109,8 +115,11 @@ def viavel(
     dezena_min: int,
     dezena_max: int,
     sorteadas: int,
+    posicional: bool = False,
 ) -> bool:
-    ap = montar_por_ciclos(inicial, ciclos, dezena_min=dezena_min, dezena_max=dezena_max)
+    ap = montar_por_ciclos(
+        inicial, ciclos, dezena_min=dezena_min, dezena_max=dezena_max, posicional=posicional
+    )
     return bool(ap) and len(ap) == int(sorteadas)
 
 
@@ -124,11 +133,12 @@ def ciclos_perfil(
     perfil: str = "ultimo",
     padrao: Optional[str] = None,
     leitura: str = "classificado",
+    posicional: bool = False,
 ) -> List[int]:
     perfil = (perfil or "ultimo").strip().lower()
     leitura = norm_leitura(leitura)
     if padrao:
-        return parse_padrao_gaps(padrao)
+        return parse_padrao_gaps(padrao, posicional)
     if perfil == "moda_posicao":
         chave = "moda_por_passo_sorteio" if leitura == "sorteio" else "moda_por_passo"
         out = []
@@ -146,7 +156,7 @@ def ciclos_perfil(
         else:
             tops = analise.get("top_padroes") or []
         if tops:
-            return list(tops[0].get("gaps") or parse_padrao_gaps(tops[0].get("padrao") or ""))
+            return list(tops[0].get("gaps") or parse_padrao_gaps(tops[0].get("padrao") or "", posicional))
     ultimo = analise.get("ultimo") or {}
     if leitura == "sorteio":
         return list(ultimo.get("gaps_sorteio") or ultimo.get("gaps") or [])
@@ -194,10 +204,13 @@ def combinacoes_regua(
     combinacoes: Sequence[Sequence[int]],
     *,
     quantidade: int = 1,
+    posicional: bool = False,
 ) -> List[List[int]]:
     """Apostas da régua: a primeira é a moda de cada posição, em ordem crescente.
 
     As seguintes trocam uma posição pela próxima dezena mais frequente, sem repetir.
+    Posicional (Super Sete): cada coluna usa o número mais frequente dela, sem ordem
+    crescente e com repetição permitida entre colunas.
     """
     combos = [[int(x) for x in c] for c in combinacoes if c]
     if not combos:
@@ -217,9 +230,9 @@ def combinacoes_regua(
             prev = escolhidas[-1] if escolhidas else None
             pick = None
             for n in ranks_local[i]:
-                if n in escolhidas:
+                if not posicional and n in escolhidas:
                     continue
-                if prev is not None and int(n) <= prev:
+                if not posicional and prev is not None and int(n) <= prev:
                     continue
                 pick = int(n)
                 break
