@@ -967,6 +967,16 @@ class ConferenciaApostasFolderService:
             numeros = self._numeros_pastas()
         return max(numeros) if numeros else None
 
+    def ultimo_concurso_banco(self) -> Optional[int]:
+        """Maior concurso com resultado oficial no banco (independe das pastas)."""
+        try:
+            from sqlalchemy import func
+
+            ultimo = self.Sorteo.query.with_entities(func.max(self.Sorteo.concurso)).scalar()
+        except Exception:
+            return None
+        return int(ultimo) if ultimo is not None else None
+
     def listar_indice_concursos(self) -> Dict[str, Any]:
         """Lista concursos sem ler apostas.json — usado pelo seletor de alcance."""
         numeros = self._numeros_pastas()
@@ -990,7 +1000,9 @@ class ConferenciaApostasFolderService:
             "concursos": concursos,
             "total": len(concursos),
             "ultimo_apurado": max(apurados) if apurados else None,
+            "ultimo_conferivel": max(apurados) if apurados else None,
             "ultimo_pasta": max(numeros) if numeros else None,
+            "ultimo_banco": self.ultimo_concurso_banco(),
         }
 
     def listar_concursos_disponiveis(
@@ -1019,8 +1031,14 @@ class ConferenciaApostasFolderService:
                 return []
             numeros_alvo = [alvo] if alvo in numeros else []
         elif escopo_norm == "ultimo":
+            # Sempre varre a maior pasta. Se ela ainda não tem resultado no banco,
+            # inclui também o último conferível para o usuário poder processar.
             alvo = self.ultimo_concurso_pasta(numeros)
             numeros_alvo = [alvo] if alvo else []
+            if alvo is not None:
+                apurado = self.ultimo_concurso_apurado(numeros)
+                if apurado is not None and apurado != alvo:
+                    numeros_alvo.append(apurado)
         else:
             numeros_alvo = list(numeros)
 

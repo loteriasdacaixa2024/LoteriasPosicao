@@ -1315,52 +1315,122 @@
   background: #fff;
   border-left: 3px solid var(--primary);
 }
+#ev-root .ev-seq-criterio.is-ativo {
+  border-color: color-mix(in srgb, var(--primary, #c08b00) 55%, #d6d3d1);
+  background: color-mix(in srgb, var(--primary, #c08b00) 12%, #fff);
+  color: var(--primary-xdark, #44403c);
+  font-weight: 700;
+}
+#ev-root .ev-seq-dez-linha {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+#ev-root .ev-seq-dez-univ {
+  display: inline-block;
+  min-width: 1.6rem;
+  text-align: right;
+  color: #166534;
+  font-weight: 700;
+}
+#ev-root .ev-seq-dez-comp {
+  display: inline-block;
+  min-width: 1.6rem;
+  text-align: right;
+  color: #9a3412;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#ev-root .ev-seq-dist-btn {
+  font-variant-numeric: tabular-nums;
+}
 #ev-root .ev-seq-lista {
   max-height: 40rem;
   overflow: auto;
 }
-#ev-root .ev-seq-poss-bloco {
-  margin-bottom: 1rem;
+#ev-root .ev-seq-poss-modos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .35rem;
 }
-#ev-root .ev-seq-poss-bloco:last-child {
-  margin-bottom: 0;
-}
-#ev-root .ev-seq-poss-titulo {
-  display: flex;
-  align-items: baseline;
-  gap: .45rem;
-  margin: 0 0 .45rem;
-  font-size: .92rem;
-  font-weight: 700;
-  color: var(--primary-xdark, #1f2937);
-}
-#ev-root .ev-seq-poss-titulo .ev-seq-poss-qtd {
-  font-size: .75rem;
-  font-weight: 600;
-  color: #6b7280;
-}
-#ev-root .ev-seq-poss-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
-  gap: .28rem .55rem;
-}
-#ev-root .ev-seq-poss-item {
-  display: flex;
-  justify-content: center;
-  margin: 0;
-  padding: .18rem .35rem;
-  border: 1px solid #e7e1d6;
-  border-radius: .35rem;
-  background: #fffefb;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-#ev-root .ev-seq-poss-item .num-dir {
-  display: inline-block;
-  text-align: right;
-  min-width: 100%;
+#ev-root .ev-seq-poss-modo {
+  border: 1px solid #d6d3d1;
+  background: #fff;
+  color: #57534e;
+  border-radius: .4rem;
+  padding: .22rem .55rem;
   font-size: .78rem;
   font-weight: 650;
-  color: #374151;
-  letter-spacing: .04em;
+  cursor: pointer;
+}
+#ev-root .ev-seq-poss-modo.is-ativo {
+  border-color: color-mix(in srgb, var(--primary, #c08b00) 55%, #d6d3d1);
+  background: color-mix(in srgb, var(--primary, #c08b00) 12%, #fff);
+  color: var(--primary-xdark, #44403c);
+}
+#ev-root .ev-seq-poss-help {
+  opacity: .7;
+  font-size: .72rem;
+  margin-left: .15rem;
+}
+#ev-root .ev-seq-poss-legenda {
+  color: #6b7280;
+}
+#ev-root .ev-seq-poss-aviso {
+  color: #9a9288;
+  font-style: italic;
+}
+#ev-root .ev-seq-poss-resumo {
+  margin-bottom: .15rem;
+}
+#ev-root .ev-seq-poss-panorama {
+  font-size: .8rem;
+}
+#ev-root .ev-seq-poss-panorama thead th {
+  position: static;
+}
+#ev-root .ev-seq-poss-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#ev-root .ev-seq-poss-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary, #c08b00) 35%, #fff);
+}
+#ev-root .ev-seq-poss-table tbody td {
+  vertical-align: middle;
+  border: 0;
+  border-bottom: 1px solid #eee;
+  background: #fff;
+}
+#ev-root .ev-seq-poss-table tbody tr:nth-child(even) td {
+  background: #faf7f2;
+}
+#ev-root .ev-seq-poss-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--primary, #c08b00) 8%, #fff);
+}
+#ev-root .ev-seq-poss-nunca {
+  display: inline-block;
+  margin-left: .25rem;
+  padding: .05rem .28rem;
+  border-radius: .25rem;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+#ev-root .ev-seq-poss-delta-up { color: #166534; font-weight: 700; }
+#ev-root .ev-seq-poss-delta-dn { color: #9f1239; font-weight: 700; }
+#ev-root .ev-seq-poss-delta-eq { color: #6b7280; font-weight: 650; }
+#ev-root .ev-seq-poss-btn {
+  border: 1px solid #e7e1d6;
+  background: #fff;
+  border-radius: .3rem;
+  font-size: .72rem;
+  padding: .12rem .35rem;
+  color: #57534e;
 }

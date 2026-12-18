@@ -22977,3 +22977,234 @@ WARNING: This is a development server. Do not use it in a production deployment.
  * Running on http://10.0.0.10:5154
 Press CTRL+C to quit
 127.0.0.1 - - [16/Dec/2026 08:41:41] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:19] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:19] "GET /caixa-excel/premiacao.css?v=20261120a HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:19] "GET /caixa-excel/premiacao.js?v=20261129b HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:20] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [16/Dec/2026 10:06:21] "GET /api/premiacao-caixa?page=1&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:21] "GET /api/premiacao-caixa?page=2&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:23] "GET /api/premiacao-caixa?page=3&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:24] "GET /api/premiacao-caixa?page=4&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:24] "GET /api/status-banco HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:24] "GET /api/premiacao-caixa?page=5&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:24] "GET /desdobramento/ HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:27] "GET /api/status-banco HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:56] "GET /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:56] "GET /desdobramento/api/desdobramentos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:57] "POST /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:57] "GET /desdobramento/api/sugestoes-colunas HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:57] "POST /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:06:58] "GET /analise/api/ultimos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:07:29] "GET /desdobramento/api/geracao-padrao HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:07:30] "POST /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:07:31] "GET /analise/api/resumo-geral/concurso HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:07:31] "GET /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:07:32] "POST /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+
+--- iniciando 2026-12-16 10:14:08 ---
+===========================================================
+[OK] Servidor Lotomania rodando na porta 5154
+[URL] Acesse:      http://localhost:5154
+[URL] Análise:     http://localhost:5154/analise/
+[URL] Modelos:     http://localhost:5154/modelos/
+[URL] Conferência: http://localhost:5154/central-conferencias/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5154
+ * Running on http://10.0.0.10:5154
+Press CTRL+C to quit
+127.0.0.1 - - [16/Dec/2026 10:14:28] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:42:38] "POST /modelos/api/backtesting HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:42:44] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:42:56] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:59:00] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:59:00] "GET /caixa-excel/premiacao.css?v=20261120a HTTP/1.1" 304 -
+127.0.0.1 - - [16/Dec/2026 10:59:01] "GET /caixa-excel/premiacao.js?v=20261129b HTTP/1.1" 304 -
+127.0.0.1 - - [16/Dec/2026 10:59:03] "GET /api/premiacao-caixa?page=1&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:59:06] "GET /api/status-banco HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:59:28] "GET /api/premiacao-caixa?page=2&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 10:59:31] "GET /api/status-banco HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:23] "GET /api/premiacao-caixa?page=1&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:24] "GET /api/premiacao-caixa?page=3&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:24] "GET /api/premiacao-caixa?page=4&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:25] "GET /api/premiacao-caixa?page=2&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:26] "GET /api/premiacao-caixa?page=5&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:32] "GET /api/premiacao-caixa?page=3&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:32] "GET /api/premiacao-caixa?page=6&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:32] "GET /api/premiacao-caixa?page=4&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:33] "GET /api/premiacao-caixa?page=7&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:33] "GET /api/premiacao-caixa?page=5&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:34] "GET /api/premiacao-caixa?page=6&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:34] "GET /api/premiacao-caixa?page=8&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:35] "GET /api/premiacao-caixa?page=7&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:35] "GET /api/premiacao-caixa?page=9&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:35] "GET /api/premiacao-caixa?page=8&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:35] "GET /api/premiacao-caixa?page=10&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:36] "GET /api/premiacao-caixa?page=9&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:36] "GET /api/premiacao-caixa?page=11&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:36] "GET /api/premiacao-caixa?page=10&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:36] "GET /api/premiacao-caixa?page=12&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:38] "GET /api/premiacao-caixa?page=13&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:38] "GET /api/premiacao-caixa?page=11&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:52] "GET /api/premiacao-caixa?page=14&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:52] "GET /api/premiacao-caixa?page=12&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:52] "GET /api/premiacao-caixa?page=15&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:54] "GET /api/premiacao-caixa?page=13&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:54] "GET /api/premiacao-caixa?page=16&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:55] "GET /api/premiacao-caixa?page=14&size=200 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:56] "GET /analise/escolha-visual/ HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:57] "GET /api/ranking-uf-pagamentos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:59] "GET /analise/escolha-visual/static/analise_escolha_visual.css?v=20260316seqposs6 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:59] "GET /analise/escolha-visual/static/analise_escolha_visual.js?v=20261214pos3 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:59] "GET /analise/api/inteligentes/assets/tubular.css?v=20261001v1 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:01:59] "GET /analise/escolha-visual/static/analise_escolha_estatisticas.js?v=20261208rota HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:02:00] "GET /analise/escolha-visual/static/analise_escolha_visualizacao.js?v=20261214pos2 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:02:00] "GET /analise/escolha-visual/static/analise_escolha_sequencias.js?v=20260316seqposs6 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:02:00] "GET /analise/api/inteligentes/assets/tubular.js?v=20261115v1 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:02:04] "GET /analise/api/escolha-visual/sorteios?ordem=desc&limite=0&base=geral HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:03:58] "POST /modelos/api/backtesting HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:04:35] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:05:11] "GET /analise/api/escolha-visual/sequencias-consecutivas?base=geral HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:05:22] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:23:18] "GET /analise/api/escolha-visual/sequencias-consecutivas?base=geral HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:23:46] "GET /analise/api/escolha-visual/sequencias-consecutivas/possiveis?base=geral HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:27:57] "POST /modelos/api/backtesting HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:28:05] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:28:16] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+
+--- iniciando 2026-12-16 11:31:03 ---
+===========================================================
+[OK] Servidor Lotomania rodando na porta 5154
+[URL] Acesse:      http://localhost:5154
+[URL] Análise:     http://localhost:5154/analise/
+[URL] Modelos:     http://localhost:5154/modelos/
+[URL] Conferência: http://localhost:5154/central-conferencias/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5154
+ * Running on http://10.0.0.10:5154
+Press CTRL+C to quit
+127.0.0.1 - - [16/Dec/2026 11:31:18] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:33:22] "POST /modelos/api/backtesting HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:33:28] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:33:29] "GET /analise/api/escolha-visual/sequencias-consecutivas?base=geral HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:33:36] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:54:56] "POST /modelos/api/backtesting HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:54:58] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:54:59] "GET /analise/api/escolha-visual/sequencias-consecutivas?base=geral HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 11:55:01] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+
+--- iniciando 2026-12-16 13:17:54 ---
+===========================================================
+[OK] Servidor Lotomania rodando na porta 5154
+[URL] Acesse:      http://localhost:5154
+[URL] Análise:     http://localhost:5154/analise/
+[URL] Modelos:     http://localhost:5154/modelos/
+[URL] Conferência: http://localhost:5154/central-conferencias/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5154
+ * Running on http://10.0.0.10:5154
+Press CTRL+C to quit
+127.0.0.1 - - [16/Dec/2026 13:18:27] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 13:18:28] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:29:41] "POST /modelos/api/backtesting HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:29:55] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:30:02] "GET /analise/api/escolha-visual/sequencias-consecutivas?base=geral HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:30:16] "GET /analise/api/inteligentes/catalogo-padroes HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:02:51] "GET /desdobramento/?aba=geracao HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:00] "GET /desdobramento/?aba=geracao HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:01] "GET /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:01] "GET /desdobramento/api/desdobramentos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:01] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [16/Dec/2026 18:03:02] "POST /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:03] "GET /desdobramento/api/sugestoes-colunas HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:04] "GET /analise/api/ultimos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:24] "GET /desdobramento/api/geracao-padrao HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:36] "GET /analise/api/resumo-geral/concurso HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:43] "POST /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:43] "GET /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:03:44] "POST /desdobramento/api/geracao-padrao/gastos HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:06:41] "POST /desdobramento/api/geracao-padrao HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:06:41] "POST /desdobramento/api/geracao-padrao/historico HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:06:42] "GET /analise/api/resumo-geral/concurso?concurso=3012 HTTP/1.1" 404 -
+127.0.0.1 - - [16/Dec/2026 18:11:52] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:53] "GET /static/cc/js/conversor-apostas.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:53] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:53] "GET /static/cc/js/concursos-disponiveis.js?v=14 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:53] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:54] "GET /static/cc/js/conferencia-resultados-ui.js?v=41 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:54] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:54] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:54] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:55] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=3012 HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:55] "POST /central-conferencias/api/conferencia-apostas/salvar HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:58] "POST /central-conferencias/api/conferencia-apostas/salvar HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:58] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 18:11:58] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=especifico&concurso=3012 HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:21] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:22] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:22] "GET /static/cc/js/conversor-apostas.js HTTP/1.1" 304 -
+127.0.0.1 - - [17/Dec/2026 08:16:22] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 304 -
+127.0.0.1 - - [17/Dec/2026 08:16:22] "GET /static/cc/js/conferencia-resultados-ui.js?v=41 HTTP/1.1" 304 -
+127.0.0.1 - - [17/Dec/2026 08:16:22] "GET /static/cc/js/concursos-disponiveis.js?v=14 HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:22] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 304 -
+127.0.0.1 - - [17/Dec/2026 08:16:23] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [17/Dec/2026 08:16:23] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:23] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:23] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:24] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=3012 HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:24] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:25] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=todos HTTP/1.1" 200 -
+D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'servicebus2.caixa.gov.br'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+127.0.0.1 - - [17/Dec/2026 08:16:27] "POST /central-conferencias/api/conferencia-apostas/processar/2986 HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:28] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:16:28] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:35:46] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:35:47] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 08:37:12] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+
+--- iniciando 2026-12-17 13:06:56 ---
+===========================================================
+[OK] Servidor Lotomania rodando na porta 5154
+[URL] Acesse:      http://localhost:5154
+[URL] Análise:     http://localhost:5154/analise/
+[URL] Modelos:     http://localhost:5154/modelos/
+[URL] Conferência: http://localhost:5154/central-conferencias/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5154
+ * Running on http://10.0.0.10:5154
+Press CTRL+C to quit
+127.0.0.1 - - [17/Dec/2026 13:07:03] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:04] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:11] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:11] "GET /static/cc/js/concursos-disponiveis.js?v=15 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:11] "GET /static/cc/js/conferencia-resultados-ui.js?v=41 HTTP/1.1" 304 -
+127.0.0.1 - - [18/Dec/2026 06:16:11] "GET /static/cc/js/conversor-apostas.js HTTP/1.1" 304 -
+127.0.0.1 - - [18/Dec/2026 06:16:11] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 304 -
+127.0.0.1 - - [18/Dec/2026 06:16:11] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 304 -
+127.0.0.1 - - [18/Dec/2026 06:16:12] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [18/Dec/2026 06:16:12] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:12] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:12] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:12] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=3013 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:13] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'servicebus2.caixa.gov.br'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+127.0.0.1 - - [18/Dec/2026 06:16:14] "POST /central-conferencias/api/conferencia-apostas/processar/3012 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:15] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 06:16:15] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -

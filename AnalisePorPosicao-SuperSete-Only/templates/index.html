@@ -182,10 +182,6 @@
                 7 colunas · dígitos 0-9 · probabilidade 1 em 10.000.000 · análise posicional independente por coluna
             </p>
         </div>
-        <button class="btn text-dark fw-bold px-4" style="background:var(--accent);border-radius:20px;" id="btnSync"
-            onclick="sincronizar()">
-            <i class="fas fa-sync-alt me-2"></i>Sincronizar Dados
-        </button>
     </div>
 </div>
 
@@ -258,7 +254,7 @@
         <h6><i class="fas fa-lightbulb me-2"></i>Dica Estratégica</h6>
         <div class="tip-step">
             <div class="tip-num">1</div>
-            <div class="tip-text">Sincronize a base com os últimos concursos oficiais da Caixa.</div>
+            <div class="tip-text">A base sincroniza sozinha ao abrir; force pelo card Base de Dados se precisar.</div>
         </div>
         <div class="tip-step">
             <div class="tip-num">2</div>
@@ -325,17 +321,20 @@
     </div>
 
     <div class="col-md-6 col-lg-3">
-        <a class="route-card" href="/">
+        <div class="route-card" style="cursor:default;">
             <div class="route-icon">🔄</div>
-            <div class="route-title">Sincronizar Dados</div>
-            <div class="route-desc">Mantém o banco atualizado com todos os concursos oficiais via API da Caixa.</div>
-            <div class="mt-2">
-                <span class="badge" style="background:var(--accent-light);color:var(--primary);font-size:.7rem;">API
-                    Caixa</span>
-                <span class="badge"
-                    style="background:var(--accent-light);color:var(--primary);font-size:.7rem;">Automático</span>
+            <div class="route-title">Base de Dados</div>
+            <div class="route-desc mb-2">Ao abrir, importa os concursos faltantes da API Caixa. Use o botão para forçar.</div>
+            <div id="statusBanco" class="alert alert-warning py-1 small mb-2">Verificando base...</div>
+            <div class="progress mb-2 d-none" id="syncProgressWrap" style="height:8px;">
+                <div class="progress-bar bg-success" id="syncProgressBar" style="width:0%"></div>
             </div>
-        </a>
+            <button class="btn w-100 fw-bold" id="btnSyncMain" style="background:var(--accent);color:#1a2600;"
+                onclick="sincronizar()">
+                <i class="fas fa-cloud-download-alt me-2"></i>Sincronizar histórico completo
+            </button>
+            <div id="syncLog" class="mt-2" style="font-size:.75rem;"></div>
+        </div>
     </div>
 </div>
 
@@ -345,25 +344,75 @@
 
 {% block scripts %}
 <script>
+    async function carregarStatusBanco() {
+        const box = document.getElementById('statusBanco');
+        const progWrap = document.getElementById('syncProgressWrap');
+        const progBar = document.getElementById('syncProgressBar');
+        const log = document.getElementById('syncLog');
+        if (!box) return null;
+        try {
+            const r = await fetch('/api/status-banco');
+            const d = await r.json();
+            if (d.status !== 'success') throw new Error(d.message || `HTTP ${r.status}`);
+            const api = d.ultimo_concurso_api || '—';
+            if (d.completo) {
+                box.className = 'alert alert-success py-1 small mb-2';
+                box.innerHTML = `<strong>Base completa:</strong> ${d.total_registros.toLocaleString()} concursos (1 a ${api}).`;
+                if (progWrap && progBar) { progWrap.classList.remove('d-none'); progBar.style.width = '100%'; }
+                if (log) log.innerHTML = '';
+            } else {
+                box.className = 'alert alert-warning py-1 small mb-2';
+                const alvo = d.alvo_sincronizacao || api || d.concurso_maximo;
+                let txt = `<strong>Atenção:</strong> ${d.total_registros.toLocaleString()} gravados; alvo #${alvo}. `
+                    + `Faltam <strong>${(d.concursos_faltantes || 0).toLocaleString()}</strong>.`;
+                if (d.api_offline) txt += ` <span class="text-danger">(API Caixa indisponível.)</span>`;
+                txt += ` A sincronização inicia automaticamente; use o botão abaixo se precisar forçar.`;
+                box.innerHTML = txt;
+                if (progWrap) progWrap.classList.add('d-none');
+                if (log) log.innerHTML = '';
+            }
+            return d;
+        } catch (e) {
+            box.className = 'alert alert-danger py-1 small mb-2';
+            box.textContent = 'Erro ao verificar base: ' + e.message;
+            return null;
+        }
+    }
+
     async function sincronizar() {
-        const btn = document.getElementById('btnSync');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sincronizando...';
+        const btn2 = document.getElementById('btnSyncMain');
+        const log = document.getElementById('syncLog');
+        const progWrap = document.getElementById('syncProgressWrap');
+        const progBar = document.getElementById('syncProgressBar');
+        if (btn2) {
+            btn2.disabled = true;
+            btn2.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sincronizando...';
+        }
+        if (progWrap) progWrap.classList.remove('d-none');
+        if (progBar) progBar.style.width = '30%';
+        if (log) log.innerHTML = '<i class="fas fa-spinner fa-spin me-2 text-warning"></i>Baixando da API Caixa...';
         try {
             const r = await fetch('/api/sincronizar', { method: 'POST' });
             const d = await r.json();
-            Swal.fire({
-                icon: d.status === 'error' ? 'error' : 'success',
-                title: d.status === 'error' ? 'Erro' : (d.status === 'info' ? 'Info' : 'Concluído'),
-                text: d.message,
-                timer: 3000,
-                showConfirmButton: false,
-            }).then(() => { if (d.news > 0) location.reload(); else carregarUltimos(); });
+            if (d.status === 'error') throw new Error(d.message || 'Falha na sincronização');
+            if (progBar) progBar.style.width = '100%';
+            if (log) {
+                const cls = d.status === 'info' ? 'text-muted' : 'text-success';
+                log.innerHTML = `<span class="${cls}"><i class="fas fa-cloud-download-alt me-1"></i>${d.message}</span>`;
+                if (d.news > 0) {
+                    log.innerHTML += `<br><span class="text-success fw-bold">Total importado nesta sessão: ${d.news}</span>`;
+                }
+            }
+            await carregarStatusBanco();
+            await carregarUltimos();
+            if (d.news > 0) location.reload();
         } catch (e) {
-            Swal.fire('Erro', 'Falha na conexão com o servidor.', 'error');
+            if (log) log.innerHTML = `<span class="text-danger">${e.message}</span>`;
         } finally {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-sync-alt me-2"></i>Sincronizar Dados';
+            if (btn2) {
+                btn2.disabled = false;
+                btn2.innerHTML = '<i class="fas fa-cloud-download-alt me-2"></i>Sincronizar histórico completo';
+            }
         }
     }
 
@@ -372,6 +421,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+        const status = await carregarStatusBanco();
+        if (status && !status.completo) await sincronizar();
         await carregarUltimos();
     });
 </script>

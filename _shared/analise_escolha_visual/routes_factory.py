@@ -177,18 +177,50 @@ def register_analise_escolha_visual(analise_bp: Blueprint, modality_key: str) ->
         except Exception as e:
             return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+    @analise_bp.route("/api/escolha-visual/sequencias-consecutivas/possiveis")
+    def api_escolha_visual_seq_possiveis():
+        try:
+            base = request.args.get("base", "geral")
+            out = seq_consec.analisar_possiveis(modality_key, base_estatistica=base)
+            return jsonify(out), (200 if out.get("sucesso") else 400)
+        except Exception as e:
+            return jsonify({"sucesso": False, "erro": str(e)}), 500
+
     @analise_bp.route("/api/escolha-visual/sequencias-consecutivas/gerar", methods=["POST"])
     def api_escolha_visual_seq_consecutivas_gerar():
         try:
             data = request.get_json(silent=True) or {}
-            out = seq_consec.gerar(
-                modality_key,
-                quantidades=data.get("quantidades") or {},
-                qtd_dezenas=int(data.get("qtd_dezenas") or 0),
-                permitir_multiplas=bool(data.get("permitir_multiplas", True)),
-                base_estatistica=str(data.get("base") or "geral"),
-                seed=data.get("seed"),
-            )
+            criterio = str(data.get("criterio") or "classico").strip().lower()
+            seed = data.get("seed")
+            if seed is not None and seed != "":
+                try:
+                    seed = int(seed)
+                except (TypeError, ValueError):
+                    seed = None
+            else:
+                seed = None
+            if criterio in ("ultimos_padroes", "ultimos", "padroes_n"):
+                out = seq_consec.gerar_por_ultimos_padroes(
+                    modality_key,
+                    quantidade=int(data.get("quantidade") or data.get("n") or 0),
+                    qtd_dezenas=int(data.get("qtd_dezenas") or 0),
+                    base_estatistica=str(data.get("base") or "geral"),
+                    seed=seed,
+                    distanciamento=bool(data.get("distanciamento", True)),
+                    k_dist=int(data.get("k_dist") or data.get("k") or 1),
+                    limite_min=int(data.get("limite_min") or 60),
+                    overlap_max=int(data.get("overlap_max") or 4),
+                    candidatas=int(data.get("candidatas") or 1000),
+                )
+            else:
+                out = seq_consec.gerar(
+                    modality_key,
+                    quantidades=data.get("quantidades") or {},
+                    qtd_dezenas=int(data.get("qtd_dezenas") or 0),
+                    permitir_multiplas=bool(data.get("permitir_multiplas", True)),
+                    base_estatistica=str(data.get("base") or "geral"),
+                    seed=seed,
+                )
             return jsonify(out), (200 if out.get("sucesso") else 400)
         except Exception as e:
             return jsonify({"sucesso": False, "erro": str(e)}), 500

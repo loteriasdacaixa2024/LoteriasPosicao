@@ -21,7 +21,7 @@
   body.is-embed #evStatContent > section:nth-child(n+3) { display: none !important; }
 </style>
 {% endif %}
-<link rel="stylesheet" href="/analise/escolha-visual/static/analise_escolha_visual.css?v=20260316seqposs1">
+<link rel="stylesheet" href="/analise/escolha-visual/static/analise_escolha_visual.css?v=20260316seqposs6">
 <div class="container-fluid py-3" id="ev-root"
      data-modality-key="{{ modality_key }}"
      data-api="{{ api_base }}"
@@ -660,24 +660,66 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card shadow-sm mb-2">
-                        <div class="card-header py-2 d-flex flex-wrap align-items-center gap-2">
-                            <strong>Sequências possíveis</strong>
-                            <span class="small text-muted">consecutivas no volante</span>
-                            <select class="form-select form-select-sm ms-auto" id="evSeqPossFiltro" style="max-width:11rem" title="Filtrar por tamanho">
-                                <option value="0" selected>Todas</option>
-                                <option value="2">Duplas</option>
-                                <option value="3">Trincas</option>
-                                <option value="4">Quadras</option>
-                                <option value="5">Quinas</option>
-                                <option value="6">Senas</option>
-                                <option value="7">Heptetos</option>
-                            </select>
-                            <span class="badge bg-light text-dark border" id="evSeqPossInfo">—</span>
+                    <div class="card shadow-sm mb-2" id="evSeqPossCard">
+                        <div class="card-header py-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <strong>Sequências possíveis</strong>
+                                <span class="small text-muted">consecutivas no volante</span>
+                                <select class="form-select form-select-sm ms-auto" id="evSeqPossFiltro" style="max-width:11rem" title="Filtrar por tamanho da modalidade">
+                                    <option value="0" selected>Todas</option>
+                                </select>
+                                <span class="badge bg-light text-dark border" id="evSeqPossInfo">—</span>
+                            </div>
+                            <div class="ev-seq-poss-modos" role="group" aria-label="Modo de contagem">
+                                <button type="button" class="ev-seq-poss-modo is-ativo" data-modo="contida" id="evSeqModoContida"
+                                        aria-pressed="true"
+                                        title="Conta sempre que a sequência aparece no resultado, mesmo dentro de uma maior. Ex.: 05 06 07 conta como 05 06, 06 07 e 05 06 07.">
+                                    Contida <span class="ev-seq-poss-help" aria-hidden="true">ⓘ</span>
+                                </button>
+                                <button type="button" class="ev-seq-poss-modo" data-modo="exata" id="evSeqModoExata"
+                                        aria-pressed="false"
+                                        title="Conta só se a sequência é um bloco isolado, sem vizinhos consecutivos. Ex.: 05 06 07 conta só como trinca, não como dupla.">
+                                    Exata <span class="ev-seq-poss-help" aria-hidden="true">ⓘ</span>
+                                </button>
+                            </div>
+                            <p class="ev-seq-poss-legenda small mb-0 mt-2" id="evSeqPossLegenda">
+                                Contida: conta sempre que a sequência aparece no resultado (inclusive dentro de uma maior).
+                            </p>
+                            <p class="ev-seq-poss-aviso small mb-0 mt-1">Os sorteios são aleatórios. Estas estatísticas descrevem o histórico e não aumentam a chance de acerto.</p>
                         </div>
-                        <div class="card-body" id="evSeqPossBody">
-                            <p class="small text-muted mb-0">Carregando…</p>
+                        <div class="card-body p-0">
+                            <div id="evSeqPossLoading" class="text-center py-3 text-muted" style="display:none">
+                                <div class="spinner-border spinner-border-sm text-primary"></div>
+                                <p class="mt-2 small mb-0">Calculando histórico…</p>
+                            </div>
+                            <div id="evSeqPossErro" class="alert alert-danger m-2 py-2" style="display:none"></div>
+                            <div class="table-responsive" style="max-height:36rem;overflow:auto">
+                                <table class="table table-sm mb-0 ev-seq-table ev-seq-poss-table" id="evSeqPossTabela">
+                                    <thead>
+                                        <tr>
+                                            <th><button type="button" class="ev-seq-sort" data-table="possiveis" data-sort="nome">Tipo <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="possiveis" data-sort="texto">Sequência <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="possiveis" data-sort="vezes">Vezes <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="possiveis" data-sort="ultimo_concurso">Último <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="possiveis" data-sort="atraso_atual">Atraso <span class="ev-seq-ind">↕</span></button></th>
+                                            <th><button type="button" class="ev-seq-sort" data-table="possiveis" data-sort="diff_pct">Obs × Esp <span class="ev-seq-ind">↕</span></button></th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="evSeqPossBody">
+                                        <tr><td colspan="7" class="text-muted text-center">Clique em Atualizar análise.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="evSeqPossResumo" class="ev-seq-poss-resumo px-2 pt-2 pb-2"></div>
                         </div>
+                    </div>
+                    <div class="offcanvas offcanvas-end" tabindex="-1" id="evSeqPossPainel" aria-labelledby="evSeqPossPainelTitulo">
+                        <div class="offcanvas-header">
+                            <h2 class="offcanvas-title h5 mb-0" id="evSeqPossPainelTitulo">Sequência</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+                        </div>
+                        <div class="offcanvas-body" id="evSeqPossPainelBody"></div>
                     </div>
                 </div>
 
@@ -685,6 +727,20 @@
                     <div class="card shadow-sm mb-3">
                         <div class="card-header fw-bold py-2">Gerador por sequências</div>
                         <div class="card-body">
+                            <p class="small text-muted mb-2" id="evSeqAvisoLegal">
+                                Os sorteios são aleatórios e independentes. Este critério organiza as apostas pelo histórico e não aumenta a chance de acerto.
+                            </p>
+                            <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Critério do gerador">
+                                <button type="button" class="btn btn-outline-secondary ev-seq-criterio is-ativo" data-criterio="ultimos_padroes" aria-pressed="true"
+                                        title="Padrão dos últimos concursos. Usa a Situação de cada concurso e as dezenas que não saíram.">
+                                    Padrão dos últimos N
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary ev-seq-criterio" data-criterio="classico" aria-pressed="false"
+                                        title="Gerador clássico por tipo (Duplas, Trincas…).">
+                                    Clássico por tipo
+                                </button>
+                            </div>
+
                             <div class="row g-2 align-items-end mb-3">
                                 <div class="col-auto">
                                     <label class="form-label small mb-1" for="evSeqQtdDez">Dezenas</label>
@@ -692,12 +748,22 @@
                                            min="{{ pick_min }}" max="{{ pick_max }}" value="{{ pick_default }}"
                                            style="width:4.5rem">
                                 </div>
-                                <div class="col-auto form-check mt-4">
+                                <div class="col-auto" id="evSeqWrapN">
+                                    <label class="form-label small mb-1" for="evSeqNApostas"
+                                           title="Quantidade de apostas. Cada uma replica a Situação de um dos N últimos concursos.">
+                                        Quantidade de apostas (N)
+                                    </label>
+                                    <input type="number" class="form-control form-control-sm" id="evSeqNApostas"
+                                           min="1" max="200" value="10" style="width:5rem"
+                                           title="Padrão dos últimos concursos.">
+                                </div>
+                                <div class="col-auto form-check mt-4" id="evSeqWrapMulti">
                                     <input class="form-check-input" type="checkbox" id="evSeqMulti" checked>
                                     <label class="form-check-label small" for="evSeqMulti">Permitir várias sequências na mesma aposta</label>
                                 </div>
                             </div>
-                            <div class="row g-2 mb-3" id="evSeqQtds">
+
+                            <div class="row g-2 mb-3" id="evSeqQtds" hidden>
                                 <div class="col-6 col-md-4 col-lg-2">
                                     <label class="form-label small mb-1">Duplas</label>
                                     <input type="number" class="form-control form-control-sm ev-seq-qtd" data-tipo="dupla" min="0" max="200" value="10">
@@ -723,6 +789,42 @@
                                     <input type="number" class="form-control form-control-sm ev-seq-qtd" data-tipo="setima" min="0" max="200" value="0">
                                 </div>
                             </div>
+
+                            <div class="border rounded p-2 mb-3" id="evSeqDistBox">
+                                <div class="d-flex flex-wrap align-items-center gap-3">
+                                    <div class="form-check mb-0">
+                                        <input class="form-check-input" type="checkbox" id="evSeqDist" checked
+                                               title="Distanciamento: mede o quanto a aposta difere do perfil do último resultado.">
+                                        <label class="form-check-label small" for="evSeqDist"
+                                               title="Distanciamento: mede o quanto a aposta difere do perfil do último resultado.">
+                                            Distanciamento do último resultado
+                                        </label>
+                                    </div>
+                                    <div>
+                                        <label class="form-label small mb-0" for="evSeqDistK"
+                                               title="Padrão evitado: a aposta não repete o padrão, os gaps nem a soma do último concurso.">Janela K</label>
+                                        <input type="number" class="form-control form-control-sm" id="evSeqDistK"
+                                               min="1" max="3" value="1" style="width:4rem"
+                                               title="Padrão evitado: a aposta não repete o padrão, os gaps nem a soma do último concurso.">
+                                    </div>
+                                    <div>
+                                        <label class="form-label small mb-0" for="evSeqDistLim"
+                                               title="Distanciamento: mede o quanto a aposta difere do perfil do último resultado.">Limite mín.</label>
+                                        <input type="number" class="form-control form-control-sm" id="evSeqDistLim"
+                                               min="0" max="100" value="60" style="width:4.5rem">
+                                    </div>
+                                    <div>
+                                        <label class="form-label small mb-0" for="evSeqSeed">Semente (opcional)</label>
+                                        <input type="number" class="form-control form-control-sm" id="evSeqSeed"
+                                               style="width:6rem" placeholder="auto">
+                                    </div>
+                                </div>
+                                <p class="small text-muted mb-0 mt-1">
+                                    Universo: <span title="Dezenas que não saíram — as mesmas do Resumo dos Resultados (último concurso).">dezenas que não saíram</span>
+                                    do último concurso · complemento sinalizado se necessário.
+                                </p>
+                            </div>
+
                             <div class="d-flex flex-wrap gap-2">
                                 <button type="button" class="btn btn-sm fw-bold text-white" id="evSeqBtnGerar"
                                         style="background:var(--primary);border-color:var(--primary)">
@@ -741,7 +843,7 @@
                                     <i class="fas fa-download"></i> Exportar TXT
                                 </button>
                             </div>
-                            <p class="small text-muted mt-2 mb-0" id="evSeqGerStatus">Configure as quantidades e gere.</p>
+                            <p class="small text-muted mt-2 mb-0" id="evSeqGerStatus">Escolha o critério e gere.</p>
                         </div>
                     </div>
                     <div id="evSeqAvisos" class="mb-2"></div>
@@ -766,7 +868,7 @@
 <script src="/analise/escolha-visual/static/analise_escolha_estatisticas.js?v=20261208rota"></script>
 <script src="/analise/escolha-visual/static/analise_escolha_visualizacao.js?v=20261214pos2"></script>
 {% if tem_seq_consecutivas %}
-<script src="/analise/escolha-visual/static/analise_escolha_sequencias.js?v=20260316seqposs1"></script>
+<script src="/analise/escolha-visual/static/analise_escolha_sequencias.js?v=20260316seqposs6"></script>
 {% endif %}
 <script src="/analise/api/inteligentes/assets/tubular.js?v=20261115v1"></script>
 {% endblock %}

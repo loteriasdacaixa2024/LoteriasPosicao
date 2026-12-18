@@ -720,6 +720,73 @@
         .cruz-card .cruz-cada { color: #c45c12; }
         .cruz-card .cruz-jogos { color: #6b5710; }
 
+        .seq-dist {
+            border-top: 1px solid rgba(192, 139, 0, 0.22);
+            background: color-mix(in srgb, var(--mod-primary, #c08b00) 6%, #fff);
+            padding: 0.75rem 1rem 0.9rem;
+        }
+        .seq-dist-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.45rem 0.75rem;
+            margin-bottom: 0.4rem;
+        }
+        .seq-dist-head strong {
+            font-size: 0.9rem;
+            color: var(--mod-primary, #6b5710);
+        }
+        .seq-dist-tempero {
+            font-size: 0.78rem;
+            color: #5c564c;
+        }
+        .seq-dist-tempero .num-dir {
+            display: inline-block;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+        }
+        .seq-dist-link {
+            font-size: 0.75rem;
+            margin-left: auto;
+        }
+        .seq-dist-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.78rem;
+            margin: 0;
+        }
+        .seq-dist-table thead th {
+            background: color-mix(in srgb, var(--mod-primary, #c08b00) 78%, #1a0a00);
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+            padding: 0.28rem 0.4rem;
+            white-space: nowrap;
+        }
+        .seq-dist-table tbody td {
+            text-align: center;
+            padding: 0.22rem 0.4rem;
+            border-bottom: 1px solid #eee;
+            background: #fff;
+            font-variant-numeric: tabular-nums;
+            vertical-align: middle;
+        }
+        .seq-dist-table tbody tr:nth-child(even) td {
+            background: #faf7f2;
+        }
+        .seq-dist-table .num-dir {
+            display: inline-block;
+            text-align: right;
+            min-width: 2.4rem;
+        }
+        .seq-dist-vazia {
+            font-size: 0.78rem;
+            color: #8a8175;
+            margin: 0;
+        }
+
         .cruz-card .cruz-diag-resumo {
             margin: 0.12rem 0 0.2rem;
             font-size: 0.62rem;
@@ -1796,6 +1863,141 @@
             div.appendChild(block);
             CRUZ[mod_id] = { modo: 'freq', sel: new Set(), porPadrao: {}, data: null, block };
             carregarCruzamento(mod_id);
+            anexarSeqDistribuicao(div, mod_id);
+        }
+
+        const SEQ_DIST = {};
+
+        function fmtPctBr(p) {
+            const n = Number(p);
+            if (!Number.isFinite(n)) return '—';
+            return `${Math.round(n)}%`;
+        }
+
+        function temperoSeq(data) {
+            const pct = fmtPctBr(data.percentual_com_sequencia);
+            const com = Number(data.concursos_com_sequencia) || 0;
+            const total = Number(data.total_concursos) || 0;
+            let mais = '—';
+            const bloco2 = (data.por_tamanho && data.por_tamanho['2']) || {};
+            const top = (bloco2.sequencias_lista || [])[0];
+            if (top && top.texto) {
+                mais = `${top.texto} (${Number(top.ocorrencias) || 0}×)`;
+            }
+            return `<span class="seq-dist-tempero">`
+                + `<span class="num-dir">${escHtml(pct)}</span> com sequência`
+                + ` · <span class="num-dir">${escHtml(String(com))}/${escHtml(String(total))}</span> concursos`
+                + ` · Dupla mais comum: <span class="num-dir">${escHtml(mais)}</span>`
+                + `</span>`;
+        }
+
+        function renderSeqDistribuicao(mod_id) {
+            const st = SEQ_DIST[mod_id];
+            if (!st || !st.block) return;
+            const temperoEl = st.block.querySelector('.seq-dist-tempero-wrap');
+            const corpo = st.block.querySelector('.seq-dist-corpo');
+            if (!corpo) return;
+            if (st.erro) {
+                if (temperoEl) temperoEl.innerHTML = '';
+                corpo.innerHTML = `<p class="seq-dist-vazia mb-0">${escHtml(st.erro)}</p>`;
+                return;
+            }
+            const data = st.data;
+            if (!data) {
+                corpo.innerHTML = `<p class="seq-dist-vazia mb-0">Carregando distribuição…</p>`;
+                return;
+            }
+            if (temperoEl) temperoEl.innerHTML = temperoSeq(data);
+            const resumo = (Array.isArray(data.resumo) ? data.resumo : [])
+                .filter((r) => (Number(r.ocorrencias) || 0) > 0 || (Number(r.concursos_com) || 0) > 0);
+            if (!resumo.length) {
+                corpo.innerHTML = `<p class="seq-dist-vazia mb-0">Sem sequências neste histórico.</p>`;
+                return;
+            }
+            corpo.innerHTML = `
+                <div class="table-responsive">
+                    <table class="seq-dist-table" aria-label="Distribuição por tamanho das sequências">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Ocorrências</th>
+                                <th>Concursos</th>
+                                <th>% concursos</th>
+                                <th>Seq. distintas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${resumo.map((r) => `
+                                <tr>
+                                    <td><span class="num-dir" data-col="tipo">${escHtml(r.nome || '')}</span></td>
+                                    <td><span class="num-dir" data-col="ocor">${escHtml(String(r.ocorrencias ?? 0))}</span></td>
+                                    <td><span class="num-dir" data-col="conc">${escHtml(String(r.concursos_com ?? 0))}</span></td>
+                                    <td><span class="num-dir" data-col="pct">${escHtml(fmtPctBr(r.percentual_concursos))}</span></td>
+                                    <td><span class="num-dir" data-col="dist">${escHtml(String(r.sequencias_distintas ?? 0))}</span></td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
+            igualarLargurasNumDir(corpo);
+        }
+
+        function igualarLargurasNumDir(root) {
+            if (!root) return;
+            const cols = {};
+            root.querySelectorAll('.num-dir[data-col]').forEach((el) => {
+                const k = el.getAttribute('data-col');
+                if (!k) return;
+                el.style.minWidth = '';
+                const w = Math.ceil(el.getBoundingClientRect().width);
+                cols[k] = Math.max(cols[k] || 0, w);
+            });
+            Object.entries(cols).forEach(([k, w]) => {
+                if (w <= 0) return;
+                root.querySelectorAll(`.num-dir[data-col="${k}"]`).forEach((el) => {
+                    el.style.minWidth = `${w}px`;
+                });
+            });
+        }
+
+        async function carregarSeqDistribuicao(mod_id) {
+            const st = SEQ_DIST[mod_id];
+            if (!st) return;
+            if (mod_id === 'supersete') {
+                st.erro = 'Sequências consecutivas não se aplicam ao Super Sete (colunas).';
+                renderSeqDistribuicao(mod_id);
+                return;
+            }
+            try {
+                const res = await fetch(`/m/${mod_id}/analise/api/escolha-visual/sequencias-consecutivas?base=geral`);
+                const data = await res.json();
+                if (!data.sucesso) throw new Error(data.erro || 'Distribuição indisponível.');
+                st.data = data;
+                st.erro = null;
+                renderSeqDistribuicao(mod_id);
+            } catch (e) {
+                st.data = null;
+                st.erro = e.message || String(e);
+                renderSeqDistribuicao(mod_id);
+            }
+        }
+
+        function anexarSeqDistribuicao(div, mod_id) {
+            if (!div || div.querySelector('.seq-dist')) return;
+            const block = document.createElement('div');
+            block.className = 'seq-dist';
+            block.dataset.mod = mod_id;
+            const href = modalityPublicUrl(mod_id, '/analise/escolha-visual/?aba=sequencias');
+            block.innerHTML = `
+                <div class="seq-dist-head">
+                    <strong>Distribuição por tamanho · sequências</strong>
+                    <span class="seq-dist-tempero-wrap"></span>
+                    <a class="seq-dist-link" href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">Abrir Escolha Visual</a>
+                </div>
+                <div class="seq-dist-corpo"><p class="seq-dist-vazia mb-0">Carregando distribuição…</p></div>
+            `;
+            div.appendChild(block);
+            SEQ_DIST[mod_id] = { data: null, erro: null, block };
+            carregarSeqDistribuicao(mod_id);
         }
 
         document.addEventListener('click', (e) => {

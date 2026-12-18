@@ -31,7 +31,7 @@ async function carregarStatusBanco() {
                 + `mas o intervalo vai até <strong>#${alvo}</strong>. `
                 + `Faltam <strong>${d.concursos_faltantes.toLocaleString()}</strong> concursos no meio do histórico.`;
             if (d.api_offline) txt += ` <span class="text-danger">(API Caixa indisponível agora — tente de novo.)</span>`;
-            txt += ` Clique em <strong>Sincronizar</strong> abaixo.`;
+            txt += ` A sincronização inicia automaticamente ao abrir; use o botão abaixo se precisar forçar.`;
             box.innerHTML = txt;
             if (progWrap) progWrap.classList.add('d-none');
             if (log) log.innerHTML = '';
@@ -45,9 +45,9 @@ async function carregarStatusBanco() {
 }
 
 async function sincronizar() {
-    const btn = document.getElementById('btnSync'), btn2 = document.getElementById('btnSyncMain'), log = document.getElementById('syncLog');
+    const btn2 = document.getElementById('btnSyncMain'), log = document.getElementById('syncLog');
     const progWrap = document.getElementById('syncProgressWrap'), progBar = document.getElementById('syncProgressBar');
-    [btn, btn2].forEach(b => { if (b) { b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sincronizando...'; } });
+    if (btn2) { btn2.disabled = true; btn2.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sincronizando...'; }
     progWrap.classList.remove('d-none');
     let continuar = true, totalImportado = 0, faltantesInicial = 0;
     try {
@@ -77,14 +77,10 @@ async function sincronizar() {
     } catch (e) {
         log.innerHTML = `<span class="text-danger">${e.message}</span>`;
     } finally {
-        [btn, btn2].forEach(b => {
-            if (b) {
-                b.disabled = false;
-                b.innerHTML = b.id === 'btnSync'
-                    ? '<i class="fas fa-satellite-dish me-1"></i>Sincronizar Dados'
-                    : '<i class="fas fa-cloud-download-alt me-2"></i>Sincronizar histórico completo';
-            }
-        });
+        if (btn2) {
+            btn2.disabled = false;
+            btn2.innerHTML = '<i class="fas fa-cloud-download-alt me-2"></i>Sincronizar histórico completo';
+        }
     }
 }
 
@@ -96,4 +92,10 @@ async function carregarStats() {
             document.getElementById('statUltimo').textContent = '#' + (st.ultimo_concurso_api || st.concurso_maximo);
         }
     } catch (e) { }
+}
+
+
+/** Chamar no DOMContentLoaded da home após carregarStatusBanco. */
+async function autoSyncSeIncompleto(status) {
+    if (status && !status.completo) await sincronizar();
 }

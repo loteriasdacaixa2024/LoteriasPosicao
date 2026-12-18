@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""escopo=ultimo usa a maior pasta, não o último apurado no banco."""
+"""escopo=ultimo varre a maior pasta e inclui o último conferível se necessário."""
 import os
 import shutil
 import sys
@@ -32,14 +32,18 @@ class UltimoPastaTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.base, ignore_errors=True)
 
-    def test_ultimo_pasta_ignora_apurado_menor(self):
+    def _svc(self):
         svc = ConferenciaApostasFolderService.__new__(ConferenciaApostasFolderService)
         svc.cfg = self.cfg
         svc.Sorteo = mock.Mock()
         query = mock.Mock()
         query.filter.return_value.all.return_value = []
+        query.with_entities.return_value.scalar.return_value = 415
         svc.Sorteo.query = query
+        return svc
 
+    def test_ultimo_pasta_ignora_apurado_menor(self):
+        svc = self._svc()
         with mock.patch.object(svc, "pasta_base", return_value=self.base):
             with mock.patch.object(svc, "ultimo_concurso_apurado", return_value=396):
                 numeros = svc._numeros_pastas()
@@ -47,8 +51,16 @@ class UltimoPastaTest(unittest.TestCase):
                 self.assertEqual(svc.ultimo_concurso_pasta(numeros), 416)
                 self.assertEqual(svc.ultimo_concurso_apurado(numeros), 396)
                 lista = svc.listar_concursos_disponiveis(escopo="ultimo")
-                self.assertEqual(len(lista), 1)
-                self.assertEqual(lista[0]["numero_concurso"], 416)
+                nums = [c["numero_concurso"] for c in lista]
+                self.assertEqual(nums[0], 416)
+                self.assertIn(396, nums)
+
+    def test_ultimo_sozinho_quando_ja_tem_resultado(self):
+        svc = self._svc()
+        with mock.patch.object(svc, "pasta_base", return_value=self.base):
+            with mock.patch.object(svc, "ultimo_concurso_apurado", return_value=416):
+                lista = svc.listar_concursos_disponiveis(escopo="ultimo")
+                self.assertEqual([c["numero_concurso"] for c in lista], [416])
 
 
 if __name__ == "__main__":

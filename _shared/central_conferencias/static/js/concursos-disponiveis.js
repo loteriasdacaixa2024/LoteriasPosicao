@@ -27,17 +27,38 @@
     function aplicarEscopoLocal(data, escopo, concursoEspecifico) {
         const lista = data.concursos || [];
         if (escopo === 'ultimo') {
-            // Lista já vem do maior para o menor número de pasta.
-            const alvo = lista[0];
-            const concursos = alvo ? [alvo] : [];
+            // Maior pasta sempre; se ela não tem resultado, inclui o último conferível.
+            const porNumero = new Map(lista.map(c => [Number(c.numero_concurso), c]));
+            const ultimoPasta = data.ultimo_pasta != null
+                ? Number(data.ultimo_pasta)
+                : (lista[0] ? Number(lista[0].numero_concurso) : null);
+            const ultimoConf = data.ultimo_conferivel != null
+                ? Number(data.ultimo_conferivel)
+                : (data.ultimo_apurado != null ? Number(data.ultimo_apurado) : null);
+            const concursos = [];
+            if (ultimoPasta != null && porNumero.has(ultimoPasta)) {
+                concursos.push(porNumero.get(ultimoPasta));
+            }
+            if (ultimoConf != null && ultimoConf !== ultimoPasta && porNumero.has(ultimoConf)) {
+                concursos.push(porNumero.get(ultimoConf));
+            }
+            if (!concursos.length && lista[0]) concursos.push(lista[0]);
+            let mensagem = null;
+            if (!concursos.length) {
+                mensagem = 'Nenhuma pasta de concurso foi encontrada.';
+            } else if (ultimoPasta != null && ultimoConf != null && ultimoPasta !== ultimoConf) {
+                mensagem = `Pasta mais recente: ${ultimoPasta} (ainda sem resultado no banco). Último conferível: ${ultimoConf}.`;
+                if (data.ultimo_banco != null) mensagem += ` Banco vai até ${data.ultimo_banco}.`;
+            }
             return {
                 ...data,
                 escopo: 'ultimo',
                 concursos,
                 total: concursos.length,
-                ultimo_apurado: alvo ? alvo.numero_concurso : null,
-                ultimo_pasta: alvo ? alvo.numero_concurso : null,
-                mensagem: alvo ? null : 'Nenhuma pasta de concurso foi encontrada.'
+                ultimo_apurado: ultimoConf,
+                ultimo_conferivel: ultimoConf,
+                ultimo_pasta: ultimoPasta,
+                mensagem
             };
         }
         if (escopo === 'especifico') {
@@ -67,7 +88,7 @@
         if (grupo) grupo.style.display = escopo === 'especifico' ? '' : 'none';
         if (!hint) return;
         if (escopo === 'ultimo') {
-            hint.textContent = 'Abre só a pasta do concurso mais recente (maior número), com ou sem resultado no banco.';
+            hint.textContent = 'Varre a pasta mais recente (maior número). Se ainda não houver resultado no banco, também mostra o último concurso conferível.';
         } else if (escopo === 'especifico') {
             hint.textContent = 'Abre só a pasta do concurso escolhido.';
         } else {
@@ -130,7 +151,8 @@
     function textoResumoEscopo(data) {
         const escopo = data.escopo || obterEscopo();
         if (escopo === 'ultimo') {
-            const n = data.ultimo_pasta || data.ultimo_apurado
+            if (data.mensagem) return data.mensagem;
+            const n = data.ultimo_pasta || data.ultimo_conferivel || data.ultimo_apurado
                 || (data.concursos && data.concursos[0] && data.concursos[0].numero_concurso);
             return n
                 ? `Pesquisa limitada ao último concurso da pasta: ${n}.`
@@ -174,7 +196,7 @@
                 ? 'Lendo o apostas.json de todos os concursos...'
                 : (escopo === 'especifico'
                     ? `Lendo o concurso ${concursoEspecifico}...`
-                    : 'Procurando o último concurso apurado...');
+                    : 'Varrendo a pasta pelo concurso mais recente...');
         }
         concursosSelecionados = [];
         salvarEscopo();
@@ -213,10 +235,25 @@
             }
 
             renderizarGrid();
+            // No escopo "último", pré-seleciona o mais recente que já dá para conferir.
+            if (escopo === 'ultimo') {
+                const conferivel = concursosDisponiveis.find(c => c.resultado_disponivel && c.tem_json)
+                    || concursosDisponiveis.find(c => c.resultado_disponivel);
+                if (conferivel) {
+                    const cb = el(`cd-c-${conferivel.numero_concurso}`);
+                    if (cb && !cb.disabled) {
+                        cb.checked = true;
+                        atualizarSelecao();
+                    }
+                }
+            }
             const resumo = el('cdResumoEscopo');
             if (resumo) {
                 resumo.style.display = 'block';
                 resumo.textContent = textoResumoEscopo(data);
+                resumo.className = data.mensagem && data.ultimo_pasta !== data.ultimo_conferivel
+                    ? 'alert alert-warning py-2 small mb-3'
+                    : 'alert alert-secondary py-2 small mb-3';
             }
             el('cdEmpty').style.display = 'none';
             el('cdLista').style.display = 'block';

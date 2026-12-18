@@ -130,7 +130,9 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
                     "escopo": "indice",
                     "total": indice["total"],
                     "ultimo_apurado": indice["ultimo_apurado"],
+                    "ultimo_conferivel": indice.get("ultimo_conferivel"),
                     "ultimo_pasta": indice.get("ultimo_pasta"),
+                    "ultimo_banco": indice.get("ultimo_banco"),
                     "concursos": indice["concursos"],
                     "pasta_base": folder.pasta_base(),
                     "modalidade": cfg["nome"],
@@ -145,11 +147,24 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
 
             concursos = folder.listar_concursos_disponiveis(escopo=escopo, concurso=concurso)
             mensagem = None
-            ultimo_apurado = None
+            numeros = folder._numeros_pastas()
+            ultimo_pasta = folder.ultimo_concurso_pasta(numeros)
+            ultimo_conferivel = folder.ultimo_concurso_apurado(numeros)
+            ultimo_banco = folder.ultimo_concurso_banco()
             if escopo == "ultimo":
-                ultimo_apurado = concursos[0]["numero_concurso"] if concursos else None
                 if not concursos:
                     mensagem = "Nenhuma pasta de concurso foi encontrada."
+                elif ultimo_pasta and ultimo_conferivel and ultimo_pasta != ultimo_conferivel:
+                    mensagem = (
+                        f"Pasta mais recente: {ultimo_pasta} (ainda sem resultado no banco). "
+                        f"Último conferível: {ultimo_conferivel}."
+                        + (f" Banco vai até {ultimo_banco}." if ultimo_banco else "")
+                    )
+                elif ultimo_pasta and not ultimo_conferivel:
+                    mensagem = (
+                        f"Pasta mais recente: {ultimo_pasta}, sem resultado no banco."
+                        + (f" Último no banco: {ultimo_banco}." if ultimo_banco else "")
+                    )
             elif escopo == "especifico" and not concursos:
                 mensagem = f"A pasta do concurso {concurso} não foi encontrada."
 
@@ -157,8 +172,10 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
                 "sucesso": True,
                 "escopo": escopo,
                 "concurso": concurso,
-                "ultimo_apurado": ultimo_apurado,
-                "ultimo_pasta": ultimo_apurado if escopo == "ultimo" else None,
+                "ultimo_apurado": ultimo_conferivel,
+                "ultimo_conferivel": ultimo_conferivel,
+                "ultimo_pasta": ultimo_pasta,
+                "ultimo_banco": ultimo_banco,
                 "total": len(concursos),
                 "mensagem": mensagem,
                 "concursos": concursos,

@@ -139,13 +139,6 @@
             <p class="mb-0" style="opacity:.85;font-size:.9rem;">50 dezenas · Sorteiam 6 · 6 trevos · Sorteiam 2 · Prob
                 Principal: 1 em 238.360.656</p>
         </div>
-        <div class="ms-auto">
-            <button class="btn btn-sm" id="btnSync"
-                style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);font-weight:700;"
-                onclick="sincronizar()">
-                <i class="fas fa-satellite-dish me-1"></i>Sincronizar Dados
-            </button>
-        </div>
     </div>
 </div>
 
@@ -196,7 +189,7 @@
         <div class="sync-card h-100">
             <h5><i class="fas fa-satellite-dish me-2" style="color:var(--accent);"></i>Base de Dados</h5>
             <p class="text-muted mb-3" style="font-size:.85rem;">
-                Importa <strong>todos</strong> os concursos faltantes da API oficial (concurso 1 até o último atual).
+                Ao abrir esta página, importa automaticamente <strong>todos</strong> os concursos faltantes da API oficial (concurso 1 até o último atual). O botão abaixo força de novo se precisar.
             </p>
             <div id="statusBanco" class="alert alert-warning py-2 small mb-3">Verificando base...</div>
             <div class="progress mb-2 d-none" id="syncProgressWrap" style="height:8px;">
@@ -270,7 +263,7 @@
                     + `mas o intervalo vai até <strong>#${alvo}</strong>. `
                     + `Faltam <strong>${d.concursos_faltantes.toLocaleString()}</strong> concursos no meio do histórico.`;
                 if (d.api_offline) txt += ` <span class="text-danger">(API Caixa indisponível agora — tente de novo.)</span>`;
-                txt += ` Clique em <strong>Sincronizar</strong> abaixo.`;
+                txt += ` A sincronização inicia automaticamente ao abrir; use o botão abaixo se precisar forçar.`;
                 box.innerHTML = txt;
                 if (progWrap) progWrap.classList.add('d-none');
                 if (log) log.innerHTML = '';
@@ -284,9 +277,9 @@
     }
 
     async function sincronizar() {
-        const btn = document.getElementById('btnSync'), btn2 = document.getElementById('btnSyncMain'), log = document.getElementById('syncLog');
+        const btn2 = document.getElementById('btnSyncMain'), log = document.getElementById('syncLog');
         const progWrap = document.getElementById('syncProgressWrap'), progBar = document.getElementById('syncProgressBar');
-        [btn, btn2].forEach(b => { if (b) { b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sincronizando...'; } });
+        if (btn2) { btn2.disabled = true; btn2.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sincronizando...'; }
         progWrap.classList.remove('d-none');
         let continuar = true, totalImportado = 0, faltantesInicial = 0;
         try {
@@ -316,14 +309,10 @@
         } catch (e) {
             log.innerHTML = `<span class="text-danger">${e.message}</span>`;
         } finally {
-            [btn, btn2].forEach(b => {
-                if (b) {
-                    b.disabled = false;
-                    b.innerHTML = b.id === 'btnSync'
-                        ? '<i class="fas fa-satellite-dish me-1"></i>Sincronizar Dados'
-                        : '<i class="fas fa-cloud-download-alt me-2"></i>Sincronizar histórico completo';
-                }
-            });
+            if (btn2) {
+                btn2.disabled = false;
+                btn2.innerHTML = '<i class="fas fa-cloud-download-alt me-2"></i>Sincronizar histórico completo';
+            }
         }
     }
 
@@ -340,7 +329,8 @@
         if (window.PremiacaoCaixa) return window.PremiacaoCaixa.reload();
     }
     document.addEventListener('DOMContentLoaded', async () => {
-        await carregarStatusBanco();
+        const status = await carregarStatusBanco();
+        if (status && !status.completo) await sincronizar();
         await carregarStats();
         await carregarUltimos();
     });
