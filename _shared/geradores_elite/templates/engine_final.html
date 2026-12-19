@@ -419,6 +419,11 @@
                     title="Baixar TXT" aria-label="Exportar apostas">
                     <i class="fas fa-arrow-down"></i>
                 </button>
+                <button type="button" class="btn btn-sm fw-bold" id="geBtnConferencia"
+                    title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis"
+                    style="background:#198754;border-color:#198754;color:#fff;">
+                    Enviar apostas para conferência
+                </button>
             </div>
         </div>
     </div>
@@ -513,5 +518,6 @@
 
 {% block scripts %}
 {% include '_slug_arquivo.html' %}
-<script src="{{ url_for('geradores_elite.static', filename='engine_final.js') }}?v=leitura7"></script>
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
+<script src="{{ url_for('geradores_elite.static', filename='engine_final.js') }}?v=leitura8"></script>
 {% endblock %}

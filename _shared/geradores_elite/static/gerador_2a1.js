@@ -10,7 +10,7 @@
   let ultima = null;
 
   function acoes(ligadas) {
-    ['g2Copiar', 'g2Export', 'g2Manual', 'g2Volantes', 'g2JaSaiu'].forEach((id) => {
+    ['g2Copiar', 'g2Export', 'g2Conferencia', 'g2Manual', 'g2Volantes', 'g2JaSaiu'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.disabled = !ligadas;
     });
@@ -139,6 +139,16 @@
     } catch (_) {
       alerta('warning', 'Não foi possível copiar.');
     }
+  });
+  document.getElementById('g2Conferencia')?.addEventListener('click', () => {
+    if (!window.LpEnvioConferencia || !ultima) return;
+    const pagina = document.getElementById('gec-root') || root;
+    window.LpEnvioConferencia.enviar({
+      apostas: ultima.apostas || [],
+      modality: (pagina && pagina.dataset && pagina.dataset.modality) || '',
+      origem: 'estatisticas_2a1',
+      botao: document.getElementById('g2Conferencia'),
+    });
   });
   document.getElementById('g2Export')?.addEventListener('click', async () => {
     if (!ultima) return;

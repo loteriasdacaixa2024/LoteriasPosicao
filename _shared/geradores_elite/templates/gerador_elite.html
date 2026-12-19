@@ -61,6 +61,11 @@
     <div class="col-md-2 d-flex align-items-end gap-2">
       <button type="button" class="btn btn-sm btn-primary" id="geBtnGerarElite"><i class="fas fa-brain"></i> Gerar</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" id="geBtnExportElite">TXT</button>
+      <button type="button" class="btn btn-sm fw-bold" id="geBtnConferenciaElite"
+              title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis"
+              style="background:#198754;border-color:#198754;color:#fff;">
+        Enviar apostas para conferência
+      </button>
     </div>
   </div>
   <div class="ai-hint mb-2" id="geEliteInfo">
@@ -79,6 +84,7 @@
 
 {% block scripts %}
 {% include '_slug_arquivo.html' %}
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
 <script>
 (function () {
   const root = document.getElementById('ge-elite');
@@ -171,6 +177,22 @@
     if (!ab || new RegExp('\\s' + ab + '$').test(linha)) return linha;
     return (linha + ' ' + ab).trim();
   }
+  document.getElementById('geBtnConferenciaElite')?.addEventListener('click', () => {
+    if (!window.LpEnvioConferencia) return;
+    const apostas = (JOGOS || []).map(j => ({
+      dezenas: numsDe(j),
+      mes_abrev: j.mes_abrev,
+      mes_num: j.mes_num,
+      time_nome: j.time_nome,
+      trevos: j.trevos,
+    }));
+    window.LpEnvioConferencia.enviar({
+      apostas: apostas,
+      modality: DIAG_CFG.key,
+      origem: 'gerador_elite',
+      botao: document.getElementById('geBtnConferenciaElite'),
+    });
+  });
   document.getElementById('geBtnExportElite').addEventListener('click', async () => {
     if (!JOGOS.length) { alert('Gere apostas antes de exportar.'); return; }
     let meses = [];

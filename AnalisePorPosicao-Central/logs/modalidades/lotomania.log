@@ -23208,3 +23208,38 @@ D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connection
 127.0.0.1 - - [18/Dec/2026 06:16:14] "POST /central-conferencias/api/conferencia-apostas/processar/3012 HTTP/1.1" 200 -
 127.0.0.1 - - [18/Dec/2026 06:16:15] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
 127.0.0.1 - - [18/Dec/2026 06:16:15] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -
+
+--- iniciando 2026-12-18 16:59:15 ---
+===========================================================
+[OK] Servidor Lotomania rodando na porta 5154
+[URL] Acesse:      http://localhost:5154
+[URL] Análise:     http://localhost:5154/analise/
+[URL] Modelos:     http://localhost:5154/modelos/
+[URL] Conferência: http://localhost:5154/central-conferencias/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5154
+ * Running on http://10.0.0.10:5154
+Press CTRL+C to quit
+127.0.0.1 - - [18/Dec/2026 16:59:36] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 07:59:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 07:59:46] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 07:59:46] "GET /static/cc/js/conversor-apostas.js HTTP/1.1" 304 -
+127.0.0.1 - - [19/Dec/2026 07:59:46] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 304 -
+127.0.0.1 - - [19/Dec/2026 07:59:46] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 304 -
+127.0.0.1 - - [19/Dec/2026 07:59:46] "GET /static/cc/js/conferencia-resultados-ui.js?v=41 HTTP/1.1" 304 -
+127.0.0.1 - - [19/Dec/2026 07:59:47] "GET /static/cc/js/concursos-disponiveis.js?v=15 HTTP/1.1" 304 -
+127.0.0.1 - - [19/Dec/2026 07:59:47] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [19/Dec/2026 07:59:47] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 07:59:47] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 07:59:47] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 07:59:47] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=3013 HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 07:59:48] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'servicebus2.caixa.gov.br'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+127.0.0.1 - - [19/Dec/2026 07:59:52] "POST /central-conferencias/api/conferencia-apostas/processar/3012 HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 07:59:52] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
+127.0.0.1 - - [19/Dec/2026 07:59:53] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -

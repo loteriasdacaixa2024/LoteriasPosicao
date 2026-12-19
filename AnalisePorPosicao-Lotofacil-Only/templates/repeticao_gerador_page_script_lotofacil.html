@@ -163,6 +163,8 @@
     function renderApostas(apostas, aviso) {
         ultimasApostas = apostas || [];
         document.getElementById('btnExport').disabled = !ultimasApostas.length;
+        const btnConf = document.getElementById('btnEnviarConferencia');
+        if (btnConf) btnConf.disabled = !ultimasApostas.length;
         const el = document.getElementById('listaApostas');
         el.classList.toggle('lista-apostas-grid', ultimasApostas.length > 0);
         el.classList.toggle('lista-apostas-hibrido', exibicaoApostas === 'hibrido');
@@ -276,6 +278,15 @@
     if (elGerar) {
         elGerar.addEventListener('click', gerar);
         document.getElementById('btnExport').addEventListener('click', exportarTxt);
+        document.getElementById('btnEnviarConferencia')?.addEventListener('click', function () {
+            if (!window.LpEnvioConferencia) return;
+            window.LpEnvioConferencia.enviar({
+                apostas: ultimasApostas,
+                modality: 'lotofacil',
+                origem: 'repeticao_apostas',
+                botao: document.getElementById('btnEnviarConferencia'),
+            });
+        });
         document.getElementById('selConcursoConf').addEventListener('change', (e) => {
             const v = parseInt(e.target.value, 10);
             aplicarConcursoConf(v || null);

@@ -109,6 +109,7 @@
 <script>window.__REP_API_BASE__ = '/geradores-elite/api/sniper-coluna';</script>
 <script>window.__REP_SNIPER_INTELIGENTE__ = true;</script>
 <script>window.__REP_EXTRA_UI__ = { meses_cores: {{ meses_cores | tojson }} };</script>
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
 {% include 'repeticao_gerador_page_script.html' %}
 {% include 'sniper_coluna_apostas_script.html' %}
 {% endblock %}

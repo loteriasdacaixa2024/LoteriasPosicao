@@ -488,6 +488,11 @@
                             <button type="button" class="btn btn-outline-secondary btn-export" data-est="{{ est.id }}" disabled>
                                 <i class="fas fa-download"></i> Exportar TXT
                             </button>
+                            <button type="button" class="btn btn-sm fw-bold btn-conferencia" data-est="{{ est.id }}" disabled
+                                    title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis"
+                                    style="background:#198754;border-color:#198754;color:#fff;">
+                                Enviar apostas para conferência
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -501,6 +506,7 @@
 
 {% block scripts %}
 {% include '_slug_arquivo.html' %}
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
 <script>
 (function () {
     const CFG = {{ conc_cfg | tojson }};
@@ -681,9 +687,10 @@
         if (btnGerar) btnGerar.disabled = !completo;
 
         const btnExport = document.querySelector('.btn-export[data-est="' + estId + '"]');
-        if (btnExport) {
-            btnExport.disabled = !(estado[estId].apostas && estado[estId].apostas.length);
-        }
+        const temAposta = !!(estado[estId].apostas && estado[estId].apostas.length);
+        if (btnExport) btnExport.disabled = !temAposta;
+        const btnConf = document.querySelector('.btn-conferencia[data-est="' + estId + '"]');
+        if (btnConf) btnConf.disabled = !temAposta;
 
         const ph = document.getElementById('placeholder-' + estId);
         if (ph) ph.style.display = completo ? 'none' : '';
@@ -909,6 +916,21 @@
         if (btn.classList.contains('btn-analise')) { importarAnalise(btn.dataset.est, btn.dataset.criterio); return; }
         if (btn.classList.contains('btn-gerar')) { gerar(btn.dataset.est); return; }
         if (btn.classList.contains('btn-export')) { exportarTxt(btn.dataset.est); return; }
+        if (btn.classList.contains('btn-conferencia')) {
+            const estId = btn.dataset.est;
+            if (CFG.key === 'timemania') {
+                alert('Este gerador ainda não define o Time do Coração. A Timemania só entra na conferência com o time de cada jogo.');
+                return;
+            }
+            if (!window.LpEnvioConferencia) return;
+            window.LpEnvioConferencia.enviar({
+                linhas: linhasExport(estId),
+                modality: CFG.key,
+                origem: 'gerador_concentracao',
+                botao: btn,
+            });
+            return;
+        }
     });
 
     document.querySelectorAll('.inp-qtd, .inp-perfil').forEach(el => {

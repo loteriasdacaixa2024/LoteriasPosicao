@@ -322,6 +322,7 @@
           <div class="d-flex flex-wrap gap-2 mt-3">
             <button type="button" class="btn fw-bold" id="cc-btn-gerar" style="background:var(--primary);border-color:var(--primary);color:#fff;"><i class="fas fa-bolt"></i> Gerar</button>
             <button type="button" class="btn btn-outline-secondary" id="cc-btn-export" disabled><i class="fas fa-download"></i> Exportar TXT</button>
+            <button type="button" class="btn btn-sm fw-bold" id="cc-btn-conf" disabled title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis" style="background:#198754;border-color:#198754;color:#fff;">Enviar apostas para conferência</button>
             <button type="button" class="btn btn-outline-primary" id="cc-btn-bt" disabled><i class="fas fa-chart-line me-1"></i>Back Test</button>
           </div>
           <p class="small text-muted mt-2 mb-0" id="cc-status"></p>
@@ -384,6 +385,7 @@
           <div class="d-flex flex-wrap gap-2 mt-3">
             <button type="button" class="btn fw-bold" id="cr-btn-gerar" style="background:var(--primary);border-color:var(--primary);color:#fff;"><i class="fas fa-bolt"></i> Gerar Ritmo</button>
             <button type="button" class="btn btn-outline-secondary" id="cr-btn-export" disabled><i class="fas fa-download"></i> Exportar TXT</button>
+            <button type="button" class="btn btn-sm fw-bold" id="cr-btn-conf" disabled title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis" style="background:#198754;border-color:#198754;color:#fff;">Enviar apostas para conferência</button>
             <button type="button" class="btn btn-outline-primary" id="cr-btn-bt" disabled><i class="fas fa-chart-line me-1"></i>Back Test</button>
           </div>
           <p class="small text-muted mt-2 mb-0" id="cr-status"></p>
@@ -454,6 +456,7 @@
           <div class="d-flex flex-wrap gap-2 mt-3">
             <button type="button" class="btn fw-bold" id="co-btn-gerar" style="background:var(--primary);border-color:var(--primary);color:#fff;"><i class="fas fa-bolt"></i> Gerar Operacional</button>
             <button type="button" class="btn btn-outline-secondary" id="co-btn-export" disabled><i class="fas fa-download"></i> Exportar TXT</button>
+            <button type="button" class="btn btn-sm fw-bold" id="co-btn-conf" disabled title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis" style="background:#198754;border-color:#198754;color:#fff;">Enviar apostas para conferência</button>
             <button type="button" class="btn btn-outline-primary" id="co-btn-bt" disabled><i class="fas fa-chart-line me-1"></i>Back Test</button>
           </div>
           <p class="small text-muted mt-2 mb-0" id="co-status"></p>
@@ -520,6 +523,7 @@
           <div class="d-flex flex-wrap gap-2 mt-3">
             <button type="button" class="btn fw-bold" id="cf-btn-gerar" style="background:var(--primary);border-color:var(--primary);color:#fff;"><i class="fas fa-bolt"></i> Gerar Fechamento</button>
             <button type="button" class="btn btn-outline-secondary" id="cf-btn-export" disabled><i class="fas fa-download"></i> Exportar TXT</button>
+            <button type="button" class="btn btn-sm fw-bold" id="cf-btn-conf" disabled title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis" style="background:#198754;border-color:#198754;color:#fff;">Enviar apostas para conferência</button>
             <button type="button" class="btn btn-outline-primary" id="cf-btn-bt" disabled><i class="fas fa-chart-line me-1"></i>Back Test</button>
           </div>
           <p class="small text-muted mt-2 mb-0" id="cf-status"></p>
@@ -639,6 +643,7 @@
           <div class="d-flex flex-wrap gap-2 mt-3">
             <button type="button" class="btn fw-bold" id="ce-btn-gerar" style="background:#0f172a;border-color:#0f172a;color:#fff;"><i class="fas fa-chess-knight"></i> Gerar Estratégia</button>
             <button type="button" class="btn btn-outline-secondary" id="ce-btn-export" disabled><i class="fas fa-download"></i> Exportar TXT</button>
+            <button type="button" class="btn btn-sm fw-bold" id="ce-btn-conf" disabled title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis" style="background:#198754;border-color:#198754;color:#fff;">Enviar apostas para conferência</button>
             <button type="button" class="btn btn-outline-primary" id="ce-btn-bt" disabled><i class="fas fa-chart-line me-1"></i>Back Test</button>
           </div>
           <p class="small text-muted mt-2 mb-0" id="ce-regra-ds" hidden></p>
@@ -701,11 +706,26 @@
 {% if has_mes %}
 <script src="{{ url_for('geradores_elite.static', filename='mes_sorte_select.js') }}?v=3"></script>
 {% endif %}
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
 <script>
 (function(){
   const API = {{ api_base|tojson }};
   const MOD_KEY = {{ modality_key|tojson }};
   const HAS_MES = {{ 'true' if has_mes else 'false' }};
+  function ligarConf(id, on) {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !on;
+  }
+  function enviarConf(apostas, mes, botao) {
+    if (!window.LpEnvioConferencia) return;
+    window.LpEnvioConferencia.enviar({
+      apostas: apostas || [],
+      modality: MOD_KEY,
+      mes: mes,
+      origem: 'ciclo_apostas',
+      botao: botao,
+    });
+  }
   const MESES_ABREV = {1:'Jan',2:'Fev',3:'Mar',4:'Abr',5:'Mai',6:'Jun',7:'Jul',8:'Ago',9:'Set',10:'Out',11:'Nov',12:'Dez'};
   const MESES_NOME = {1:'Janeiro',2:'Fevereiro',3:'Março',4:'Abril',5:'Maio',6:'Junho',7:'Julho',8:'Agosto',9:'Setembro',10:'Outubro',11:'Novembro',12:'Dezembro'};
   const pad = n => String(n).padStart(2,'0');
@@ -921,6 +941,7 @@
       out.innerHTML = '';
       state21.apostas = [];
       document.getElementById('cc-btn-export').disabled = true;
+      ligarConf('cc-btn-conf', false);
       document.getElementById('cc-btn-bt').disabled = true;
       syncPanorama([]);
       return;
@@ -931,6 +952,7 @@
       (j.contexto ? ` · concursos ${j.contexto.anterior_concurso}–${j.contexto.ultimo_concurso}` : '');
     renderHistAlert('cc-hist-alert', j.historico);
     document.getElementById('cc-btn-export').disabled = !state21.apostas.length;
+    ligarConf('cc-btn-conf', !!state21.apostas.length);
     document.getElementById('cc-btn-bt').disabled = !state21.apostas.length;
     out.innerHTML = wrapList(state21.apostas.map((a,i)=>renderApostaCard(a,i,{
       rmClass: 'cc-rm',
@@ -988,6 +1010,7 @@
       out.innerHTML = '';
       stateRitmo.apostas = [];
       document.getElementById('cr-btn-export').disabled = true;
+      ligarConf('cr-btn-conf', false);
       document.getElementById('cr-btn-bt').disabled = true;
       return;
     }
@@ -998,6 +1021,7 @@
       (ind.ciclo != null ? ` · k médio ${ind.media_k_gerado} · ciclo #${ind.ciclo}` : '');
     renderHistAlert('cr-hist-alert', j.historico);
     document.getElementById('cr-btn-export').disabled = !stateRitmo.apostas.length;
+    ligarConf('cr-btn-conf', !!stateRitmo.apostas.length);
     document.getElementById('cr-btn-bt').disabled = !stateRitmo.apostas.length;
     out.innerHTML = wrapList(stateRitmo.apostas.map((a,i)=>renderApostaCard(a,i,{
       variant: 'ritmo',
@@ -1054,6 +1078,7 @@
       out.innerHTML = '';
       stateOp.apostas = [];
       document.getElementById('co-btn-export').disabled = true;
+      ligarConf('co-btn-conf', false);
       document.getElementById('co-btn-bt').disabled = true;
       return;
     }
@@ -1064,6 +1089,7 @@
       (ind.modo_usado ? ` · modo ${ind.modo_usado} · k≈${ind.media_k_gerado}` : '');
     renderHistAlert('co-hist-alert', j.historico);
     document.getElementById('co-btn-export').disabled = !stateOp.apostas.length;
+    ligarConf('co-btn-conf', !!stateOp.apostas.length);
     document.getElementById('co-btn-bt').disabled = !stateOp.apostas.length;
     out.innerHTML = wrapList(stateOp.apostas.map((a,i)=>renderApostaCard(a,i,{
       variant: 'operacional',
@@ -1125,6 +1151,7 @@
       out.innerHTML = '';
       stateFech.apostas = [];
       document.getElementById('cf-btn-export').disabled = true;
+      ligarConf('cf-btn-conf', false);
       document.getElementById('cf-btn-bt').disabled = true;
       return;
     }
@@ -1135,6 +1162,7 @@
       (ind.faltando != null ? ` · cobrindo subconjunto de ${ind.faltando} pendentes` : '');
     renderHistAlert('cf-hist-alert', j.historico);
     document.getElementById('cf-btn-export').disabled = !stateFech.apostas.length;
+    ligarConf('cf-btn-conf', !!stateFech.apostas.length);
     document.getElementById('cf-btn-bt').disabled = !stateFech.apostas.length;
     out.innerHTML = wrapList(stateFech.apostas.map((a,i)=>renderApostaCard(a,i,{
       variant: 'fechamento',
@@ -1485,6 +1513,7 @@
       stateEst.apostas = [];
       renderEstRelatorio(j.relatorio || null);
       document.getElementById('ce-btn-export').disabled = true;
+      ligarConf('ce-btn-conf', false);
       document.getElementById('ce-btn-bt').disabled = true;
       return;
     }
@@ -1498,6 +1527,7 @@
       (stateEst.relatorio ? ` · analisadas ${stateEst.relatorio.analisadas} · eliminadas ${stateEst.relatorio.eliminadas}` : '');
     renderHistAlert('ce-hist-alert', j.historico);
     document.getElementById('ce-btn-export').disabled = !stateEst.apostas.length;
+    ligarConf('ce-btn-conf', !!stateEst.apostas.length);
     document.getElementById('ce-btn-bt').disabled = !stateEst.apostas.length;
     out.innerHTML = wrapList(stateEst.apostas.map((a,i)=>renderApostaCard(a,i,{
       variant: 'estrategia',
@@ -2843,6 +2873,11 @@
   document.getElementById('co-btn-export').addEventListener('click', ()=>exportTxt(stateOp.apostas, stateOp.mes || mesPayloadFromSelect('co-mes')));
   document.getElementById('cf-btn-export').addEventListener('click', ()=>exportTxt(stateFech.apostas, stateFech.mes || mesPayloadFromSelect('cf-mes')));
   document.getElementById('ce-btn-export').addEventListener('click', ()=>exportTxt(stateEst.apostas, stateEst.mes || mesPayloadFromSelect('ce-mes')));
+  document.getElementById('cc-btn-conf')?.addEventListener('click', ()=>enviarConf(state21.apostas, state21.mes || mesPayloadFromSelect('cc-mes'), document.getElementById('cc-btn-conf')));
+  document.getElementById('cr-btn-conf')?.addEventListener('click', ()=>enviarConf(stateRitmo.apostas, stateRitmo.mes || mesPayloadFromSelect('cr-mes'), document.getElementById('cr-btn-conf')));
+  document.getElementById('co-btn-conf')?.addEventListener('click', ()=>enviarConf(stateOp.apostas, stateOp.mes || mesPayloadFromSelect('co-mes'), document.getElementById('co-btn-conf')));
+  document.getElementById('cf-btn-conf')?.addEventListener('click', ()=>enviarConf(stateFech.apostas, stateFech.mes || mesPayloadFromSelect('cf-mes'), document.getElementById('cf-btn-conf')));
+  document.getElementById('ce-btn-conf')?.addEventListener('click', ()=>enviarConf(stateEst.apostas, stateEst.mes || mesPayloadFromSelect('ce-mes'), document.getElementById('ce-btn-conf')));
   document.getElementById('cc-btn-bt').addEventListener('click', ()=>runBacktest(state21.apostas, 'cc-bt'));
   document.getElementById('cr-btn-bt').addEventListener('click', ()=>runBacktest(stateRitmo.apostas, 'cr-bt'));
   document.getElementById('co-btn-bt').addEventListener('click', ()=>runBacktest(stateOp.apostas, 'co-bt'));

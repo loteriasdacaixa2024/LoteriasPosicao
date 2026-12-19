@@ -336,9 +336,10 @@
     const btnM = document.getElementById('gecBtnManual');
     const btnV = document.getElementById('gecBtnVolantes');
     const btnJ = document.getElementById('gecBtnJaSaiu');
+    const btnConf = document.getElementById('gecBtnConferencia');
     const badge = document.getElementById('gecBadge');
     const setBtns = (on) => {
-      [btnC, btnE, btnM, btnV, btnJ].forEach((b) => { if (b) b.disabled = !on; });
+      [btnC, btnE, btnM, btnV, btnJ, btnConf].forEach((b) => { if (b) b.disabled = !on; });
     };
     if (!apostas.length) {
       box.innerHTML = '<p class="text-muted small mb-0" style="grid-column:1/-1;">Nenhuma aposta gerada.</p>';
@@ -629,6 +630,15 @@
   document.getElementById('gecBtnGerar').addEventListener('click', gerar);
   document.getElementById('gecBtnCopiar').addEventListener('click', copiar);
   document.getElementById('gecBtnExport').addEventListener('click', exportar);
+  document.getElementById('gecBtnConferencia')?.addEventListener('click', function () {
+    if (!window.LpEnvioConferencia) return;
+    window.LpEnvioConferencia.enviar({
+      apostas: lastApostas,
+      modality: MODALITY,
+      origem: 'estatisticas_ciclo',
+      botao: document.getElementById('gecBtnConferencia'),
+    });
+  });
   document.getElementById('gecBtnManual').addEventListener('click', () => enviarTubular(MANUAL_URL, false));
   document.getElementById('gecBtnVolantes').addEventListener('click', () => enviarTubular(VOLANTES_URL, true));
   document.getElementById('gecBtnJaSaiu').addEventListener('click', jaSaiu);

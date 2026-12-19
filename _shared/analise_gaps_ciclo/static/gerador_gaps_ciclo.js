@@ -158,6 +158,8 @@
         renderApostas([]);
         if (st) st.textContent = j.erro || 'Não foi possível gerar.';
         if (exp) exp.disabled = true;
+        const confVazio = $('gcgBtnConferencia');
+        if (confVazio) confVazio.disabled = true;
         return;
       }
       apostas = j.apostas || [];
@@ -173,6 +175,8 @@
           (j.inicial != null ? ` · inicial ${pad(j.inicial)}` : '');
       }
       if (exp) exp.disabled = !apostas.length;
+      const conf = $('gcgBtnConferencia');
+      if (conf) conf.disabled = !apostas.length;
     } catch (e) {
       if (st) st.textContent = e.message;
     } finally {
@@ -247,6 +251,17 @@
   if (btnG) btnG.addEventListener('click', gerar);
   const btnE = $('gcgBtnExport');
   if (btnE) btnE.addEventListener('click', exportTxt);
+  const btnConf = $('gcgBtnConferencia');
+  if (btnConf) btnConf.addEventListener('click', function () {
+    if (!window.LpEnvioConferencia) return;
+    window.LpEnvioConferencia.enviar({
+      apostas: apostas,
+      modality: SPEC.modality_key || SPEC.key,
+      mes: lastMes,
+      origem: 'gaps_ciclo',
+      botao: btnConf,
+    });
+  });
 
   if (HAS_MES && window.MesSorteSelect) {
     const sel = $('gcgMes');

@@ -243,6 +243,11 @@
       <button type="button" class="btn btn-sm fw-bold" id="gcgBtnGerar"
               style="background:var(--primary);color:#fff;border:none;">Gerar apostas</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" id="gcgBtnExport" disabled>Exportar TXT</button>
+      <button type="button" class="btn btn-sm fw-bold" id="gcgBtnConferencia" disabled
+              title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis"
+              style="background:#198754;border-color:#198754;color:#fff;">
+        Enviar apostas para conferência
+      </button>
     </div>
   </div>
 
@@ -270,5 +275,6 @@
   window.__GCG_HAS_MES__ = {{ 'true' if has_mes else 'false' }};
 </script>
 {% include '_slug_arquivo.html' %}
-<script src="/geradores-elite/gaps-ciclo-apostas/static/gerador_gaps_ciclo.js?v=regua3"></script>
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
+<script src="/geradores-elite/gaps-ciclo-apostas/static/gerador_gaps_ciclo.js?v=regua4"></script>
 {% endblock %}

@@ -669,6 +669,17 @@
         renderOtimizador();
     }
 
+    function enviarConferencia() {
+        if (!window.LpEnvioConferencia) return;
+        const apostas = (ultimoPayload && ultimoPayload.apostas) || [];
+        window.LpEnvioConferencia.enviar({
+            apostas: apostas,
+            modality: modality,
+            origem: 'engine_final',
+            botao: document.getElementById('geBtnConferencia'),
+        });
+    }
+
     function exportarTxt() {
         if (!ultimoPayload || !ultimoPayload.apostas || !ultimoPayload.apostas.length) {
             alert('Gere apostas antes de exportar.');
@@ -806,6 +817,7 @@
     carregarConcursos();
     document.getElementById('geBtnGerar').addEventListener('click', gerar);
     document.getElementById('geBtnExportar').addEventListener('click', exportarTxt);
+    document.getElementById('geBtnConferencia')?.addEventListener('click', enviarConferencia);
 
     if (otimizadorOn) {
         document.getElementById('geBtnReotimizar')?.addEventListener('click', rodarOtimizador);

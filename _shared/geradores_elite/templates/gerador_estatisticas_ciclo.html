@@ -326,6 +326,11 @@
           <button type="button" class="btn btn-outline-secondary" id="gecBtnExport" disabled>
             <i class="fas fa-download"></i> Exportar TXT
           </button>
+          <button type="button" class="btn btn-sm fw-bold" id="gecBtnConferencia" disabled
+                  title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis"
+                  style="background:#198754;border-color:#198754;color:#fff;">
+            Enviar apostas para conferência
+          </button>
           <button type="button" class="btn btn-sm btn-outline-success" id="gecBtnManual" disabled
                   title="Envia as apostas para a Seção 10 Manual">
             Enviar para Manual
@@ -369,8 +374,9 @@
 <script src="{{ url_for('geradores_elite.static', filename='extra_analise_select.js') }}?v=1"></script>
 {% endif %}
 {% include '_slug_arquivo.html' %}
-<script src="{{ url_for('geradores_elite.static', filename='gerador_estatisticas_ciclo.js') }}?v=cruz2c"></script>
-<script src="{{ url_for('geradores_elite.static', filename='gerador_2a1.js') }}?v=2a1rota"></script>
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
+<script src="{{ url_for('geradores_elite.static', filename='gerador_estatisticas_ciclo.js') }}?v=cruz2d"></script>
+<script src="{{ url_for('geradores_elite.static', filename='gerador_2a1.js') }}?v=2a1env"></script>
 <script>
 (function () {
   const tab2a = document.getElementById('gecTab2a');

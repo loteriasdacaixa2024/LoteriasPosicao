@@ -565,6 +565,11 @@
         <div class="d-flex flex-wrap gap-2">
             <button class="btn fw-bold" id="btnGerar" style="background:var(--primary);border-color:var(--primary);color:#fff;"><i class="fas fa-bolt"></i> Gerar apostas</button>
             <button class="btn btn-outline-secondary" id="btnExport" disabled><i class="fas fa-download"></i> Exportar TXT</button>
+            <button type="button" class="btn btn-sm fw-bold" id="btnEnviarConferencia" disabled
+                title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis"
+                style="background:#198754;border-color:#198754;color:#fff;">
+                Enviar apostas para conferência
+            </button>
         </div>
     </div>
 
@@ -609,6 +614,7 @@
 
 {% block scripts %}
 {% include '_slug_arquivo.html' %}
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
 <script>
 (function () {
     const POS_CFG = {{ pos_cfg | tojson }};
@@ -1101,6 +1107,8 @@
             ultimasApostas = data.apostas || [];
             apostaAtivaIdx = 0;
             document.getElementById('btnExport').disabled = !ultimasApostas.length;
+            const btnConf = document.getElementById('btnEnviarConferencia');
+            if (btnConf) btnConf.disabled = !ultimasApostas.length;
             atualizarBtnConferir();
             renderApostas();
         } catch (e) {
@@ -1164,6 +1172,15 @@
     document.getElementById('inpJanela').addEventListener('change', carregarAnalise);
     document.getElementById('btnGerar').addEventListener('click', gerar);
     document.getElementById('btnExport').addEventListener('click', exportarTxt);
+    document.getElementById('btnEnviarConferencia')?.addEventListener('click', function () {
+        if (!window.LpEnvioConferencia) return;
+        window.LpEnvioConferencia.enviar({
+            apostas: ultimasApostas,
+            modality: POS_CFG.key,
+            origem: 'gerador_por_posicao',
+            botao: document.getElementById('btnEnviarConferencia'),
+        });
+    });
     document.getElementById('btnConferir').addEventListener('click', executarConferencia);
     document.getElementById('btnLimparConf').addEventListener('click', limparConferencia);
     document.getElementById('selConferencia').addEventListener('change', () => {

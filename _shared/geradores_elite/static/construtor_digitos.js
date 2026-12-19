@@ -179,9 +179,11 @@
         const resumo = $('ciLoteResumo');
         const btnManual = $('ciBtnEnviarManual');
         const btnLote = $('ciBtnExportLote');
+        const btnConf = $('ciBtnConferencia');
         const selOrd = $('ciOrdenarLote');
         const lista = apostas || [];
         if (btnLote) btnLote.disabled = !lista.length;
+        if (btnConf) btnConf.disabled = !lista.length;
         if (btnManual) btnManual.disabled = !lista.length;
         if (selOrd) selOrd.disabled = !lista.length;
         if (!out) return;
@@ -1223,6 +1225,18 @@
             const k = parseInt(($('ciDezenasAposta') || {}).value || PICK_DEFAULT, 10);
             if (!ultimoLote.length) { alert('Gere o lote antes de exportar.'); return; }
             exportar('lote', arr, k, ultimoLote);
+        });
+        $('ciBtnConferencia')?.addEventListener('click', () => {
+            if (!window.LpEnvioConferencia) return;
+            if (!ultimoLote.length) { alert('Gere o lote antes de enviar.'); return; }
+            const mesEl = $('ciMesExport');
+            window.LpEnvioConferencia.enviar({
+                apostas: ultimoLote,
+                modality: UI.modality_key,
+                mes: mesEl ? mesEl.value : '',
+                origem: 'gerador_digitos',
+                botao: $('ciBtnConferencia'),
+            });
         });
         $('ciBtnExportTodas')?.addEventListener('click', () => {
             const arr = [...poolIntel].sort((a, b) => a - b);

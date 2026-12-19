@@ -392,6 +392,12 @@ _OVERRIDES: Dict[str, Dict[str, Any]] = {
                     "highlight": 5,
                 },
                 {
+                    "href": "/desdobramento/?aba=geracao",
+                    "title": "Geração por padrão",
+                    "desc": "Grupos A e B · padrão inicial · envio para conferência",
+                    "icon": "fas fa-bolt",
+                },
+                {
                     "href": "/geradores-elite/engine-final/",
                     "title": "Engine Final",
                     "desc": "Gerador pensante com análises integradas",
@@ -829,6 +835,7 @@ _GE_ORDEM = [
     "/geradores-elite/comportamento-apostas/",
     "/geradores-elite/construtor-construcoes/",
     "/geradores-elite/comparador-apostas/",
+    "/desdobramento/?aba=geracao",
     "/geradores-elite/engine-final/",
     "/geradores-elite/gerador-gc/",
     "/geradores-elite/gerador-elite/",
@@ -1089,6 +1096,13 @@ def _inject_analises_novas_nav(cfg: dict, modality_key: str) -> None:
 
     # Geradores paridade com Dia de Sorte (exceto itens exclusivos de MS)
     novos_ge = [
+        {
+            "href": "/desdobramento/?aba=geracao",
+            "title": "Geração por padrão",
+            "desc": "Grupos A e B · padrão inicial · envio para conferência",
+            "icon": "fas fa-bolt",
+            "after": "/geradores-elite/comparador-apostas/",
+        },
         {
             "href": "/geradores-elite/gerador-gc/",
             "title": "Gerador Pro / GC",

@@ -478,6 +478,11 @@
     <button type="button" class="btn btn-outline-secondary" id="rga-txt" disabled>
       <i class="fas fa-download"></i> Exportar TXT
     </button>
+    <button type="button" class="btn btn-sm fw-bold" id="rga-conferencia" disabled
+            title="Envia as apostas geradas para o próximo concurso, em Concursos Disponíveis"
+            style="background:#198754;border-color:#198754;color:#fff;">
+      Enviar apostas para conferência
+    </button>
     <button type="button" class="btn btn-sm btn-outline-success" id="rga-manual" disabled
             title="Envia as apostas para a Seção 10 Manual">
       Enviar para Manual
@@ -498,6 +503,7 @@
   {% endif %}
 </div>
 {% include '_slug_arquivo.html' %}
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
 <script>
 (function () {
   const painelManual = document.getElementById('rga-painel-manual');
@@ -548,13 +554,14 @@
   const manualBtn = document.getElementById('rga-manual');
   const volantesBtn = document.getElementById('rga-volantes');
   const jaSaiuBtn = document.getElementById('rga-jasaiu');
+  const confBtn = document.getElementById('rga-conferencia');
   const badge = document.getElementById('rga-badge');
   if (!btn || !lista) return;
   const todasWrap = document.getElementById('rga-todas-wrap');
   const todasEl = document.getElementById('rga-todas');
   const selInfo = document.getElementById('rga-sel-info');
   function setAcoes(on) {
-    [copiarBtn, txt, manualBtn, volantesBtn, jaSaiuBtn].forEach(function (b) {
+    [copiarBtn, txt, confBtn, manualBtn, volantesBtn, jaSaiuBtn].forEach(function (b) {
       if (b) b.disabled = !on;
     });
     if (todasWrap) todasWrap.hidden = !on;
@@ -857,6 +864,18 @@
     } else {
       aviso.textContent = 'Não foi possível copiar automaticamente. Use Exportar TXT.';
     }
+  });
+  if (confBtn) confBtn.addEventListener('click', function () {
+    if (!window.LpEnvioConferencia || !ultimas.length) {
+      aviso.textContent = 'Gere as apostas antes de enviar.';
+      return;
+    }
+    window.LpEnvioConferencia.enviar({
+      apostas: ultimas,
+      modality: document.getElementById('rga-root').dataset.modality,
+      origem: 'resumo_geral',
+      botao: confBtn,
+    });
   });
   if (txt) txt.addEventListener('click', function () {
     const escolhidas = exigirSelecao();

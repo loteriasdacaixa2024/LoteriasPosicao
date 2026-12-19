@@ -246,6 +246,11 @@
                     <button type="button" class="btn btn-sm btn-success" id="ciBtnExportLote" disabled>
                         <i class="fas fa-file-export"></i> Exportar lote .TXT
                     </button>
+                    <button type="button" class="btn btn-sm fw-bold" id="ciBtnConferencia" disabled
+                            title="Envia o lote gerado para o próximo concurso, em Concursos Disponíveis"
+                            style="background:#198754;border-color:#198754;color:#fff;">
+                        Enviar apostas para conferência
+                    </button>
                     <button type="button" class="btn btn-sm btn-outline-success" id="ciBtnExportTodas">
                         <i class="fas fa-file-export"></i> Exportar todas .TXT
                     </button>
@@ -299,5 +304,6 @@ window.__CC_DIGITOS_PAGE__ = 'intel';
 {% if ui_config.has_mes %}
 <script src="{{ url_for('geradores_elite.static', filename='mes_sorte_select.js') }}?v=3"></script>
 {% endif %}
-<script src="{{ url_for('geradores_elite.static', filename='construtor_digitos.js') }}?v=19"></script>
+<script src="{{ url_for('geradores_elite.static', filename='envio_conferencia.js') }}?v=1"></script>
+<script src="{{ url_for('geradores_elite.static', filename='construtor_digitos.js') }}?v=20"></script>
 {% endblock %}
