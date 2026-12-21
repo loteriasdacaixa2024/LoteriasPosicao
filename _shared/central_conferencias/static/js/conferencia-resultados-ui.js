@@ -173,8 +173,11 @@
         const ganho = Number(aposta.valor_ganho) || 0;
         const temPremio = ganho > 0 || !!resultado.premiado;
         const acertados = new Set((resultado.numeros_acertados || aposta.dezenas_acertadas || []).map(n => parseInt(n, 10)));
-        const acertosVolante = resultado.acertos_volante ?? resultado.acertos ?? acertados.size;
-        const acertosN = Number(acertosVolante) || 0;
+        const hitsMarcados = acertados.size
+            ? acertados
+            : new Set(numsInt.filter(n => (sorteadosSet || new Set()).has(n)));
+        const acertosVolante = resultado.acertos_volante ?? resultado.acertos ?? hitsMarcados.size;
+        const acertosN = Number.isFinite(Number(acertosVolante)) ? Number(acertosVolante) : hitsMarcados.size;
         const sete = acertosN >= 7 || !!resultado.premio_maximo;
         const faixaVerde = !sete && (acertosN >= 4 || resultado.mes_ok === true || temPremio);
         const cardStyle = faixaVerde ? 'background:#E7F5EE;' : '';
@@ -188,16 +191,6 @@
         const estiloAcerto = 'background:#198754;color:#fff;font-weight:700;';
         const estiloErro = 'background:color-mix(in srgb, var(--primary) 22%, white);color:var(--primary-dark);font-weight:700;';
         const badgeAcerto = acertosN > 0 ? estiloAcerto : estiloErro;
-        const oficiais = Number(_mod().combo) || 7;
-        const sorteadosOrd = [...(sorteadosSet || [])]
-            .map(n => parseInt(n, 10))
-            .filter(n => !isNaN(n))
-            .sort((a, b) => a - b);
-        const ordenados = numsInt.filter(n => !isNaN(n)).slice().sort((a, b) => a - b).slice(0, oficiais);
-        const acertoPosicao = new Set();
-        ordenados.forEach((num, i) => {
-            if (sorteadosOrd[i] !== undefined && num === sorteadosOrd[i]) acertoPosicao.add(num);
-        });
 
         return `
         <div class="col-md-6 col-lg-4">
@@ -206,7 +199,7 @@
                     <h6 class="mb-2" style="color:var(--primary-dark,#996e00)">Aposta ${aposta.numero_aposta}</h6>
                     <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
                         ${numsInt.map(n => {
-                            const estilo = acertoPosicao.has(n) ? estiloAcerto : estiloErro;
+                            const estilo = hitsMarcados.has(n) ? estiloAcerto : estiloErro;
                             return `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;border-radius:8px;font-size:.85rem;${estilo}">${String(n).padStart(2, '0')}</span>`;
                         }).join('')}
                         ${mes ? _badgeMes(mes) : ''}
@@ -226,18 +219,25 @@
         </div>`;
     }
 
-    function renderizarAposta(aposta, sorteadosSet) {
+    function renderizarAposta(aposta, sorteadosSet, sorteadosOrdem, sorteio2Set) {
         if (_ehDiaSorte()) return renderizarApostaDiaSorte(aposta, sorteadosSet);
         const resultado = aposta.resultado || {};
         const nums = aposta.numeros_apostados || aposta.numeros || [];
         const numsInt = nums.map(n => parseInt(n, 10));
+        const positional = !!_mod().positional;
+        const ordemOficial = (sorteadosOrdem || []).map(n => parseInt(n, 10));
+        const oficiais = sorteadosSet || new Set();
+        const segundo = sorteio2Set || new Set();
         const ganho = Number(aposta.valor_ganho) || Number(resultado.valor_premio) || 0;
         const premiada = !!(resultado.premiado || ganho > 0);
         const premioMaximo = premiada && !!resultado.premio_maximo;
         const fundoVerde = premiada && !premioMaximo;
-        const acertados = new Set((resultado.numeros_acertados || aposta.dezenas_acertadas || []).map(n => parseInt(n, 10)));
-        const acertosVolante = resultado.acertos_volante ?? acertados.size;
-        const acertosN = Number(acertosVolante) || 0;
+        const acertouPrimeiro = (n, idx) => positional
+            ? (ordemOficial[idx] !== undefined && n === ordemOficial[idx])
+            : oficiais.has(n);
+        const acertosN = positional
+            ? numsInt.filter(acertouPrimeiro).length
+            : new Set(numsInt.filter((n, idx) => acertouPrimeiro(n, idx))).size;
         const cardStyle = premiada ? 'background:#e8f6ee;' : '';
         const cardClass = premioMaximo ? 'cr-sete-pulso' : (fundoVerde ? 'cr-card-acerto' : '');
         const valorHtml = ganho > 0
@@ -245,9 +245,10 @@
             : '';
         const trevos = (aposta.trevos || []).map(n => String(n).padStart(2, '0'));
         const timeTxt = aposta.time ? String(aposta.time) : '';
-        const rotuloFaixa = premiada && resultado.faixa
-            ? resultado.faixa
-            : (acertosN === 1 ? '1 acerto' : `${acertosN} acertos`);
+        const rotuloContagem = acertosN === 1 ? '1 acerto' : `${acertosN} acertos`;
+        const faixaExtra = premiada && resultado.faixa && resultado.faixa !== rotuloContagem
+            ? `<span class="badge" style="background:#fff;color:var(--primary-dark);border:1px solid var(--primary);">${escTxt(resultado.faixa)}</span>`
+            : '';
         const largo = numsInt.length > 20;
 
         return `
@@ -256,21 +257,25 @@
                 <div class="card-body">
                     <h6 class="mb-2" style="color:var(--primary-dark)">Aposta ${aposta.numero_aposta}</h6>
                     <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
-                        ${numsInt.map(n => {
-                            const hit = acertados.has(n);
+                        ${numsInt.map((n, idx) => {
+                            const hit = acertouPrimeiro(n, idx);
+                            const soSegundo = !hit && !positional && segundo.has(n);
                             const estilo = hit
                                 ? 'background:var(--primary);color:var(--on-accent,#fff);border:2px solid var(--primary-dark);font-weight:800;'
-                                : 'background:#6c757d;color:#fff;font-weight:700;';
+                                : soSegundo
+                                    ? 'background:#fff;color:var(--primary-dark);border:2px dashed var(--primary);font-weight:800;'
+                                    : 'background:#6c757d;color:#fff;font-weight:700;';
                             const tam = largo ? 'min-width:1.45rem;height:1.45rem;font-size:.68rem;' : 'min-width:2rem;height:2rem;font-size:.85rem;';
-                            return `<span style="display:inline-flex;align-items:center;justify-content:center;border-radius:8px;${tam}${estilo}">${String(n).padStart(2, '0')}</span>`;
+                            return `<span style="display:inline-flex;align-items:center;justify-content:center;border-radius:8px;${tam}${estilo}">${_pad2(n)}</span>`;
                         }).join('')}
                         ${trevos.length ? `<span class="badge" style="background:var(--accent);color:var(--on-accent,#fff)">T ${trevos.join(' ')}</span>` : ''}
                         ${timeTxt ? `<span class="badge" style="background:var(--primary-dark);color:#fff">${escTxt(timeTxt)}</span>` : ''}
                     </div>
                     <div class="d-flex align-items-center flex-wrap gap-2">
-                        <span class="badge" style="background:${premiada ? 'var(--primary)' : '#e9ecef'};color:${premiada ? 'var(--on-accent,#fff)' : '#495057'};">
-                            ${escTxt(rotuloFaixa)}
+                        <span class="badge" style="background:${acertosN > 0 ? 'var(--primary)' : '#e9ecef'};color:${acertosN > 0 ? 'var(--on-accent,#fff)' : '#495057'};">
+                            ${rotuloContagem}
                         </span>
+                        ${faixaExtra}
                         ${valorHtml}
                         ${premioMaximo ? '<span class="cr-trofeu-max" title="Prêmio máximo"><i class="fas fa-trophy"></i></span>' : ''}
                     </div>
@@ -341,12 +346,12 @@
                                 <div class="d-flex flex-wrap justify-content-md-end gap-2">
                                     ${cobertas.map(n => `
                                         <div class="text-center">
-                                            <span class="badge shadow-sm p-2 mb-1" style="${estiloCoberta}">${String(n).padStart(2, '0')}</span>
+                                            <span class="badge shadow-sm p-2 mb-1" style="${estiloCoberta}">${_pad2(n)}</span>
                                             <div style="font-size:0.7em;color:${corRotuloCoberta};font-weight:bold;">COBERTA</div>
                                         </div>`).join('')}
                                     ${perdidas.map(n => `
                                         <div class="text-center">
-                                            <span class="${classePerdida}" style="${estiloPerdida}">${String(n).padStart(2, '0')}</span>
+                                            <span class="${classePerdida}" style="${estiloPerdida}">${_pad2(n)}</span>
                                             <div style="font-size:0.7em;color:${corRotuloPerdida};font-weight:bold;">PERDIDA</div>
                                         </div>`).join('')}
                                 </div>
@@ -399,7 +404,9 @@
 
     /** Tabela de variância — visual Dia de Sorte; destaque Mega-Sena por conjunto */
     function renderizarTabelaDesvio(concurso, resultado) {
-        const sorteados = [..._numerosOficiais(resultado)].sort((a, b) => a - b);
+        const positional = !!_mod().positional;
+        const sorteadosBrutos = [..._numerosOficiais(resultado)].map(n => parseInt(n, 10)).filter(n => !isNaN(n));
+        const sorteados = positional ? sorteadosBrutos : sorteadosBrutos.slice().sort((a, b) => a - b);
         if (!sorteados.length) {
             return '<div class="alert alert-warning">Resultado oficial não disponível.</div>';
         }
@@ -418,8 +425,11 @@
             const numeros = aposta.numeros_apostados || [];
             if (numeros.length < oficiais) return;
 
-            const volanteSet = new Set(numeros.map(n => parseInt(n, 10)));
-            const numerosOrdenados = [...volanteSet].sort((a, b) => a - b).slice(0, numColunas);
+            const numerosInt = numeros.map(n => parseInt(n, 10)).filter(n => !isNaN(n));
+            const volanteSet = new Set(numerosInt);
+            const numerosOrdenados = positional
+                ? numerosInt.slice(0, numColunas)
+                : [...volanteSet].sort((a, b) => a - b).slice(0, numColunas);
             const dataLabel = `${resultado.resultado_sorteio?.data || resultado.data_sorteio || ''} - ${concurso} - ${aposta.numero_aposta ?? rowIdx + 1}`;
 
             const resLinha = aposta.resultado || {};
@@ -433,9 +443,11 @@
             for (let i = 0; i < numColunas; i++) {
                 const num = numerosOrdenados[i];
                 if (num !== undefined) {
-                    const bgClass = _bgClasseVolante(num, sorteadosSet);
+                    const bgClass = positional
+                        ? (num === sorteados[i] ? 'bg-success text-white fw-bold shadow-sm' : 'text-dark')
+                        : _bgClasseVolante(num, sorteadosSet);
                     jogadosHtml += `<td class="align-middle text-center bg-white" style="width:30px; border: 1px dashed #dee2e6; padding: 0.25rem;">
-                        <div style="width: 26px; height: 26px; line-height: 26px; margin: 0 auto; border-radius: 4px; text-align: center;" class="${bgClass}">${String(num).padStart(2, '0')}</div>
+                        <div style="width: 26px; height: 26px; line-height: 26px; margin: 0 auto; border-radius: 4px; text-align: center;" class="${bgClass}">${_pad2(num)}</div>
                     </td>`;
                 } else {
                     jogadosHtml += `<td class="align-middle text-center bg-white" style="width:30px; border: 1px dashed #dee2e6; padding: 0.25rem;">-</td>`;
@@ -448,9 +460,11 @@
             for (let i = 0; i < numColunas; i++) {
                 if (i < oficiais) {
                     const sort = sorteados[i];
-                    const bgClass = _bgClasseVolante(sort, volanteSet);
+                    const bgClass = positional
+                        ? (sort === numerosOrdenados[i] ? 'bg-success text-white fw-bold shadow-sm' : 'text-dark')
+                        : _bgClasseVolante(sort, volanteSet);
                     sorteadosHtml += `<td class="align-middle text-center bg-white" style="width:30px; border: 1px dashed #dee2e6; padding: 0.25rem;">
-                        <div style="width: 26px; height: 26px; line-height: 26px; margin: 0 auto; border-radius: 4px;" class="${bgClass}">${String(sort).padStart(2, '0')}</div>
+                        <div style="width: 26px; height: 26px; line-height: 26px; margin: 0 auto; border-radius: 4px;" class="${bgClass}">${_pad2(sort)}</div>
                     </td>`;
                 } else {
                     sorteadosHtml += `<td class="align-middle text-center bg-white" style="width:30px; border: 1px dashed #dee2e6; padding: 0.25rem;"></td>`;
@@ -552,7 +566,10 @@
     let _mapaOrdemPromise = null;
 
     function _pad2(n) {
-        return String(parseInt(n, 10)).padStart(2, '0');
+        const v = parseInt(n, 10);
+        const hi = _mod().dezenaMax != null ? Number(_mod().dezenaMax) : 31;
+        if (!isFinite(v)) return String(n);
+        return hi >= 10 ? String(v).padStart(2, '0') : String(v);
     }
 
     function _carregarMapaOrdemSorteio() {
@@ -588,8 +605,8 @@
     function _guardarOrdens(concurso, resultado, numsOficiais) {
         const crescente = numsOficiais
             .map(n => parseInt(n, 10))
-            .filter(n => !isNaN(n))
-            .sort((a, b) => a - b);
+            .filter(n => !isNaN(n));
+        if (!_mod().positional) crescente.sort((a, b) => a - b);
         const explicita = resultado.dezenas_ordem_sorteio
             || (resultado.resultado_sorteio && resultado.resultado_sorteio.numeros_ordem_sorteio);
         const bruto = explicita && explicita.length ? explicita : crescente;
@@ -807,6 +824,89 @@
         </div>`;
     }
 
+    const _POR_PAGINA_CARDS = [100, 500, 1000, 2000, 5000];
+    const _pagCards = {};
+
+    function _estadoCards(concurso) {
+        if (!_pagCards[concurso]) _pagCards[concurso] = { pagina: 1, por: 100 };
+        return _pagCards[concurso];
+    }
+
+    function _htmlPagerCards(concurso, total, pagina, por) {
+        const totalPaginas = Math.max(1, Math.ceil(total / por) || 1);
+        const ini = total ? ((pagina - 1) * por) + 1 : 0;
+        const fim = Math.min(pagina * por, total);
+        const btn = (rotulo, dest, off) =>
+            `<button type="button" class="btn btn-outline-secondary btn-sm" ${off ? 'disabled' : ''} onclick="ConferenciaResultadosUI.paginarCards(${concurso}, ${dest})">${rotulo}</button>`;
+        const opcoes = _POR_PAGINA_CARDS.map(n =>
+            `<option value="${n}" ${n === por ? 'selected' : ''}>${n}</option>`
+        ).join('');
+        return `<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 cr-cards-pager">
+            <small class="text-muted">Apostas ${ini}–${fim} de ${total}</small>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <label class="small mb-0 d-flex align-items-center gap-1">Por página
+                    <select class="form-select form-select-sm" onchange="ConferenciaResultadosUI.mudarPorPaginaCards(${concurso}, this.value)">${opcoes}</select>
+                </label>
+                <div class="btn-group btn-group-sm">
+                    ${btn('«', 1, pagina <= 1)}
+                    ${btn('‹', pagina - 1, pagina <= 1)}
+                    <button type="button" class="btn btn-outline-secondary btn-sm" disabled>${pagina}/${totalPaginas}</button>
+                    ${btn('›', pagina + 1, pagina >= totalPaginas)}
+                    ${btn('»', totalPaginas, pagina >= totalPaginas)}
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function _htmlCardsConcurso(concurso, resultado) {
+        const apostas = resultado.apostas || [];
+        const st = _estadoCards(concurso);
+        const por = _POR_PAGINA_CARDS.includes(Number(st.por)) ? Number(st.por) : 100;
+        st.por = por;
+        const total = apostas.length;
+        const totalPaginas = Math.max(1, Math.ceil(total / por) || 1);
+        if (st.pagina > totalPaginas) st.pagina = totalPaginas;
+        if (st.pagina < 1) st.pagina = 1;
+        const ini = (st.pagina - 1) * por;
+        const fatia = apostas.slice(ini, ini + por);
+        const numsOficiais = _numerosOficiais(resultado);
+        const sorteadosSet = new Set(numsOficiais.map(n => parseInt(n, 10)));
+        const sorteio2Set = new Set((resultado.dezenas_sorteio2 || []).map(n => parseInt(n, 10)));
+        const aviso = resultado.lista_parcial
+            ? `<div class="alert alert-info py-2">${escTxt(resultado.aviso_lista || 'Lista resumida. Os totais usam o arquivo inteiro.')}</div>`
+            : '';
+        return `${aviso}
+            <h6 class="text-muted"><i class="fas fa-list"></i> Apostas Processadas:</h6>
+            ${_htmlPagerCards(concurso, total, st.pagina, por)}
+            <div class="row g-3 mt-1">
+                ${fatia.map(a => renderizarAposta(a, sorteadosSet, numsOficiais, sorteio2Set)).join('')}
+            </div>
+            ${total > por ? _htmlPagerCards(concurso, total, st.pagina, por) : ''}`;
+    }
+
+    function _pintarCards(concurso) {
+        const box = document.getElementById(`container-cards-${concurso}`);
+        const resultado = _relatoriosVar[concurso];
+        if (!box || !resultado) return;
+        box.innerHTML = _htmlCardsConcurso(concurso, resultado);
+    }
+
+    function paginarCards(concurso, pagina) {
+        const st = _estadoCards(concurso);
+        st.pagina = Math.max(1, Number(pagina) || 1);
+        _pintarCards(concurso);
+        const box = document.getElementById(`container-cards-${concurso}`);
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function mudarPorPaginaCards(concurso, por) {
+        const st = _estadoCards(concurso);
+        const n = Number(por);
+        st.por = _POR_PAGINA_CARDS.includes(n) ? n : 100;
+        st.pagina = 1;
+        _pintarCards(concurso);
+    }
+
     function renderizarRelatorioConcurso(concurso, resultado) {
         const resumo = resultado.resumo || {};
         const investido = resumo.total_investido ?? 0;
@@ -826,6 +926,7 @@
 
         const resumoProc = renderizarResumoProcessamento(resultado, resultado._elapsedMs);
         _relatoriosVar[concurso] = resultado;
+        _pagCards[concurso] = { pagina: 1, por: 100 };
         const fundoFin = lucro >= 0 ? (_ehDiaSorte() ? '#1F8959' : '#198754') : '#dc3545';
         const cardFinanceiro = `<div class="card text-white h-100" style="background:${fundoFin};border:none;">
                     <div class="card-body">
@@ -906,11 +1007,7 @@
         </div>
 
         <div id="container-cards-${concurso}">
-            ${resultado.lista_parcial ? `<div class="alert alert-info py-2">${escTxt(resultado.aviso_lista || 'Lista resumida. Os totais usam o arquivo inteiro.')}</div>` : ''}
-            <h6 class="text-muted"><i class="fas fa-list"></i> Apostas Processadas:</h6>
-            <div class="row g-3 mt-1">
-                ${(resultado.apostas || []).map(a => renderizarAposta(a, sorteadosSet)).join('')}
-            </div>
+            ${_htmlCardsConcurso(concurso, resultado)}
         </div>
 
         <div id="container-variancia-${concurso}" style="display:none;">
@@ -1185,7 +1282,7 @@
 
             const historico = data.historico || [];
             const numerosStr = (data.numeros_apostados || numeros)
-                .map(n => String(n).padStart(2, '0'))
+                .map(n => _pad2(n))
                 .join(' ');
 
             let html = `<p class="mb-2">Histórico para a aposta: <strong>${numerosStr}</strong></p>`;
@@ -1203,7 +1300,7 @@
                         <td>${h.concurso}</td>
                         <td>${h.data || ''}</td>
                         <td><span class="badge ${badgeClass}">${h.acertos} acertos</span></td>
-                        <td class="font-monospace small">${(h.sorteados || []).sort((a,b)=>a-b).map(n => String(n).padStart(2,'0')).join(' ')}</td>
+                        <td class="font-monospace small">${(_mod().positional ? (h.sorteados || []) : (h.sorteados || []).slice().sort((a,b)=>a-b)).map(n => _pad2(n)).join(' ')}</td>
                     </tr>`;
                 });
                 html += '</tbody></table></div>';
@@ -2237,6 +2334,8 @@
         exportarRelatorio,
         abrirHistoricoAposta,
         paginarHistoricoAbs,
+        paginarCards,
+        mudarPorPaginaCards,
         ordenarHistoricoAbs,
         ordenarResumoAbs,
         alternarAbsBolao,

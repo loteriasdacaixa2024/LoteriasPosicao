@@ -311,7 +311,9 @@ def _faixas_api(cfg: dict, numero: int) -> List[Dict[str, Any]]:
     slug = _API_SLUG.get(cfg.get("key") or "")
     if not slug:
         return []
-    url = f"https://servicebus2.caixa.gov.br/portaldeloterias/api/{slug}/{int(numero)}"
+    # A Super Sete deixou de responder em servicebus2; as demais modalidades seguem nele.
+    host = "servicebus3" if slug == "supersete" else "servicebus2"
+    url = f"https://{host}.caixa.gov.br/portaldeloterias/api/{slug}/{int(numero)}"
     try:
         import requests
         resp = requests.get(
@@ -1134,8 +1136,9 @@ class ConferenciaApostasFolderService:
         if self.cfg.get("has_time"):
             extras_base["time_sorteio"] = getattr(sorteio, "time_nome", None) or getattr(sorteio, "time_num", None)
         apostas_brutas = dados.get("apostas") or []
-        # Acima disso a resposta com cada aposta estoura o proxy (HTML 500) e o navegador.
-        limite_lista = 500
+        # A lista devolve todas as apostas conferidas. A tela pagina os cards.
+        # O modo resumido só entra acima de 10 mil, para o JSON não estourar o proxy.
+        limite_lista = 10000
         grande = len(apostas_brutas) > limite_lista
         apostas_out: List[Dict[str, Any]] = []
         vencedoras: List[Tuple[Any, ...]] = []

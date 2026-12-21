@@ -288,7 +288,7 @@
                 : `<i class="fas fa-images text-secondary"></i> ${c.total_screenshots || 0} screenshot(s)`;
 
             const dezenasBanco = c.dezenas_banco?.length
-                ? `<div class="small mt-2"><strong>Sorteadas:</strong> <span class="font-monospace">${c.dezenas_banco.map(n => String(n).padStart(2, '0')).join(' ')}</span></div>`
+                ? `<div class="small mt-2"><strong>Sorteadas:</strong> <span class="font-monospace">${c.dezenas_banco.map(n => String(n).padStart(specEnvio().pad, '0')).join(' ')}</span></div>`
                 : '';
 
             const col = document.createElement('div');
@@ -447,6 +447,10 @@
         return parseInt(el('cdNumeroNovo')?.value, 10);
     }
 
+    function entradaPorArquivo() {
+        return !!el('cdDropZone');
+    }
+
     function linhasDe(texto) {
         return String(texto || '').split(/\n/).map(s => s.trim()).filter(Boolean);
     }
@@ -467,6 +471,7 @@
     }
 
     function textoDoEditor() {
+        if (entradaPorArquivo()) incorporarTextoPendente();
         const linhas = coletarLinhas(false);
         if (linhas.length) return linhas.join('\n');
         return (el('cdTextoApostas')?.value || '').trim();
@@ -539,6 +544,7 @@
     }
 
     function retirarSelecionadas() {
+        if (entradaPorArquivo()) incorporarTextoPendente();
         const marcar = new Set(
             Array.from(document.querySelectorAll('#cdLinhasApostas .cd-aposta-check:checked'))
                 .map(box => Number(box.getAttribute('data-i')))
@@ -555,7 +561,10 @@
         const itens = Array.isArray(linhas) ? linhas : [];
         ultimoCheck = null;
         if (!itens.length) {
-            box.innerHTML = '<div class="cd-aposta-vazia">Nenhuma linha. Cole no campo ou adicione uma aposta.</div>';
+            const vazio = entradaPorArquivo()
+                ? 'Nenhuma linha. Cole no campo, envie um arquivo ou adicione uma aposta.'
+                : 'Nenhuma linha. Cole no campo ou adicione uma aposta.';
+            box.innerHTML = `<div class="cd-aposta-vazia">${vazio}</div>`;
             atualizarContagem(0);
             atualizarSelecaoApostas();
             atualizarHintSalvas();
@@ -580,7 +589,7 @@
         const gravadas = (linhas || []).map(linha => String(linha).trim()).filter(Boolean);
         if (ta) {
             listaSilenciosa = true;
-            ta.value = gravadas.join('\n');
+            ta.value = entradaPorArquivo() ? '' : gravadas.join('\n');
             listaSilenciosa = false;
         }
         renderLista(linhas || []);
@@ -594,7 +603,7 @@
     function aoEditarLinha() {
         const ta = el('cdTextoApostas');
         const linhas = coletarLinhas(true);
-        if (ta) {
+        if (ta && !entradaPorArquivo()) {
             listaSilenciosa = true;
             ta.value = linhas.filter(Boolean).join('\n');
             listaSilenciosa = false;
@@ -609,6 +618,7 @@
     }
 
     function adicionarAposta() {
+        if (entradaPorArquivo()) incorporarTextoPendente();
         const linhas = document.querySelector('#cdLinhasApostas .cd-aposta-txt')
             ? coletarLinhas(true)
             : linhasDe(el('cdTextoApostas')?.value || '');
@@ -649,7 +659,7 @@
             const ta = el('cdTextoApostas');
             if (ta) {
                 listaSilenciosa = true;
-                ta.value = texto;
+                ta.value = entradaPorArquivo() ? '' : texto;
                 listaSilenciosa = false;
             }
             renderLista(linhasDe(texto));
@@ -707,7 +717,7 @@
         const ta = el('cdTextoApostas');
         if (ta) {
             listaSilenciosa = true;
-            ta.value = texto;
+            ta.value = entradaPorArquivo() ? '' : texto;
             listaSilenciosa = false;
         }
         renderLista(linhasDe(texto));
@@ -807,12 +817,24 @@
             }
             const tirar = ev.target.closest('.cd-aposta-tirar');
             if (!tirar) return;
+            if (entradaPorArquivo()) incorporarTextoPendente();
             const atuais = coletarLinhas(true);
             atuais.splice(Number(tirar.getAttribute('data-i')), 1);
             ultimoCheck = null;
             aplicarLinhas(atuais, false);
         });
-        el('cdTextoApostas')?.addEventListener('input', aoColarTexto);
+        el('cdTextoApostas')?.addEventListener('input', () => {
+            if (entradaPorArquivo()) return;
+            aoColarTexto();
+        });
+        el('cdTextoApostas')?.addEventListener('paste', () => {
+            if (!entradaPorArquivo()) return;
+            setTimeout(() => incorporarTextoPendente(), 0);
+        });
+        el('cdTextoApostas')?.addEventListener('blur', () => {
+            if (entradaPorArquivo()) incorporarTextoPendente();
+        });
+        if (entradaPorArquivo()) bindEntradaArquivos();
         el('cdNumeroNovo')?.addEventListener('input', agendarCargaApostas);
         el('cdNumeroNovo')?.addEventListener('change', agendarCargaApostas);
         el('cdBtnPesquisarEscopo')?.addEventListener('click', () => {
@@ -971,6 +993,248 @@
         }
         definirStatusSalvar(`Inserindo ${novas.length} aposta(s) no concurso ${envio.concurso}.`, true);
         btn.click();
+    }
+
+    const EXTENSOES_ARQUIVO = ['.txt', '.csv', '.docx', '.doc', '.xlsx', '.xls', '.pdf'];
+    const MAX_ARQUIVO_BYTES = 8 * 1024 * 1024;
+    let arquivosFila = [];
+    let arquivosSeq = 0;
+    let processandoArquivos = false;
+
+    function limparCampoEntrada() {
+        const ta = el('cdTextoApostas');
+        if (!ta) return;
+        listaSilenciosa = true;
+        ta.value = '';
+        listaSilenciosa = false;
+    }
+
+    function incorporarTextoPendente() {
+        if (!entradaPorArquivo()) return 0;
+        const novas = linhasDe(el('cdTextoApostas')?.value || '');
+        if (!novas.length) {
+            if ((el('cdTextoApostas')?.value || '').trim() === '') limparCampoEntrada();
+            return 0;
+        }
+        const atuais = document.querySelector('#cdLinhasApostas .cd-aposta-txt')
+            ? coletarLinhas(true)
+            : [];
+        aplicarLinhas(atuais.concat(novas), false);
+        limparCampoEntrada();
+        return novas.length;
+    }
+
+    function extensaoNome(nome) {
+        const texto = String(nome || '').toLowerCase();
+        const ponto = texto.lastIndexOf('.');
+        return ponto >= 0 ? texto.slice(ponto) : '';
+    }
+
+    function definirStatusArquivos(texto, ok) {
+        const status = el('cdArquivosStatus');
+        if (!status) return;
+        status.hidden = !texto;
+        status.textContent = texto || '';
+        status.className = 'small cd-arquivos-status ' + (ok ? 'text-success' : 'text-danger');
+    }
+
+    function renderArquivosFila() {
+        const box = el('cdArquivosLista');
+        if (!box) return;
+        if (!arquivosFila.length) {
+            box.hidden = true;
+            box.innerHTML = '';
+            return;
+        }
+        box.hidden = false;
+        box.innerHTML = arquivosFila.map(item => `
+            <div class="cd-arquivo-item">
+                <span class="cd-arquivo-nome" title="${escAttr(item.nome)}">${escAttr(item.nome)}</span>
+                <span class="d-flex align-items-center gap-2">
+                    <span class="text-muted">${escAttr(item.estado)}</span>
+                    ${item.estado === 'aguardando' ? `<button type="button" class="btn btn-outline-danger btn-sm cd-arquivo-tirar" data-id="${item.id}">Remover</button>` : ''}
+                </span>
+            </div>`).join('');
+    }
+
+    function receberArquivos(lista) {
+        const arquivos = Array.from(lista || []);
+        if (!arquivos.length) return;
+        const emLeitura = new Set(
+            arquivosFila
+                .filter(item => item.estado === 'aguardando' || item.estado === 'lendo')
+                .map(item => item.chave)
+        );
+        let ignorados = 0;
+        arquivos.forEach(arquivo => {
+            const ext = extensaoNome(arquivo.name);
+            const chave = `${arquivo.name}|${arquivo.size}|${arquivo.lastModified}`;
+            if (!EXTENSOES_ARQUIVO.includes(ext)) {
+                arquivosFila.push({
+                    id: ++arquivosSeq,
+                    nome: arquivo.name || 'arquivo',
+                    chave,
+                    arquivo: null,
+                    estado: 'formato não suportado'
+                });
+                return;
+            }
+            if (!arquivo.size) {
+                arquivosFila.push({
+                    id: ++arquivosSeq,
+                    nome: arquivo.name,
+                    chave,
+                    arquivo: null,
+                    estado: 'arquivo vazio'
+                });
+                return;
+            }
+            if (arquivo.size > MAX_ARQUIVO_BYTES) {
+                arquivosFila.push({
+                    id: ++arquivosSeq,
+                    nome: arquivo.name,
+                    chave,
+                    arquivo: null,
+                    estado: 'acima de 8 MB'
+                });
+                return;
+            }
+            if (emLeitura.has(chave)) {
+                ignorados += 1;
+                return;
+            }
+            arquivosFila = arquivosFila.filter(item => item.chave !== chave);
+            emLeitura.add(chave);
+            arquivosFila.push({
+                id: ++arquivosSeq,
+                nome: arquivo.name,
+                chave,
+                arquivo,
+                estado: 'aguardando'
+            });
+        });
+        renderArquivosFila();
+        if (ignorados) {
+            definirStatusArquivos(`${ignorados} arquivo(s) repetido(s) nesta seleção foram ignorados.`, false);
+        }
+        processarFilaArquivos();
+    }
+
+    async function processarFilaArquivos() {
+        if (processandoArquivos) return;
+        processandoArquivos = true;
+        let incluidas = 0;
+        let repetidas = 0;
+        let falhas = arquivosFila.filter(item => item.estado !== 'aguardando' && item.estado !== 'recebido' && item.estado !== 'lendo' && !item.contado).length;
+        arquivosFila.forEach(item => {
+            if (item.estado !== 'aguardando' && item.estado !== 'recebido' && item.estado !== 'lendo') item.contado = true;
+        });
+        try {
+            for (const item of arquivosFila) {
+                if (item.estado !== 'aguardando' || !item.arquivo) continue;
+                item.estado = 'lendo';
+                renderArquivosFila();
+                definirStatusArquivos(`Lendo ${item.nome}...`, true);
+                try {
+                    const corpo = new FormData();
+                    corpo.append('file', item.arquivo, item.nome);
+                    const r = await fetch(`${API}/extrair-arquivo`, { method: 'POST', body: corpo });
+                    const data = await r.json();
+                    if (!data.sucesso) {
+                        item.estado = data.mensagem || 'falha na leitura';
+                        falhas += 1;
+                        continue;
+                    }
+                    const novas = linhasDe(data.texto || '');
+                    if (!novas.length) {
+                        item.estado = 'nenhuma aposta identificável';
+                        falhas += 1;
+                        continue;
+                    }
+                    incorporarTextoPendente();
+                    const atuais = document.querySelector('#cdLinhasApostas .cd-aposta-txt')
+                        ? coletarLinhas(true)
+                        : [];
+                    const jaTem = new Set(atuais.map(linha => String(linha).trim()).filter(Boolean));
+                    const acrescentar = novas.filter(linha => !jaTem.has(linha));
+                    aplicarLinhas(atuais.concat(acrescentar), false);
+                    limparCampoEntrada();
+                    item.estado = 'recebido';
+                    incluidas += acrescentar.length;
+                    repetidas += novas.length - acrescentar.length;
+                } catch (e) {
+                    item.estado = 'falha na leitura';
+                    falhas += 1;
+                }
+            }
+        } finally {
+            processandoArquivos = false;
+            renderArquivosFila();
+            if (incluidas && !falhas) {
+                definirStatusArquivos(`${incluidas} aposta(s) foram para a lista. Clique em Salvar na pasta para gravar.`, true);
+            } else if (incluidas) {
+                definirStatusArquivos(`${incluidas} aposta(s) foram para a lista. Algum arquivo não pôde ser lido. Depois clique em Salvar na pasta.`, false);
+            } else if (!falhas && repetidas) {
+                definirStatusArquivos('Essas apostas já estão na lista. Clique em Salvar na pasta para gravar.', true);
+            } else if (falhas) {
+                definirStatusArquivos('Nenhuma aposta foi incluída. Confira a mensagem de cada arquivo.', false);
+            }
+            if (arquivosFila.some(item => item.estado === 'aguardando')) processarFilaArquivos();
+        }
+    }
+
+    function bindEntradaArquivos() {
+        const zona = el('cdDropZone');
+        const input = el('cdArquivoInput');
+        const botao = el('cdBtnSelecionarArquivos');
+        const area = el('cdRegistrarApostas');
+        if (!zona || !input) return;
+
+        const abrir = () => input.click();
+        botao?.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            abrir();
+        });
+        zona.addEventListener('click', (ev) => {
+            if (ev.target.closest('#cdBtnSelecionarArquivos')) return;
+            abrir();
+        });
+        zona.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                abrir();
+            }
+        });
+        input.addEventListener('change', () => {
+            receberArquivos(input.files);
+            input.value = '';
+        });
+        el('cdArquivosLista')?.addEventListener('click', (ev) => {
+            const btn = ev.target.closest('.cd-arquivo-tirar');
+            if (!btn) return;
+            const id = Number(btn.getAttribute('data-id'));
+            arquivosFila = arquivosFila.filter(item => item.id !== id || item.estado !== 'aguardando');
+            renderArquivosFila();
+        });
+
+        const marcar = (ativo) => zona.classList.toggle('cd-drop-ativo', !!ativo);
+        ['dragenter', 'dragover'].forEach(nome => {
+            (area || zona).addEventListener(nome, (ev) => {
+                ev.preventDefault();
+                marcar(true);
+            });
+        });
+        ['dragleave', 'drop'].forEach(nome => {
+            (area || zona).addEventListener(nome, (ev) => {
+                ev.preventDefault();
+                if (nome === 'dragleave' && area && area.contains(ev.relatedTarget)) return;
+                marcar(false);
+            });
+        });
+        (area || zona).addEventListener('drop', (ev) => {
+            receberArquivos(ev.dataTransfer?.files);
+        });
     }
 
     function init() {

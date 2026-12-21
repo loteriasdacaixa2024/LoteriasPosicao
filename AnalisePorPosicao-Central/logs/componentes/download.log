@@ -6561,3 +6561,177 @@ Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoter
 Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\SUPER_SETE.xlsx (79213 bytes)
 
 [exit 0]
+
+--- 19/12/2026 08:40:19 python=D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Scripts\python.exe ---
+Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\LOTOFACIL.xlsx (390443 bytes)
+Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\DIA_DE_SORTE.xlsx (105334 bytes)
+Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\LOTOMANIA.xlsx (373109 bytes)
+Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\QUINA.xlsx (522641 bytes)
+Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\MEGA_SENA.xlsx (231704 bytes)
+Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\MAIS_MILIONARIA.xlsx (57188 bytes)
+Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\DUPLA_SENA.xlsx (295403 bytes)
+Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\TIMEMANIA.xlsx (223437 bytes)
+Download concluído: D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\downloads\SUPER_SETE.xlsx (79274 bytes)
+
+[exit 0]
+
+--- 20/12/2026 18:10:26 python=D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Scripts\python.exe ---
+Traceback (most recent call last):
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 534, in _make_request
+    response = conn.getresponse()
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connection.py", line 571, in getresponse
+    httplib_response = super().getresponse()
+  File "D:\Python_\Lib\http\client.py", line 1450, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "D:\Python_\Lib\http\client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "D:\Python_\Lib\http\client.py", line 297, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\Python_\Lib\socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Python_\Lib\ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Python_\Lib\ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\adapters.py", line 486, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\util\retry.py", line 490, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\util\util.py", line 39, in reraise
+    raise value
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 536, in _make_request
+    self._raise_timeout(err=e, url=url, timeout_value=read_timeout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 367, in _raise_timeout
+    raise ReadTimeoutError(
+        self, url, f"Read timed out. (read timeout={timeout_value})"
+    ) from err
+urllib3.exceptions.ReadTimeoutError: HTTPSConnectionPool(host='servicebus3.caixa.gov.br', port=443): Read timed out. (read timeout=90)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\DownloadResultadosLoteriasCaixa.py", line 32, in _get
+    return requests.get(url, headers=HEADERS, timeout=90, verify=certifi.where())
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\api.py", line 73, in get
+    return request("get", url, params=params, **kwargs)
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\api.py", line 59, in request
+    return session.request(method=method, url=url, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\adapters.py", line 532, in send
+    raise ReadTimeout(e, request=request)
+requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='servicebus3.caixa.gov.br', port=443): Read timed out. (read timeout=90)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 534, in _make_request
+    response = conn.getresponse()
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connection.py", line 571, in getresponse
+    httplib_response = super().getresponse()
+  File "D:\Python_\Lib\http\client.py", line 1450, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "D:\Python_\Lib\http\client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "D:\Python_\Lib\http\client.py", line 297, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\Python_\Lib\socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Python_\Lib\ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Python_\Lib\ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\adapters.py", line 486, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\util\retry.py", line 490, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\util\util.py", line 39, in reraise
+    raise value
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 536, in _make_request
+    self._raise_timeout(err=e, url=url, timeout_value=read_timeout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py", line 367, in _raise_timeout
+    raise ReadTimeoutError(
+        self, url, f"Read timed out. (read timeout={timeout_value})"
+    ) from err
+urllib3.exceptions.ReadTimeoutError: HTTPSConnectionPool(host='servicebus3.caixa.gov.br', port=443): Read timed out. (read timeout=90)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\DownloadResultadosLoteriasCaixa.py", line 49, in <module>
+    response = _get(url)
+  File "D:\Loterias\LP-LoteriasPosicao\DownloadTodosResultadosLoterias\DownloadResultadosLoteriasCaixa.py", line 36, in _get
+    return requests.get(url, headers=HEADERS, timeout=90, verify=False)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\api.py", line 73, in get
+    return request("get", url, params=params, **kwargs)
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\api.py", line 59, in request
+    return session.request(method=method, url=url, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+  File "D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\requests\adapters.py", line 532, in send
+    raise ReadTimeout(e, request=request)
+requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='servicebus3.caixa.gov.br', port=443): Read timed out. (read timeout=90)
+
+[exit 1]

@@ -64,6 +64,7 @@
                             <ol>
                                 <li>Confira o concurso. O campo já traz o próximo sugerido, que é o último do banco mais um.</li>
                                 <li>Cole uma aposta por linha, no formato do exemplo do campo.</li>
+                                <li>Também dá para enviar arquivos TXT, CSV, DOCX, DOC, XLSX, XLS ou PDF. As apostas descem para a lista e o campo de cima fica livre. Depois clique em Salvar na pasta.</li>
                                 <li>Cada linha é uma aposta. Dá para editar o texto, retirar a linha ou adicionar outra.</li>
                                 <li>Salvar grava apostas.txt e apostas.json. Se o concurso já tiver apostas, elas aparecem no editor e a página pede confirmação antes de substituir.</li>
                                 <li>A conferência roda quando o resultado desse concurso estiver no banco.</li>
@@ -80,6 +81,18 @@
                             <label class="form-label mb-1" for="cdTextoApostas">Apostas</label>
                             <textarea class="form-control font-monospace" id="cdTextoApostas" rows="6"
                                 placeholder="{{ cc_cfg.exemplo_txt }}"></textarea>
+                            <div class="cd-entrada-arquivos" id="cdEntradaArquivos">
+                                <div class="cd-drop-zone" id="cdDropZone" tabindex="0" role="button"
+                                    aria-label="Arraste arquivos de apostas ou clique para selecionar">
+                                    <p>Arraste seus arquivos TXT para esta área ou clique para selecionar no computador.</p>
+                                    <p class="small text-muted mt-1">Formatos: TXT, CSV, DOCX, DOC, XLSX, XLS e PDF. Dá para enviar vários de uma vez.</p>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="cdBtnSelecionarArquivos">Selecionar arquivos</button>
+                                    <input type="file" id="cdArquivoInput" hidden multiple
+                                        accept=".txt,.csv,.docx,.doc,.xlsx,.xls,.pdf,text/plain,text/csv,application/pdf">
+                                </div>
+                                <div class="cd-arquivos-lista" id="cdArquivosLista" hidden></div>
+                                <div class="small cd-arquivos-status" id="cdArquivosStatus" hidden></div>
+                            </div>
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-1">
                                 <label class="small mb-0 d-flex align-items-center gap-2" for="cdSelTodas">
                                     <input type="checkbox" id="cdSelTodas" title="Marca todas. Com Shift, a marcação vale o intervalo entre duas linhas." aria-label="Selecionar todas as apostas">

@@ -267,7 +267,8 @@ def _buscar_proximo_caixa(item):
     import certifi
     import requests
 
-    url = f"https://servicebus2.caixa.gov.br/portaldeloterias/api/{slug}/{int(numero)}"
+    host = "servicebus3" if slug == "supersete" else "servicebus2"
+    url = f"https://{host}.caixa.gov.br/portaldeloterias/api/{slug}/{int(numero)}"
     headers = {"Accept": "application/json", "User-Agent": "Mozilla/5.0"}
     try:
         try:

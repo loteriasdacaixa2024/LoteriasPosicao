@@ -57,7 +57,7 @@
         const numsInt = nums.map(n => parseInt(n, 10));
         const cat = _categoriaAposta(resultado);
         const temPremio = (aposta.valor_ganho || 0) > 0 || cat === 'sena';
-        const acertados = new Set((resultado.numeros_acertados || []).map(n => parseInt(n, 10)));
+        const acertados = new Set(numsInt.filter(n => (sorteadosSet || new Set()).has(n)));
 
         let cardClass = 'cr-aposta-card';
         if (cat === 'sena' || cat === 'quina') cardClass += ' cr-card-premio-alto';
@@ -68,7 +68,7 @@
             cat === 'quadra' ? 'cr-badge-ms cr-badge-ms-quadra' :
             'cr-badge-ms';
 
-        const acertosVolante = resultado.acertos_volante ?? acertados.size;
+        const acertosVolante = acertados.size;
 
         return `
         <div class="col-md-6 col-lg-4">
@@ -370,6 +370,86 @@
         return (resultado.dezenas_sorteadas || []).map(n => parseInt(n, 10));
     }
 
+    const _POR_PAGINA_CARDS = [100, 500, 1000, 2000, 5000];
+    const _pagCards = {};
+    const _relatoriosVar = {};
+
+    function _estadoCards(concurso) {
+        if (!_pagCards[concurso]) _pagCards[concurso] = { pagina: 1, por: 100 };
+        return _pagCards[concurso];
+    }
+
+    function _htmlPagerCards(concurso, total, pagina, por) {
+        const totalPaginas = Math.max(1, Math.ceil(total / por) || 1);
+        const ini = total ? ((pagina - 1) * por) + 1 : 0;
+        const fim = Math.min(pagina * por, total);
+        const btn = (rotulo, dest, off) =>
+            `<button type="button" class="btn btn-outline-secondary btn-sm" ${off ? 'disabled' : ''} onclick="ConferenciaResultadosUI.paginarCards(${concurso}, ${dest})">${rotulo}</button>`;
+        const opcoes = _POR_PAGINA_CARDS.map(n =>
+            `<option value="${n}" ${n === por ? 'selected' : ''}>${n}</option>`
+        ).join('');
+        return `<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 cr-cards-pager">
+            <small class="text-muted">Apostas ${ini}–${fim} de ${total}</small>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <label class="small mb-0 d-flex align-items-center gap-1">Por página
+                    <select class="form-select form-select-sm" onchange="ConferenciaResultadosUI.mudarPorPaginaCards(${concurso}, this.value)">${opcoes}</select>
+                </label>
+                <div class="btn-group btn-group-sm">
+                    ${btn('«', 1, pagina <= 1)}
+                    ${btn('‹', pagina - 1, pagina <= 1)}
+                    <button type="button" class="btn btn-outline-secondary btn-sm" disabled>${pagina}/${totalPaginas}</button>
+                    ${btn('›', pagina + 1, pagina >= totalPaginas)}
+                    ${btn('»', totalPaginas, pagina >= totalPaginas)}
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function _htmlCardsConcurso(concurso, resultado) {
+        const apostas = resultado.apostas || [];
+        const st = _estadoCards(concurso);
+        const por = _POR_PAGINA_CARDS.includes(Number(st.por)) ? Number(st.por) : 100;
+        st.por = por;
+        const total = apostas.length;
+        const totalPaginas = Math.max(1, Math.ceil(total / por) || 1);
+        if (st.pagina > totalPaginas) st.pagina = totalPaginas;
+        if (st.pagina < 1) st.pagina = 1;
+        const ini = (st.pagina - 1) * por;
+        const fatia = apostas.slice(ini, ini + por);
+        const numsOficiais = _numerosOficiais(resultado);
+        const sorteadosSet = new Set(numsOficiais.map(n => parseInt(n, 10)));
+        return `
+            <h6 class="text-muted"><i class="fas fa-list"></i> Apostas Processadas:</h6>
+            ${_htmlPagerCards(concurso, total, st.pagina, por)}
+            <div class="row g-3 mt-1">
+                ${fatia.map(a => renderizarAposta(a, sorteadosSet)).join('')}
+            </div>
+            ${total > por ? _htmlPagerCards(concurso, total, st.pagina, por) : ''}`;
+    }
+
+    function _pintarCards(concurso) {
+        const box = document.getElementById(`container-cards-${concurso}`);
+        const resultado = _relatoriosVar[concurso];
+        if (!box || !resultado) return;
+        box.innerHTML = _htmlCardsConcurso(concurso, resultado);
+    }
+
+    function paginarCards(concurso, pagina) {
+        const st = _estadoCards(concurso);
+        st.pagina = Math.max(1, Number(pagina) || 1);
+        _pintarCards(concurso);
+        const box = document.getElementById(`container-cards-${concurso}`);
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function mudarPorPaginaCards(concurso, por) {
+        const st = _estadoCards(concurso);
+        const n = Number(por);
+        st.por = _POR_PAGINA_CARDS.includes(n) ? n : 100;
+        st.pagina = 1;
+        _pintarCards(concurso);
+    }
+
     function renderizarRelatorioConcurso(concurso, resultado) {
         const resumo = resultado.resumo || {};
         const investido = resumo.total_investido ?? 0;
@@ -379,7 +459,8 @@
         const roi = _fmtNumero(roiNum, 2);
 
         const numsOficiais = _numerosOficiais(resultado);
-        const sorteadosSet = new Set(numsOficiais.map(n => parseInt(n, 10)));
+        _relatoriosVar[concurso] = resultado;
+        _pagCards[concurso] = { pagina: 1, por: 100 };
         const fonte = resultado.fonte_dados || resultado.origem || 'JSON';
         const fonteBadge = fonte === 'JSON'
             ? '<span class="badge bg-info"><i class="fas fa-file-code"></i> Dados: arquivo JSON</span>'
@@ -454,10 +535,7 @@
         </div>
 
         <div id="container-cards-${concurso}">
-            <h6 class="text-muted"><i class="fas fa-list"></i> Apostas Processadas:</h6>
-            <div class="row g-3 mt-1">
-                ${(resultado.apostas || []).map(a => renderizarAposta(a, sorteadosSet)).join('')}
-            </div>
+            ${_htmlCardsConcurso(concurso, resultado)}
         </div>
 
         <div id="container-variancia-${concurso}" style="display:none;">
@@ -737,5 +815,7 @@
         exportarRelatorio,
         abrirHistoricoAposta,
         ordenarResumoAbs,
+        paginarCards,
+        mudarPorPaginaCards,
     };
 })(window);

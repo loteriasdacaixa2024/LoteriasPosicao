@@ -168,7 +168,8 @@
                 <thead><tr><th>#</th><th>Dezenas</th>${temMes ? '<th>Mês</th>' : ''}<th>Qtd</th></tr></thead>
                 <tbody>`;
         dados.apostas.forEach(aposta => {
-            const nums = aposta.numeros.map(n => String(n).padStart(2, '0')).join(', ');
+            const padConv = Number((window.__CC_MODALIDADE__ || {}).dezenaMax) >= 10 ? 2 : 1;
+            const nums = aposta.numeros.map(n => String(n).padStart(padConv, '0')).join(', ');
             tabelaHTML += `<tr>
                 <td>${aposta.numero}</td>
                 <td class="font-monospace">${nums}</td>

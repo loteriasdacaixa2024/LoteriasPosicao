@@ -22,6 +22,29 @@
         box-shadow: 0 4px 14px rgba(10, 107, 26, 0.12);
     }
 
+    .cd-entrada-arquivos { margin-top: .55rem; }
+    .cd-drop-zone {
+        border: 2px dashed var(--primary);
+        border-radius: 10px;
+        padding: .7rem .8rem;
+        background: color-mix(in srgb, var(--primary) 8%, white);
+        cursor: pointer;
+    }
+    .cd-drop-zone.cd-drop-ativo {
+        background: color-mix(in srgb, var(--primary) 18%, white);
+        border-style: solid;
+        border-color: var(--primary-dark, var(--primary));
+    }
+    .cd-drop-zone p { margin: 0; }
+    .cd-arquivos-lista { margin-top: .45rem; display: grid; gap: .3rem; }
+    .cd-arquivo-item {
+        display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+        border: 1px solid #e5e7eb; border-radius: 8px; padding: .3rem .5rem; background: #fff;
+        font-size: .8rem;
+    }
+    .cd-arquivo-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cd-arquivos-status { margin-top: .35rem; }
+
     .conf-tab-container {
         background: #fff;
         border-radius: 12px;
@@ -667,6 +690,9 @@
         border-color: var(--ms-30);
     }
 
+    .cr-cards-pager { margin: .75rem 0 0; }
+    .cr-cards-pager .form-select { width: auto; min-width: 7.5rem; }
+
     .cr-valor-ganho-badge {
         font-size: 9px;
         padding: 2px 5px;
@@ -875,6 +901,18 @@ Exemplos:
                             <label class="form-label mb-1" for="cdTextoApostas">Apostas</label>
                             <textarea class="form-control font-monospace" id="cdTextoApostas" rows="8"
                                 placeholder="03 15 22 33 45 60"></textarea>
+                            <div class="cd-entrada-arquivos" id="cdEntradaArquivos">
+                                <div class="cd-drop-zone" id="cdDropZone" tabindex="0" role="button"
+                                    aria-label="Arraste arquivos de apostas ou clique para selecionar">
+                                    <p>Arraste seus arquivos TXT para esta área ou clique para selecionar no computador.</p>
+                                    <p class="small text-muted mt-1">Formatos: TXT, CSV, DOCX, DOC, XLSX, XLS e PDF. Dá para enviar vários de uma vez.</p>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="cdBtnSelecionarArquivos">Selecionar arquivos</button>
+                                    <input type="file" id="cdArquivoInput" hidden multiple
+                                        accept=".txt,.csv,.docx,.doc,.xlsx,.xls,.pdf,text/plain,text/csv,application/pdf">
+                                </div>
+                                <div class="cd-arquivos-lista" id="cdArquivosLista" hidden></div>
+                                <div class="small cd-arquivos-status" id="cdArquivosStatus" hidden></div>
+                            </div>
                         </div>
                     </div>
                     <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
@@ -969,8 +1007,8 @@ Exemplos:
 {% endblock %}
 {% block scripts %}
 <script src="/static/js/conversor-apostas.js"></script>
-<script src="/static/js/conferencia-resultados-ui.js?v=25"></script>
-<script src="/static/js/concursos-disponiveis.js?v=3"></script>
+<script src="/static/js/conferencia-resultados-ui.js?v=26"></script>
+<script src="/static/js/concursos-disponiveis.js?v=4"></script>
 <script>
     let _dados = [], _sniper = [], _acFilter = 'all';
     let _confTabAtiva = 'historico';

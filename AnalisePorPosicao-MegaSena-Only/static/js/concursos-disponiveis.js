@@ -346,12 +346,192 @@
         btn.click();
     }
 
+    const EXTENSOES_ARQUIVO = ['.txt', '.csv', '.docx', '.doc', '.xlsx', '.xls', '.pdf'];
+    const MAX_ARQUIVO_BYTES = 8 * 1024 * 1024;
+    let arquivosFila = [];
+    let arquivosSeq = 0;
+    let processandoArquivos = false;
+
+    function extensaoNome(nome) {
+        const texto = String(nome || '').toLowerCase();
+        const ponto = texto.lastIndexOf('.');
+        return ponto >= 0 ? texto.slice(ponto) : '';
+    }
+
+    function definirStatusArquivos(texto, ok) {
+        const status = el('cdArquivosStatus');
+        if (!status) return;
+        status.hidden = !texto;
+        status.textContent = texto || '';
+        status.className = 'small cd-arquivos-status ' + (ok ? 'text-success' : 'text-danger');
+    }
+
+    function renderArquivosFila() {
+        const box = el('cdArquivosLista');
+        if (!box) return;
+        if (!arquivosFila.length) {
+            box.hidden = true;
+            box.innerHTML = '';
+            return;
+        }
+        box.hidden = false;
+        box.innerHTML = arquivosFila.map(item => `
+            <div class="cd-arquivo-item">
+                <span class="cd-arquivo-nome" title="${String(item.nome || '').replace(/"/g, '&quot;')}">${String(item.nome || '').replace(/</g, '&lt;')}</span>
+                <span class="text-muted">${String(item.estado || '').replace(/</g, '&lt;')}</span>
+            </div>`).join('');
+    }
+
+    function receberArquivos(lista) {
+        const arquivos = Array.from(lista || []);
+        if (!arquivos.length) return;
+        const emLeitura = new Set(
+            arquivosFila
+                .filter(item => item.estado === 'aguardando' || item.estado === 'lendo')
+                .map(item => item.chave)
+        );
+        let ignorados = 0;
+        arquivos.forEach(arquivo => {
+            const ext = extensaoNome(arquivo.name);
+            const chave = `${arquivo.name}|${arquivo.size}|${arquivo.lastModified}`;
+            if (!EXTENSOES_ARQUIVO.includes(ext) || !arquivo.size || arquivo.size > MAX_ARQUIVO_BYTES) {
+                arquivosFila.push({
+                    id: ++arquivosSeq,
+                    nome: arquivo.name || 'arquivo',
+                    chave,
+                    arquivo: null,
+                    estado: !EXTENSOES_ARQUIVO.includes(ext)
+                        ? 'formato não suportado'
+                        : (!arquivo.size ? 'arquivo vazio' : 'acima de 8 MB')
+                });
+                return;
+            }
+            if (emLeitura.has(chave)) {
+                ignorados += 1;
+                return;
+            }
+            arquivosFila = arquivosFila.filter(item => item.chave !== chave);
+            emLeitura.add(chave);
+            arquivosFila.push({
+                id: ++arquivosSeq,
+                nome: arquivo.name,
+                chave,
+                arquivo,
+                estado: 'aguardando'
+            });
+        });
+        renderArquivosFila();
+        if (ignorados) {
+            definirStatusArquivos(`${ignorados} arquivo(s) repetido(s) nesta seleção foram ignorados.`, false);
+        }
+        processarFilaArquivos();
+    }
+
+    async function processarFilaArquivos() {
+        if (processandoArquivos) return;
+        processandoArquivos = true;
+        let incluidas = 0;
+        let falhas = 0;
+        try {
+            for (const item of arquivosFila) {
+                if (item.estado !== 'aguardando' || !item.arquivo) continue;
+                item.estado = 'lendo';
+                renderArquivosFila();
+                definirStatusArquivos(`Lendo ${item.nome}...`, true);
+                try {
+                    const corpo = new FormData();
+                    corpo.append('file', item.arquivo, item.nome);
+                    const r = await fetch(`${API}/extrair-arquivo`, { method: 'POST', body: corpo });
+                    const data = await r.json();
+                    if (!data.sucesso) {
+                        item.estado = data.mensagem || 'falha na leitura';
+                        falhas += 1;
+                        continue;
+                    }
+                    const novas = String(data.texto || '').split(/\n/).map(s => s.trim()).filter(Boolean);
+                    if (!novas.length) {
+                        item.estado = 'nenhuma aposta identificável';
+                        falhas += 1;
+                        continue;
+                    }
+                    const ta = el('cdTextoApostas');
+                    const atuais = String(ta?.value || '').split(/\n/).map(s => s.trim()).filter(Boolean);
+                    const vistas = new Set(atuais);
+                    const acrescentar = novas.filter(linha => !vistas.has(linha));
+                    if (ta) ta.value = atuais.concat(acrescentar).join('\n');
+                    item.estado = 'recebido';
+                    incluidas += acrescentar.length;
+                } catch (e) {
+                    item.estado = 'falha na leitura';
+                    falhas += 1;
+                }
+            }
+        } finally {
+            processandoArquivos = false;
+            renderArquivosFila();
+            if (incluidas && !falhas) {
+                definirStatusArquivos(`${incluidas} aposta(s) foram para o campo. Clique em Salvar na pasta para gravar.`, true);
+            } else if (incluidas) {
+                definirStatusArquivos(`${incluidas} aposta(s) foram para o campo. Algum arquivo não pôde ser lido. Depois clique em Salvar na pasta.`, false);
+            } else if (falhas) {
+                definirStatusArquivos('Nenhuma aposta foi incluída. Confira a mensagem de cada arquivo.', false);
+            }
+            if (arquivosFila.some(item => item.estado === 'aguardando')) processarFilaArquivos();
+        }
+    }
+
+    function bindEntradaArquivos() {
+        const zona = el('cdDropZone');
+        const input = el('cdArquivoInput');
+        const botao = el('cdBtnSelecionarArquivos');
+        const area = el('cdRegistrarApostas');
+        if (!zona || !input) return;
+        const abrir = () => input.click();
+        botao?.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            abrir();
+        });
+        zona.addEventListener('click', (ev) => {
+            if (ev.target.closest('#cdBtnSelecionarArquivos')) return;
+            abrir();
+        });
+        zona.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                abrir();
+            }
+        });
+        input.addEventListener('change', () => {
+            receberArquivos(input.files);
+            input.value = '';
+        });
+        const marcar = (ativo) => zona.classList.toggle('cd-drop-ativo', !!ativo);
+        ['dragenter', 'dragover'].forEach(nome => {
+            (area || zona).addEventListener(nome, (ev) => {
+                ev.preventDefault();
+                marcar(true);
+            });
+        });
+        ['dragleave', 'drop'].forEach(nome => {
+            (area || zona).addEventListener(nome, (ev) => {
+                ev.preventDefault();
+                if (nome === 'dragleave' && area && area.contains(ev.relatedTarget)) return;
+                marcar(false);
+            });
+        });
+        (area || zona).addEventListener('drop', (ev) => {
+            receberArquivos(ev.dataTransfer?.files);
+        });
+    }
+
     function bindEvents() {
         el('cdNumeroNovo')?.addEventListener('keydown', (ev) => {
             if (ev.key !== 'Enter') return;
             ev.preventDefault();
             confirmarNumeroConcurso();
         });
+        bindEntradaArquivos();
         el('cdSelecionarTodos')?.addEventListener('change', e => selecionarTodos(e.target.checked));
         el('cdBtnSalvarApostas')?.addEventListener('click', salvarApostas);
         el('cdBtnProcessar')?.addEventListener('click', processarSelecionados);

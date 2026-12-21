@@ -5,7 +5,7 @@ from typing import Any, Dict
 from models.shared import db
 from models.sorteio_supersete import SorteioSuperSete
 
-BASE_URL = "https://servicebus2.caixa.gov.br/portaldeloterias/api/supersete/"
+BASE_URL = "https://servicebus3.caixa.gov.br/portaldeloterias/api/supersete/"
 
 class ApiSuperSeteService:
     @staticmethod

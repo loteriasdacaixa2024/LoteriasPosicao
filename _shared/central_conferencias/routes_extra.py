@@ -8,6 +8,13 @@ from flask import jsonify, request, send_file
 from .conversor_service import ConversorApostasService
 from .folder_service import ConferenciaApostasFolderService, proximo_concurso
 from .config import get_conf
+from .arquivo_apostas_service import (
+    EXTENSOES_ACEITAS,
+    MAX_ARQUIVO_BYTES,
+    ArquivoApostasErro,
+    extensao_arquivo,
+    extrair_texto_arquivo,
+)
 from arquivo_modalidade import slug_modalidade
 
 
@@ -228,6 +235,31 @@ def register_central_conferencias_extras(bp, modality_key: str) -> None:
             return jsonify(_folder().resumo_abs_historico_pasta(max_abs, pagina, por_pagina))
         except Exception as e:
             return jsonify({"sucesso": False, "mensagem": str(e)}), 500
+
+    @bp.route("/api/conferencia-apostas/extrair-arquivo", methods=["POST"])
+    def extrair_arquivo_apostas():
+        try:
+            if "file" not in request.files:
+                return jsonify({"sucesso": False, "mensagem": "Nenhum arquivo enviado."}), 400
+            arquivo = request.files["file"]
+            nome = arquivo.filename or ""
+            if not nome:
+                return jsonify({"sucesso": False, "mensagem": "Arquivo vazio."}), 400
+            if extensao_arquivo(nome) not in EXTENSOES_ACEITAS:
+                return jsonify({
+                    "sucesso": False,
+                    "mensagem": "Formato não suportado. Use TXT, CSV, DOCX, DOC, XLSX, XLS ou PDF.",
+                }), 400
+            dados = arquivo.read(MAX_ARQUIVO_BYTES + 1)
+            if len(dados) > MAX_ARQUIVO_BYTES:
+                return jsonify({"sucesso": False, "mensagem": "O arquivo passou do limite de 8 MB."}), 400
+            resultado = extrair_texto_arquivo(nome, dados)
+            resultado["nome"] = nome
+            return jsonify(resultado)
+        except ArquivoApostasErro as e:
+            return jsonify({"sucesso": False, "mensagem": e.mensagem}), 400
+        except Exception:
+            return jsonify({"sucesso": False, "mensagem": "Não foi possível ler o arquivo."}), 500
 
     @bp.route("/api/conferencia-apostas/ler", methods=["GET"])
     def ler_apostas_pasta():

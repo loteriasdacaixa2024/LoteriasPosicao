@@ -74,6 +74,40 @@ def api_proximo_concurso():
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 
+@conferencia_bp.route('/api/conferencia-apostas/extrair-arquivo', methods=['POST'])
+def extrair_arquivo_apostas():
+    """Lê o arquivo de apostas e devolve o texto, sem gravar a pasta."""
+    try:
+        from central_conferencias.arquivo_apostas_service import (
+            EXTENSOES_ACEITAS,
+            MAX_ARQUIVO_BYTES,
+            ArquivoApostasErro,
+            extensao_arquivo,
+            extrair_texto_arquivo,
+        )
+        if 'file' not in request.files:
+            return jsonify({'sucesso': False, 'mensagem': 'Nenhum arquivo enviado.'}), 400
+        arquivo = request.files['file']
+        nome = arquivo.filename or ''
+        if not nome:
+            return jsonify({'sucesso': False, 'mensagem': 'Arquivo vazio.'}), 400
+        if extensao_arquivo(nome) not in EXTENSOES_ACEITAS:
+            return jsonify({
+                'sucesso': False,
+                'mensagem': 'Formato não suportado. Use TXT, CSV, DOCX, DOC, XLSX, XLS ou PDF.',
+            }), 400
+        dados = arquivo.read(MAX_ARQUIVO_BYTES + 1)
+        if len(dados) > MAX_ARQUIVO_BYTES:
+            return jsonify({'sucesso': False, 'mensagem': 'O arquivo passou do limite de 8 MB.'}), 400
+        resultado = extrair_texto_arquivo(nome, dados)
+        resultado['nome'] = nome
+        return jsonify(resultado)
+    except ArquivoApostasErro as e:
+        return jsonify({'sucesso': False, 'mensagem': e.mensagem}), 400
+    except Exception:
+        return jsonify({'sucesso': False, 'mensagem': 'Não foi possível ler o arquivo.'}), 500
+
+
 @conferencia_bp.route('/api/conferencia-apostas/salvar', methods=['POST'])
 def salvar_apostas_pasta():
     """Cria a pasta do concurso e grava apostas.txt + apostas.json, como nas outras modalidades."""

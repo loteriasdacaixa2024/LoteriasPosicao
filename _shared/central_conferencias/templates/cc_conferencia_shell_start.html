@@ -72,6 +72,29 @@
     .cd-aposta-n { width: 1.8rem; flex: 0 0 auto; text-align: right; color: #667085; font-size: .75rem; }
     .cd-aposta-linha .form-control { font-size: .85rem; }
     .cd-aposta-vazia { padding: .6rem .7rem; color: #667085; font-size: .8rem; }
+    .cd-entrada-arquivos { margin-top: .55rem; }
+    .cd-drop-zone {
+        border: 2px dashed var(--primary); border-radius: 10px;
+        padding: .7rem .8rem;
+        background: color-mix(in srgb, var(--primary) 8%, white);
+        cursor: pointer;
+    }
+    .cd-drop-zone.cd-drop-ativo {
+        background: color-mix(in srgb, var(--primary) 18%, white);
+        border-style: solid;
+        border-color: var(--primary-dark, var(--primary));
+    }
+    .cd-drop-zone p { margin: 0; }
+    .cd-arquivos-lista { margin-top: .45rem; display: grid; gap: .3rem; }
+    .cd-arquivo-item {
+        display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+        border: 1px solid #e5e7eb; border-radius: 8px; padding: .3rem .5rem; background: #fff;
+        font-size: .8rem;
+    }
+    .cd-arquivo-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cd-arquivos-status { margin-top: .35rem; }
+    .cr-cards-pager { margin: .75rem 0 0; }
+    .cr-cards-pager .form-select { width: auto; min-width: 7.5rem; }
     #panel-concursos .cr-visao-toggle { flex-wrap: wrap; justify-content: center; }
     .cr-volante {
         display: grid;

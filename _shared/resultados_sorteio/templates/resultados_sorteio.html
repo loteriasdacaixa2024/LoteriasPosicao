@@ -104,9 +104,9 @@
     </section>
 </div>
 <style>
-    #rs-root { color: var(--on-accent, #1a0a00); }
+    #rs-root { color: #2d2d2d; }
     #rs-root .rs-banner {
-        background: linear-gradient(180deg, #d4a017 0%, #b8860b 100%);
+        background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
         color: #fff;
         text-align: center;
         border-radius: 14px;
@@ -122,14 +122,14 @@
         font-weight: 600;
         text-decoration: none;
     }
-    #rs-root .rs-atalho a:hover { color: #996e00; text-decoration: underline; }
+    #rs-root .rs-atalho a:hover { color: var(--primary-dark); text-decoration: underline; }
     #rs-root .rs-switch {
         position: relative;
         display: flex;
         justify-content: center;
         gap: .5rem;
-        background: #fff8e6;
-        border: 1px solid rgba(192, 139, 0, .25);
+        background: var(--accent-light);
+        border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
         border-radius: 12px;
         padding: .45rem 2.4rem;
         margin-bottom: .9rem;
@@ -147,17 +147,17 @@
         color: #8a8175;
         font-size: .95rem;
     }
-    #rs-root .rs-reset:hover { background: rgba(192, 139, 0, .16); color: #6b5710; }
-    #rs-root .rs-reset.is-on { color: #996e00; }
+    #rs-root .rs-reset:hover { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary-xdark); }
+    #rs-root .rs-reset.is-on { color: var(--primary-dark); }
     #rs-root .rs-tab {
         border: 0;
         background: transparent;
-        color: #6b5a28;
+        color: var(--primary-xdark);
         font-weight: 700;
         border-radius: 9px;
         padding: .45rem .9rem;
     }
-    #rs-root .rs-tab.is-on { background: #c08b00; color: #fff; }
+    #rs-root .rs-tab.is-on { background: var(--primary); color: #fff; }
     #rs-root .rs-cards {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -165,14 +165,14 @@
     }
     #rs-root .rs-card {
         background: #fff;
-        border: 1px solid rgba(192, 139, 0, .2);
+        border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
         border-radius: 14px;
-        box-shadow: 0 1px 4px rgba(102, 74, 0, .06);
+        box-shadow: 0 1px 4px color-mix(in srgb, var(--primary-xdark) 8%, transparent);
         padding: .85rem .7rem .75rem;
         text-align: center;
     }
     #rs-root .rs-card h2 {
-        color: #b8860b;
+        color: var(--primary-dark);
         font-size: 1.05rem;
         font-weight: 800;
         margin: 0;
@@ -184,7 +184,7 @@
         display: inline-flex; align-items: center; justify-content: center;
         font-size: .72rem; font-weight: 800;
     }
-    #rs-root .rs-bola-ouro { background: #c08b00; color: #fff; }
+    #rs-root .rs-bola-ouro { background: var(--primary); color: #fff; }
     #rs-root .rs-bola-cinza { background: #4e5964; color: #fff; }
     #rs-root .rs-mes { margin: .55rem 0 .45rem; }
     #rs-root .rs-mes .mes-pill {
@@ -196,7 +196,7 @@
         font-weight: 700;
     }
     #rs-root .rs-box {
-        background: #fffaf0;
+        background: var(--accent-light);
         border-radius: 10px;
         padding: .45rem .4rem;
         margin-top: .4rem;
@@ -207,13 +207,13 @@
     #rs-root .rs-box .rs-sub { color: #6c6458; margin-top: .1rem; }
     #rs-root .rs-estimado { font-weight: 800; color: #1a0a00; margin-top: .2rem; }
     #rs-root .rs-config {
-        background: #fff8e6;
-        border: 1px solid rgba(192, 139, 0, .28);
+        background: var(--accent-light);
+        border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
         border-radius: 14px;
         padding: .85rem;
         margin-bottom: .7rem;
     }
-    #rs-root .rs-config-title { font-weight: 800; color: #6b5710; margin-bottom: .6rem; }
+    #rs-root .rs-config-title { font-weight: 800; color: var(--primary-xdark); margin-bottom: .6rem; }
     #rs-root .rs-config-grid {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -223,7 +223,7 @@
     #rs-root .rs-config-grid label,
     #rs-root .rs-config-grid .rs-aj-lab {
         background: #fff;
-        border: 1px solid rgba(192, 139, 0, .2);
+        border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
         border-radius: 10px;
         padding: .4rem .5rem .5rem;
         font-size: .68rem;
@@ -240,8 +240,8 @@
         margin-bottom: .25rem;
     }
     #rs-root .rs-aj-lab.is-sel {
-        border-color: #c08b00;
-        box-shadow: 0 0 0 2px rgba(192, 139, 0, .35);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
     }
     #rs-root .rs-aj-btn {
         border: 0;
@@ -254,7 +254,7 @@
         line-height: 1;
         font-size: .72rem;
     }
-    #rs-root .rs-aj-btn:hover { background: rgba(192, 139, 0, .16); color: #6b5710; }
+    #rs-root .rs-aj-btn:hover { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary-xdark); }
     #rs-root .rs-aj-btn:disabled { opacity: .35; pointer-events: none; }
     #rs-root .rs-config-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
     #rs-root .rs-load,
@@ -263,14 +263,14 @@
         border-radius: 999px;
         padding: .4rem .9rem;
     }
-    #rs-root .rs-load { background: #c08b00; color: #fff; }
-    #rs-root .rs-load:hover { background: #996e00; color: #fff; }
+    #rs-root .rs-load { background: var(--primary); color: #fff; }
+    #rs-root .rs-load:hover { background: var(--primary-dark); color: #fff; }
     #rs-root .rs-criar {
         background: #fff;
-        color: #6b5710;
-        border: 1px solid rgba(192, 139, 0, .45);
+        color: var(--primary-xdark);
+        border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
     }
-    #rs-root .rs-criar:hover { background: #fff3cc; color: #6b5710; }
+    #rs-root .rs-criar:hover { background: color-mix(in srgb, var(--primary) 16%, white); color: var(--primary-xdark); }
     #rs-root .rs-criar:disabled { opacity: .45; }
     #rs-root .rs-config-actions { align-items: center; }
     #rs-root .rs-baixar-hint {
@@ -279,7 +279,7 @@
         font-size: .78rem;
         font-weight: 600;
         line-height: 1.35;
-        color: #6b5710;
+        color: var(--primary-xdark);
         text-transform: none;
         letter-spacing: 0;
     }
@@ -292,10 +292,10 @@
         width: 1.05rem;
         height: 1.05rem;
         margin: 0;
-        accent-color: #c08b00;
+        accent-color: var(--primary);
         cursor: pointer;
     }
-    #rs-root thead #rsMarcaTodos { accent-color: #fff8e6; }
+    #rs-root thead #rsMarcaTodos { accent-color: var(--accent-light); }
     #rs-root .rs-aj-pick {
         display: flex;
         align-items: center;
@@ -311,40 +311,40 @@
         padding: .12rem .35rem;
         border-radius: 999px;
         background: #fff;
-        border: 1px solid rgba(192, 139, 0, .35);
+        border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
         font-size: .68rem;
         font-weight: 800;
         letter-spacing: 0;
         text-transform: none;
-        color: #6b5710;
+        color: var(--primary-xdark);
         cursor: pointer;
         white-space: nowrap;
     }
     #rs-root .rs-pick:has(input:checked) {
-        background: #fff3cc;
-        color: #6b5710;
-        border-color: #c08b00;
-        box-shadow: 0 0 0 2px rgba(192, 139, 0, .28);
+        background: color-mix(in srgb, var(--primary) 16%, white);
+        color: var(--primary-xdark);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent);
     }
     #rs-root .rs-status {
         text-align: center;
-        border: 1px solid rgba(192, 139, 0, .25);
+        border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
         border-radius: 10px;
         padding: .45rem;
         margin-bottom: .7rem;
         font-weight: 700;
-        color: #6b5710;
+        color: var(--primary-xdark);
         background: #fff;
     }
     #rs-root .rs-table-wrap {
-        border: 1px solid rgba(192, 139, 0, .25);
+        border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
         border-radius: 12px;
         max-height: 70vh;
         overflow: auto;
     }
     #rs-root .rs-table thead th {
         position: sticky; top: 0; z-index: 1;
-        background: #c08b00; color: #fff;
+        background: var(--primary); color: #fff;
         text-align: center; vertical-align: middle;
         padding: 0;
     }
@@ -365,7 +365,7 @@
     #rs-root .rs-sort:hover { background: rgba(255, 255, 255, .14); }
     #rs-root .rs-seta { font-size: .62rem; opacity: .7; }
     #rs-root .rs-sort.is-on .rs-seta { opacity: 1; }
-    #rs-root .rs-table td { text-align: center; vertical-align: middle; background: #fffef8; }
+    #rs-root .rs-table td { text-align: center; vertical-align: middle; background: var(--surface, #fff); }
     #rs-root .rs-table th.rs-col-mes,
     #rs-root .rs-table td.rs-col-mes { text-align: center; }
     #rsAlterados .rs-col-mes .mes-pill {
@@ -382,19 +382,19 @@
         text-transform: none;
         white-space: nowrap;
     }
-    #rs-root .rs-table tbody tr:nth-child(even) td { background: #fffaf0; }
+    #rs-root .rs-table tbody tr:nth-child(even) td { background: var(--accent-light); }
     #rs-root .rs-aj-linha { display: flex; justify-content: center; gap: .22rem; margin: .18rem 0; }
     #rs-root .rs-pager { display: flex; justify-content: center; gap: .35rem; margin-top: .75rem; flex-wrap: wrap; }
     #rs-root .rs-pager button {
-        border: 1px solid rgba(192, 139, 0, .4);
+        border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
         background: #fff;
-        color: #6b5710;
+        color: var(--primary-xdark);
         border-radius: 8px;
         min-width: 2.1rem;
         font-weight: 700;
     }
     #rs-root .rs-pager button[disabled] { opacity: .45; }
-    #rs-root .rs-pager .is-on { background: #c08b00; color: #fff; }
+    #rs-root .rs-pager .is-on { background: var(--primary); color: #fff; }
     @media (max-width: 1100px) {
         #rs-root .rs-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         #rs-root .rs-config-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
