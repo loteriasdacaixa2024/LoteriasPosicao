@@ -1,0 +1,64 @@
+O valor de aproximadamente 1.700 é o estoque histórico do banco, e a conta fecha. Nenhum código do Lotto Check foi alterado.
+
+A conta e os gráficos estão no painel [Auditoria do Lotto Check](C:\Users\Marcio Fernando Maia.cursor\projects\d-Loterias-LP-LoteriasPosicao\canvases\auditoria-lotto-check.canvas.tsx), ao lado do chat. É uma tela só para consultar esta auditoria, separada da conversa.
+
+De onde saem os 1.700
+O badge Total não conta a sessão que está rodando. Ao abrir a página, o navegador carrega todas as linhas da tabela vencedoras e aplica esta regra: soma 1 para cada combinação com pelo menos um 6 e soma 1 para cada combinação com pelo menos um 7.
+
+No Dia de Sorte, hoje, isso é:
+
+1.730 combinações com acertos_6 maior que zero
+11 combinações com acertos_7 maior que zero
+1.730 + 11 = 1.741 no badge Total
+São 1.740 combinações distintas. A combinação 03 07 10 12 14 27 30 (id 1246) fez um 6 e também um 7, então entra nos dois badges e o Total fica uma unidade acima do número de linhas.
+
+Antes das gravações de 3 e 4 de novembro (horário UTC do SQLite), o estoque era 1.702. Esse é o “aproximadamente 1.700”.
+
+A soma das ocorrências, que a tela não usa no badge, é outra conta: 1.670 combinações com um 6, 58 com dois e 2 com três, o que dá 1.792 ocorrências de 6 pontos, mais 11 de 7. Conferi as 1.740 combinações contra os 1.337 concursos oficiais. Os 11 setes são acertos exatos de concursos reais. Não há duplicata de dezenas.
+
+Uma sessão de cerca de 67 apostas não produz 1.741. Em 1.337 concursos, a chance de uma aposta simples de 7 dezenas fazer pelo menos um 6 é 8,19%. Em 67 apostas, o esperado é cerca de 5 combinações novas com 6 pontos. O badge continua mostrando o arquivo inteiro, aberto desde 13 de setembro de 2026. Desse arquivo, 1.657 linhas foram gravadas entre 13 e 16 de setembro.
+
+O contador Processados é outra coisa: é a quantidade de apostas conferidas na aba atual. Mora só na memória do navegador, zera ao parar ou ao recarregar, e não é gravado. Cada uma dessas apostas é comparada com o histórico inteiro, não com 65 concursos. Como quase nenhuma combinação se repete em 67 sorteios dentro de 2.629.575, “processados” e “apostas diferentes” ficam praticamente iguais. O painel coloca esse número ao lado do estoque de 1.741, sem dizer que um é a sessão e o outro é o arquivo de todos os meses.
+
+O que o sistema guarda de fato
+O Lotto Check continua sendo a suíte em LoteriasExtras/conferencias: um Flask por modalidade, nas portas 5555 a 5563, e a central na porta 8081, subida pelo serviço LotoCheck-Central. O dashboard do LoteriasPosição só abre essa central. Não há rota do Lotto Check no menu das modalidades.
+
+No Dia de Sorte, a conferência grava uma linha somente quando a aposta fez 6 ou 7 em algum concurso passado. A coluna acertos_6 é a quantidade de concursos em que aquela combinação acertou exatamente 6 dezenas. A aposta que não chegou a 6 ou 7 não é armazenada. Por isso não existe, hoje, cobertura do universo, sessão, duração nem velocidade.
+
+Pela taxa de 8,19%, as 1.730 combinações com 6 pontos correspondem a cerca de 21.100 tentativas. Essas tentativas sem 6 ou 7 não estão no banco e não dá para recuperá-las.
+
+Outros pontos que a auditoria confirmou:
+
+Não há índice único em numeros + mês. Hoje não há duplicata, mas duas gravações simultâneas podem criar a mesma linha duas vezes.
+A linha só é atualizada se a mesma combinação for gerada de novo. Seis combinações ficaram com 1 no banco e têm 2 no histórico oficial. Cinco delas já poderiam ter sido atualizadas pelo JSON atual. A id 480 depende do concurso 331, que o JSON nem contém.
+A conferência ao vivo lê diadesorte_historico.json (1.329 concursos). O LoteriasPosição e a tabela sorteios do próprio LotoCheck têm os concursos 1 a 1.337. Faltam no JSON os concursos 322, 331, 493, 499, 536, 571, 1192 e 1315.
+O relógio do SQLite está em UTC. O último registro, 2026-11-04 00:17:15, é 21:17 de 3 de novembro em Brasília.
+1.186 das 1.740 linhas estão com o mês vazio, de gravações anteriores ao registro do mês.
+O gerador aleatório só desvia das combinações que já estão na tabela de 6/7. O restante pode sair de novo e, se não fizer 6 ou 7, desaparece.
+Pausar e parar existem na página. Fechar a aba encerra a execução e apaga o contador da sessão. O arquivo de 6/7 permanece.
+Na +Milionária, a premiação trata 6 dezenas com 0 trevos como a faixa 6+1, que é o agrupamento oficial da segunda faixa. O contador que grava e alimenta o painel lê só a chave 6+1. O 6+0 entra no valor simulado e fica de fora do indicador.
+O Lotto Check pontua 4, 5, 6, 7 e o mês em separado. O módulo de conferência do LoteriasPosição, em _faixa_combo, exige o mês para 5, 6 e 7. As duas regras divergem. A faixa oficial precisa ser travada antes de qualquer mudança, e só dentro do Lotto Check.
+Proposta para aprovação
+A implementação, quando você autorizar, preserva a suíte atual, os botões, a tabela de elite e os 1.740 registros. Não reescreve o módulo e não mexe em outras partes do LoteriasPosição.
+
+Banco. Tabelas novas, ao lado de vencedoras, sem apagar nada:
+
+sessão: modalidade, início, fim, duração, intervalo, status (em andamento, pausada, interrompida, concluída), tentativas, únicas, tempo real de ciclo
+combinação única, pela chave canônica das dezenas (e trevos, na +Milionária), com a primeira vez em que foi vista
+acertos por faixa e por concurso, para consulta detalhada
+índice único para impedir a mesma combinação duas vezes
+As 1.740 linhas atuais entram no histórico de combinações que já fizeram 6 ou 7. As tentativas antigas sem esse resultado não existem e o panorama começa a cobertura real só das execuções novas, deixando explícito o que veio do arquivo antigo. Os seis contadores defasados são recalculados a partir dos 1.337 concursos oficiais, sem descartar a linha.
+
+Concursos. A comparação passa a ler sorteio_diadesorte do LoteriasPosição, que já tem os 1.337 concursos. O JSON com oito buracos deixa de ser a fonte da conferência.
+
+Processamento. A execução passa a rodar no servidor, para sobreviver a fechar a página, reiniciar o navegador ou o computador. A página só acompanha, pausa e retoma. Cada ciclo mede geração, comparação e gravação separados do intervalo de espera. Repetição conta como tentativa e não como combinação nova. A cobertura usa as combinações únicas sobre 2.629.575 no Dia de Sorte e sobre 238.360.500 na +Milionária. O mês do Dia de Sorte fica registrado na tentativa. O universo continua o das dezenas, que é o 1 em 2.629.575 da Caixa.
+
+Tela. Três blocos independentes no painel que já existe, mais o card Panorama geral do processamento: modalidade, universo, únicas, percentual, restante, execuções, tempo acumulado, velocidade média observada, tentativas, distintas, acertos por faixa, última execução e status. Atualização automática. A estimativa de 2, 3, 4 e 5 segundos mostra o ritmo teórico e, ao lado, o ritmo medido. Também mostra 24 horas, 7 dias e 30 dias, e o tempo que falta.
+
+Um aviso entra nessa estimativa: no sorteio aleatório, o tempo para ver o universo inteiro é o do colecionador de cupons, perto de 39 milhões de tentativas no Dia de Sorte, e não 2.629.575 dividido pela velocidade. Perto do fim, quase todo sorteio repete combinação já vista. A tela mostra as duas contas.
+
+Consulta. Lista de execuções e, ao abrir uma, o detalhe da sessão. Filtro por faixa, inclusive 7, 6, 5 e 4 no Dia de Sorte, e as faixas oficiais de dezenas e trevos na +Milionária. As dezenas acertadas continuam no detalhe, fora do card principal. O texto deixa claro que acerto em concurso passado não altera a chance futura. Combinações escolhidas podem ser enviadas para a pasta conferencia_apostas da modalidade, no formato que a conferência já lê. O botão Usar Jogo permanece.
+
+Fora deste escopo, até você pedir: não uno as nove aplicações numa só, não altero o módulo de conferência que exige o mês, e não apago o histórico de elite.
+
+Se autorizar, o primeiro corte é só o Dia de Sorte: sessão persistente, os três níveis de indicador, o panorama, a cobertura de combinações únicas e a correção dos oito concursos e das seis linhas defasadas. As outras modalidades entram depois, cada uma com a própria tabela de faixas.

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="app-root" content="{{ request.script_root }}">
+    <meta name="lotocheck-modalidade" content="supersete">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>LotoCheck - Conferidor Super Sete</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ request.script_root }}/shared/lotocheck_actions.css?v=listed-8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🎰 LotoCheck Super Sete</h1>
+                <p class="subtitle">Conferidor Profissional Especialista</p>
+            </div>
+            <div class="status-badge" id="statusBadge">
+                <span class="status-dot"></span>
+                <span id="statusText">Carregando...</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Section: Aposta -->
+            <section class="bet-section">
+                <div class="section-header">
+                    <h2>Sua Aposta</h2>
+                    <p class="help-text">Selecione exatamente 1 número em cada uma das 7 colunas</p>
+                </div>
+
+                <!-- Grid Posicional Column-based -->
+                <div class="wheel-grid" id="wheelGrid">
+                    <!-- Grid será gerado pelo JavaScript: 7 colunas x 10 números (0-9) -->
+                </div>
+
+                <!-- Números Selecionados -->
+                <div class="selected-numbers">
+                    <div class="label">Resumo da Aposta Selecionada:</div>
+                    <div class="count" id="selectedSummary">?-?-?-?-?-?-?</div>
+                    <div class="label" style="margin-top: 5px;"><span id="selectedCount">0</span> de 7 colunas
+                        preenchidas</div>
+                </div>
+
+                <!-- Ações -->
+                <div class="actions">
+                    <button class="btn btn-primary" id="btnConferir" onclick="conferirAposta()">
+                        <span class="btn-icon">🔍</span>
+                        Conferir Apostas
+                    </button>
+                    <button class="btn btn-secondary" onclick="limparSelecao()">
+                        <span class="btn-icon">🗑️</span>
+                        Limpar
+                    </button>
+                </div>
+            </section>
+
+            <!-- Section: Resultados -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="section-header">
+                    <h2>Resultados da Conferência</h2>
+                </div>
+
+                <!-- Cards de Estatísticas -->
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value" id="totalSorteios">0</div>
+                        <div class="stat-label">Total de Sorteios</div>
+                    </div>
+                    <div class="stat-card highlight">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-value" id="totalPremiacoes">0</div>
+                        <div class="stat-label">Total de Premiações</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-value" id="totalGanho">R$ 0,00</div>
+                        <div class="stat-label">Total Ganho</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-value" id="percentualPremio">0%</div>
+                        <div class="stat-label">% de Acerto</div>
+                    </div>
+                </div>
+
+                <!-- Distribuição de Acertos -->
+                <div class="hits-distribution">
+                    <h3>Distribuição de Acertos</h3>
+                    <div class="distribution-bars" id="distributionBars">
+                        <!-- Gerado pelo JavaScript (3 a 7 pontos) -->
+                    </div>
+                </div>
+
+                <!-- Frequência de Acertos (Intervalos) -->
+                <div class="frequency-analysis">
+                    <div class="section-header-inline">
+                        <h3>Frequência de Premiações</h3>
+                        <div class="freq-stats">
+                            <span class="freq-stat-item">Menor: <strong id="minInterval">0</strong> conc.</span>
+                            <span class="freq-stat-item">Média: <strong id="avgInterval">0</strong> conc.</span>
+                            <span class="freq-stat-item">Máximo: <strong id="maxInterval">0</strong> conc.</span>
+                        </div>
+                    </div>
+
+                    <div class="recurrence-table-container">
+                        <table class="recurrence-table">
+                            <thead>
+                                <tr>
+                                    <th>Intervalo (Concursos)</th>
+                                    <th>Ocorrências (%)</th>
+                                    <th>Total de Vezes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recurrenceTableBody">
+                                <!-- Gerado pelo JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tabela de Premiações -->
+                <div class="prizes-table-container">
+                    <div class="section-header-inline">
+                        <h3>Premiações por Concurso</h3>
+                        <div class="prizes-controls">
+                            <div class="control-group-inline">
+                                <label>Filtrar Acertos:</label>
+                                <div class="filter-checkboxes">
+                                    <label class="checkbox-label"><input type="checkbox" value="3" checked
+                                            onchange="applyPrizesFilter()"> 3</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="4" checked
+                                            onchange="applyPrizesFilter()"> 4</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="5" checked
+                                            onchange="applyPrizesFilter()"> 5</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="6" checked
+                                            onchange="applyPrizesFilter()"> 6</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="7" checked
+                                            onchange="applyPrizesFilter()"> 7</label>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="togglePrizesBtn" onclick="togglePrizesTable()">
+                                <span class="icon">👁️</span> <span class="text">Ocultar Tabela</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="prizesTableWrapper" class="table-wrapper">
+                        <table class="prizes-table">
+                            <thead>
+                                <tr>
+                                    <th>Concurso</th>
+                                    <th>Intervalo</th>
+                                    <th>Data</th>
+                                    <th>Res. Posicional</th>
+                                    <th>Acertos</th>
+                                    <th>Prêmio</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prizesTableBody">
+                                <!-- Gerado pelo JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Histórico de Elite (6 e 7 pontos) -->
+            <section class="elite-section" id="eliteSection">
+                <div class="section-header">
+                    <h2>💎 Jogos de Elite Salvos</h2>
+                    <p class="help-text">Apostas que já atingiram 6 ou 7 pontos e foram salvas no super7.db</p>
+                </div>
+
+                <!-- Controles de Exportação e Filtro -->
+                <div class="elite-controls">
+                    <div class="control-group-inline">
+                        <label>Filtrar Acertos:</label>
+                        <div class="filter-checkboxes elite-filters">
+                            <label class="checkbox-label"><input type="checkbox" value="6" checked
+                                    onchange="applyEliteFilter()"> 6</label>
+                            <label class="checkbox-label"><input type="checkbox" value="7" checked
+                                    onchange="applyEliteFilter()"> 7</label>
+                        </div>
+                    </div>
+                    <div class="export-buttons">
+                        <button class="btn btn-export btn-secondary" onclick="exportElite('txt')">📄 TXT</button>
+                        <button class="btn btn-export btn-secondary" onclick="exportElite('html')">🌐 HTML</button>
+                        <button class="btn btn-export btn-secondary" onclick="exportElite('xlsx')">📊 Excel</button>
+                    </div>
+                </div>
+
+                <div class="recurrence-table-container">
+                    <table class="prizes-table">
+                        <thead>
+                            <tr>
+                                <th>🏆 Jogo (Colunas 1-7)</th>
+                                <th>6 Pontos</th>
+                                <th>7 Pontos</th>
+                                <th>Total Ganho</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eliteTableBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Aguardando novos registros...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>LotoCheck v1.0.1 - Especialista em Super Sete</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"
+        style="position: fixed; bottom: 20px; right: 20px; background: #333; color: white; padding: 12px 24px; border-radius: 8px; display: none; z-index: 2000;">
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>Analisando concursos...</p>
+    </div>
+
+    <script>
+        const INITIAL_BET = {{ bet | tojson if bet else 'null' }};
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=listed-15"></script>
+    <script src="{{ request.script_root }}/shared/lotocheck_actions.js?v=listed-17"></script>
+</body>
+
+</html>

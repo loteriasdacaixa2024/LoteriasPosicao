@@ -1,0 +1,1144 @@
+observe a figura1.jpg trata-se de  uma app que esta no caminho abaixo que não  é pra ser alterada..ok.
+a mesma app  eu  movi  para o endereço abaixo...
+D:\Loterias\LP-LoteriasPosicao\LoteriasExtras(esta ja esta sem o git e .gitignore) pois vou usar  esta...
+D:\Loterias\LP-LoteriasPosicao o proposito de adicionar esta app aqui dentro será "EXCLUSIVAMENTE PARA CONSUMIR AS ANALISES DESTE APLLICACAO ""D:\Loterias\LP-LoteriasPosicao"" NA HORA DE DAR O  PLAY SEGUINDO  O PROMPT PROFISSIONAL OK 
+
+
+PS D:\loterias\LoteriasExtras\conferencias\AnalisePorPosicao-Central> py app.py
+
+  lotofacil       :5555
+  diadesorte      :5556
+  quina           :5557
+  megasena        :5558
+  lotomania       :5559
+  timemania       :5560
+  duplasena       :5561
+  maismilionaria  :5562
+  supersete       :5563
+
+  [lotofacil] http://localhost:5555
+  [diadesorte] http://localhost:5556
+  [quina] http://localhost:5557
+  [megasena] http://localhost:5558
+  [lotomania] http://localhost:5559
+  [timemania] http://localhost:5560
+  [duplasena] http://localhost:5561
+  [maismilionaria] http://localhost:5562
+  [supersete] http://localhost:5563
+
+  [lotofacil] https://marciofernandomaia.com.br/lotocheck/lotofacil/
+  [diadesorte] https://marciofernandomaia.com.br/lotocheck/diadesorte/
+  [quina] https://marciofernandomaia.com.br/lotocheck/quina/
+  [megasena] https://marciofernandomaia.com.br/lotocheck/megasena/
+  [lotomania] https://marciofernandomaia.com.br/lotocheck/lotomania/
+  [timemania] https://marciofernandomaia.com.br/lotocheck/timemania/
+  [duplasena] https://marciofernandomaia.com.br/lotocheck/duplasena/
+  [maismilionaria] https://marciofernandomaia.com.br/lotocheck/maismilionaria/
+  [supersete] https://marciofernandomaia.com.br/lotocheck/supersete/
+
+  CENTRAL PARA ACESSO GERAL
+  [central] http://localhost:8081
+  [central] https://marciofernandomaia.com.br/lotocheck
+
+
+
+
+
+# EVOLUÇÃO DA APLICAÇÃO — GERADOR, BACKTEST E LABORATÓRIO DE ESTRATÉGIAS
+QUE  ESTA NA PASTA... ""D:\Loterias\LP-LoteriasPosicao\LoteriasExtras\conferencias"" ESTOU TENTANDO UNIFICAR PARA ESTA MESMA APP CONSUMIR AS ANALISES JA PRONTA..
+
+Quero evoluir a aplicação atual, **mantendo integralmente todas as funcionalidades existentes**, e acrescentar uma nova camada de inteligência, análise histórica, geração de combinações e validação por backtest.
+
+A aplicação **já está funcionando**. Portanto, o objetivo NÃO é recriar o sistema, mas **evoluí-lo de forma modular, segura e compatível com a arquitetura existente**.
+
+---
+
+# REGRA FUNDAMENTAL — ANALISAR ANTES DE CODIFICAR
+
+**NÃO altere nenhum código antes de analisar completamente o projeto atual.**
+
+Primeiro, faça um diagnóstico da aplicação, identificando:
+
+1. Estrutura de diretórios.
+2. Rotas Flask existentes.
+3. Templates.
+4. JavaScript.
+5. CSS.
+6. Banco de dados.
+7. Models.
+8. Serviços.
+9. APIs.
+10. Funções responsáveis pela geração das combinações.
+11. Funções responsáveis pelo PLAY atual.
+12. Funções responsáveis pelo backtest.
+13. Forma como os concursos são armazenados.
+14. Forma como os resultados são calculados.
+15. Estrutura atual de gravação no banco.
+16. Análises já existentes.
+17. Menus, abas e telas atuais.
+18. Integrações existentes ou previstas com outras aplicações.
+
+**Não remover, substituir ou quebrar nenhuma funcionalidade existente.**
+
+**Não recriar funcionalidades que já existem.**
+
+**Não duplicar lógica desnecessariamente.**
+
+Antes de qualquer alteração, apresentar o diagnóstico e o plano de implementação.
+
+**Somente depois da aprovação/validação do planejamento iniciar as alterações no código.**
+
+---
+
+# 1. OBJETIVO DA EVOLUÇÃO
+
+A aplicação atualmente possui um gerador automático de combinações e backtest.
+
+Quero transformá-la conceitualmente de:
+
+**GERADOR DE COMBINAÇÕES**
+
+para:
+
+**LABORATÓRIO HISTÓRICO DE COMBINAÇÕES, ESTRATÉGIAS, GERAÇÃO INTELIGENTE E BACKTEST.**
+
+A arquitetura final deverá possuir quatro grandes pilares:
+
+### 1. GERADOR
+
+Gera combinações aleatórias ou inteligentes.
+
+### 2. BACKTEST
+
+Testa as combinações contra o histórico.
+
+### 3. BANCO DE CONHECIMENTO
+
+Armazena combinações, ocorrências históricas, características e resultados.
+
+### 4. LABORATÓRIO DE ESTRATÉGIAS
+
+Analisa os dados e permite criar, comparar e validar estratégias.
+
+---
+
+# 2. FUNCIONALIDADE ATUAL — GERADOR + BACKTEST
+
+A aplicação já possui um sistema automático acionado pelo botão **PLAY**.
+
+Atualmente ele:
+
+1. Gera aleatoriamente uma combinação de dezenas.
+2. Seleciona também o Mês da Sorte quando a modalidade possuir esse recurso.
+3. Compara a combinação gerada contra os concursos históricos existentes no banco.
+4. Calcula a quantidade de acertos.
+5. Identifica combinações que atingem os níveis de acerto configurados.
+6. Registra os resultados relevantes.
+7. Continua automaticamente gerando novas combinações.
+
+Essa funcionalidade deve ser **preservada**.
+
+A evolução deve ocorrer sobre o funcionamento existente, sem destruir ou substituir o que já funciona.
+
+---
+
+# 3. NÍVEIS DE ACERTO POR MODALIDADE
+
+O sistema NÃO deve assumir que todas as modalidades possuem os mesmos níveis de acerto.
+
+Deve existir uma configuração específica por modalidade.
+
+## DIA DE SORTE
+
+O usuário deverá poder escolher:
+
+* 6 acertos;
+* 7 acertos;
+* ambos.
+
+Exemplo:
+
+**Dia de Sorte**
+[☑ 6 acertos]
+[☑ 7 acertos]
+
+---
+
+## OUTRAS MODALIDADES
+
+Para as demais modalidades, o usuário deverá escolher **exatamente os dois maiores níveis de acerto possíveis/relevantes da modalidade**, respeitando os limites específicos de cada jogo.
+
+Exemplos:
+
+### Lotofácil
+
+* 14
+* 15
+* ou ambos
+
+### Mega-Sena
+
+* 5
+* 6
+* ou ambos
+
+### Quina
+
+* 4
+* 5
+* ou ambos
+
+E assim sucessivamente, respeitando as regras e intervalos reais de cada modalidade.
+
+**Não fixar esses valores diretamente no código.**
+
+Criar uma estrutura configurável por modalidade.
+
+---
+
+# 4. ANÁLISE TAMBÉM DE 4 E 5 ACERTOS
+
+Independentemente dos níveis principais selecionados pelo usuário, o sistema deverá estudar também resultados inferiores quando fizer sentido para a modalidade.
+
+Especialmente:
+
+* 4 acertos;
+* 5 acertos;
+* e demais níveis intermediários relevantes.
+
+Esses resultados podem possuir uma categoria/tabela própria.
+
+O objetivo é estudar não somente as combinações que atingiram os maiores níveis, mas também aquelas que chegaram próximas.
+
+---
+
+# 5. CONTROLE PLAY / PAUSE / PARAR
+
+A aplicação deverá possuir controles claros de execução.
+
+## ▶ PLAY
+
+Inicia ou continua a geração automática.
+
+Se estiver:
+
+**PARADO**
+
+→ inicia uma nova sessão.
+
+Se estiver:
+
+**PAUSADO**
+
+→ continua a sessão existente.
+
+---
+
+## ⏸ PAUSE
+
+Suspende temporariamente o processamento.
+
+Ao clicar em PAUSE:
+
+* não iniciar uma nova combinação;
+* não perder os resultados já processados;
+* preservar o estado da sessão;
+* preservar os contadores;
+* preservar os resultados encontrados;
+* permitir continuar posteriormente pelo PLAY.
+
+---
+
+## ⏹ PARAR
+
+Interrompe definitivamente a execução atual.
+
+A sessão deve ser encerrada.
+
+Posteriormente o usuário poderá clicar em PLAY para iniciar uma nova sessão.
+
+---
+
+## ESTADOS
+
+A interface deverá apresentar claramente:
+
+**EXECUTANDO**
+
+**PAUSADO**
+
+**PARADO**
+
+A diferença entre PAUSE e PARAR deve ser inequívoca.
+
+### PAUSE
+
+Pausa temporariamente.
+
+Mantém o estado.
+
+PLAY continua a sessão.
+
+### PARAR
+
+Encerra a execução atual.
+
+PLAY inicia uma nova sessão.
+
+---
+
+# 6. SEGURANÇA DO PROCESSAMENTO
+
+Não utilizar múltiplos processos, loops ou chamadas concorrentes descontroladas que possam:
+
+* travar o navegador;
+* gerar múltiplas execuções;
+* duplicar resultados;
+* consumir memória progressivamente;
+* iniciar dois geradores simultaneamente;
+* criar várias sessões acidentalmente.
+
+Deve existir proteção contra:
+
+**PLAY + PLAY**
+
+ou múltiplas requisições simultâneas.
+
+---
+
+# 7. DUAS FORMAS DE GERAÇÃO
+
+Adicionar um controle de seleção, preferencialmente um **TOGGLE / SWITCH**.
+
+## MODO 1 — ALEATÓRIO TOTAL
+
+É o comportamento atual.
+
+O sistema gera combinações aleatoriamente dentro das regras da modalidade.
+
+Exemplo conceitual:
+
+`01 05 09 14 22 27 31`
+
+Depois executa o backtest contra o histórico.
+
+Esse modo deve continuar funcionando exatamente como atualmente.
+
+---
+
+# 8. MODO 2 — INTELIGENTE / BASEADO EM ANÁLISES
+
+Criar um segundo modo de geração.
+
+Nesse modo, o gerador utilizará informações produzidas pela aplicação/módulo de análises que será integrado ao sistema.
+
+A ideia é **consumir as análises existentes**, evitando duplicar desnecessariamente a lógica da outra aplicação.
+
+---
+
+# 9. INFORMAÇÕES QUE PODERÃO SER UTILIZADAS PELO GERADOR INTELIGENTE
+
+Entre as informações disponíveis:
+
+* frequência das dezenas;
+* dezenas mais frequentes;
+* dezenas atrasadas;
+* repetição de dezenas do concurso anterior;
+* diagonais;
+* sequências consecutivas;
+* quantidade de sequências;
+* soma das dezenas;
+* distribuição das dezenas;
+* pares e ímpares;
+* distribuição 01–10;
+* distribuição 11–20;
+* distribuição 21–31;
+* distribuição por posições;
+* intervalos entre dezenas;
+* finais;
+* padrões;
+* características do concurso anterior;
+* comportamento do Mês da Sorte;
+* demais métricas existentes na aplicação de análise.
+
+A lista não deve ser tratada como fixa.
+
+A arquitetura deve permitir adicionar novas métricas futuramente.
+
+---
+
+# 10. INTEGRAÇÃO COM A APLICAÇÃO DE ANÁLISES
+
+Não quero uma integração baseada em copiar e colar dados manualmente.
+
+Antes de implementar, analisar a arquitetura existente e escolher a melhor solução.
+
+As possibilidades incluem:
+
+* função compartilhada;
+* serviço;
+* API interna;
+* consulta ao banco;
+* camada de integração;
+* outro mecanismo compatível com o projeto.
+
+Escolher a alternativa que melhor se encaixa na arquitetura atual.
+
+A aplicação de análise deverá fornecer informações.
+
+O gerador deverá consumi-las.
+
+Evitar duplicar regras existentes.
+
+---
+
+# 11. FLUXO GERAL DA ARQUITETURA
+
+A arquitetura desejada é conceitualmente:
+
+```text
+CONCURSOS HISTÓRICOS
+        ↓
+GERADOR DE COMBINAÇÕES
+        ↓
+BACKTEST
+        ↓
+RESULTADOS
+        ↓
+BANCO DE CONHECIMENTO
+        ↓
+ANÁLISES
+        ↓
+GERADOR INTELIGENTE
+        ↓
+NOVAS COMBINAÇÕES
+        ↓
+NOVO BACKTEST
+        ↓
+NOVOS RESULTADOS
+```
+
+Esse ciclo deverá permitir evolução contínua das estratégias.
+
+---
+
+# 12. BANCO DE CONHECIMENTO
+
+Criar, se necessário, uma estrutura para armazenar combinações que apresentaram desempenho histórico relevante.
+
+Exemplo:
+
+| Combinação           | Concurso | Acertos | Características          |
+| -------------------- | -------: | ------: | ------------------------ |
+| 01 05 09 14 22 27 31 |      850 |       6 | 3 pares / 4 ímpares      |
+| 03 07 12 18 21 26 31 |      943 |       7 | sequência + distribuição |
+
+Esses registros serão utilizados como:
+
+**DADOS HISTÓRICOS PARA ANÁLISE**
+
+e não como previsão automática.
+
+O sistema deve deixar explícito:
+
+> **ACERTO HISTÓRICO NÃO É PREVISÃO FUTURA.**
+
+Uma combinação que obteve 7 acertos no passado não se torna matematicamente mais provável de obter 7 acertos no próximo concurso simplesmente porque teve esse desempenho anteriormente.
+
+O objetivo é identificar características, padrões e estratégias para estudo e validação.
+
+---
+
+# 13. REGISTRO DOS RESULTADOS
+
+Quando uma combinação atingir um dos níveis configurados pelo usuário, ela deverá ser registrada automaticamente.
+
+O registro deverá preservar, sempre que possível:
+
+* modalidade;
+* combinação;
+* Mês da Sorte, quando aplicável;
+* concurso;
+* quantidade de acertos;
+* categoria do resultado;
+* data/hora da descoberta;
+* método de geração;
+* estratégia utilizada;
+* características estatísticas;
+* sessão de processamento;
+* pontuação inteligente, quando aplicável;
+* demais informações relevantes.
+
+---
+
+# 14. COMBINAÇÃO × OCORRÊNCIA HISTÓRICA
+
+O sistema deve diferenciar:
+
+### COMBINAÇÃO
+
+A sequência/conjunto de dezenas.
+
+de:
+
+### OCORRÊNCIA HISTÓRICA
+
+A ocorrência dessa combinação sendo comparada contra determinado concurso.
+
+Exemplo:
+
+`01 05 09 14 22 27 31`
+
+pode ter obtido 6 acertos em vários concursos diferentes.
+
+Isso NÃO deve ser tratado como duplicidade.
+
+A combinação pode ser a mesma, mas as ocorrências históricas são diferentes e importantes.
+
+Portanto:
+
+**combinação repetida ≠ ocorrência histórica repetida**
+
+---
+
+# 15. CATEGORIZAÇÃO DOS RESULTADOS
+
+Quando aplicável, classificar os resultados como:
+
+### MAIOR NÍVEL
+
+Categoria: **CAMPEÃ**
+
+### SEGUNDO MAIOR NÍVEL
+
+Categoria: **EXCELENTE**
+
+### NÍVEL INTERMEDIÁRIO
+
+Categoria: **ALTO DESEMPENHO**
+
+### NÍVEL INFERIOR RELEVANTE
+
+Categoria: **DESEMPENHO INTERMEDIÁRIO**
+
+A nomenclatura pode ser ajustada de acordo com cada modalidade.
+
+O importante é que a classificação seja configurável e não fique presa a números específicos.
+
+---
+
+# 16. EXTRAÇÃO DE CARACTERÍSTICAS
+
+Sempre que uma combinação atingir níveis relevantes de acerto, extrair suas características.
+
+Exemplos:
+
+* quantidade de pares;
+* quantidade de ímpares;
+* quantidade por faixa;
+* dezenas repetidas do concurso anterior;
+* quantidade de sequências;
+* maior sequência consecutiva;
+* quantidade de intervalos;
+* soma total;
+* média;
+* menor dezena;
+* maior dezena;
+* distribuição por posições;
+* finais;
+* dezenas frequentes;
+* dezenas atrasadas;
+* comportamento do mês;
+* padrões identificados.
+
+O objetivo é permitir análises futuras como:
+
+> **O que as combinações que obtiveram 6 ou 7 acertos possuem em comum?**
+
+---
+
+# 17. CONTROLE DE DUPLICIDADES
+
+Controlar:
+
+* combinações idênticas;
+* combinações já processadas;
+* resultados já registrados;
+* sessões;
+* ocorrências históricas;
+* duplicidades no banco.
+
+Porém, **não eliminar informações históricas importantes**.
+
+Uma combinação idêntica pode aparecer em diferentes concursos e deve continuar registrada como diferentes ocorrências históricas.
+
+---
+
+# 18. BACKTEST TEMPORAL / FORA DA AMOSTRA
+
+Implementar, quando tecnicamente possível, backtest temporal.
+
+Evitar o problema de utilizar todo o histórico para construir uma estratégia e depois testar essa mesma estratégia no próprio histórico utilizado para sua construção.
+
+Exemplo:
+
+```text
+TREINAMENTO
+Concursos 1 → 1000
+
+        ↓
+
+GERAÇÃO DA ESTRATÉGIA
+
+        ↓
+
+TESTE
+Concursos 1001 → 1100
+```
+
+Depois:
+
+```text
+TREINAMENTO
+Concursos 1 → 1100
+
+        ↓
+
+TESTE
+Concursos 1101 → 1200
+```
+
+E assim sucessivamente.
+
+O objetivo é verificar se a estratégia mantém desempenho quando aplicada a concursos que ainda não faziam parte dos dados utilizados para sua construção.
+
+---
+
+# 19. LABORATÓRIO DE ESTRATÉGIAS
+
+A arquitetura deverá permitir múltiplas estratégias.
+
+Exemplos:
+
+### Estratégia A
+
+Aleatório total.
+
+### Estratégia B
+
+Baseada em frequência.
+
+### Estratégia C
+
+Baseada em atraso.
+
+### Estratégia D
+
+Baseada em repetição do concurso anterior.
+
+### Estratégia E
+
+Baseada em sequências.
+
+### Estratégia F
+
+Baseada em soma.
+
+### Estratégia G
+
+Baseada em distribuição.
+
+### Estratégia H
+
+Combinação de múltiplas análises.
+
+Novas estratégias deverão poder ser adicionadas sem necessidade de reescrever o sistema inteiro.
+
+Priorizar arquitetura modular.
+
+---
+
+# 20. SISTEMA DE PONTUAÇÃO
+
+No modo inteligente, cada combinação poderá receber uma pontuação.
+
+Exemplos conceituais:
+
+* pontos por distribuição compatível com padrões históricos;
+* pontos por quantidade de pares/ímpares;
+* pontos por soma dentro de determinada faixa;
+* pontos por sequências;
+* pontos por repetição compatível com histórico;
+* pontos por características observadas em combinações de alto desempenho;
+* pontos por outras métricas fornecidas pela aplicação de análise.
+
+A pontuação deve ser:
+
+**CONFIGURÁVEL**
+
+e:
+
+**TRANSPARENTE**
+
+O sistema deve conseguir explicar por que determinada combinação recebeu determinada pontuação.
+
+Não criar uma "caixa-preta".
+
+---
+
+# 21. INTERFACE
+
+Adicionar, sem destruir a interface atual:
+
+## MODO DE GERAÇÃO
+
+```text
+[ 🔘 Aleatório Total ]
+[ ⚪ Inteligente / Análises ]
+```
+
+E:
+
+```text
+[ ▶ PLAY ] [ ⏸ PAUSE ] [ ⏹ PARAR ]
+```
+
+Exibir claramente:
+
+```text
+Status: EXECUTANDO
+
+Combinações processadas: 1.258.430
+
+6 acertos encontrados: 37
+7 acertos encontrados: 2
+
+5 acertos encontrados: 842
+4 acertos encontrados: 12.548
+
+Velocidade: XXXX combinações/s
+
+Última combinação:
+03 07 12 18 21 26 31
+
+Último resultado:
+6 acertos
+
+Registros salvos:
+XXX
+```
+
+Os indicadores devem ser adaptados automaticamente à modalidade.
+
+---
+
+# 22. DESEMPENHO
+
+O sistema poderá executar milhares ou milhões de combinações.
+
+Portanto, analisar cuidadosamente o desempenho.
+
+Evitar:
+
+* consulta ao banco a cada combinação sem necessidade;
+* abrir/fechar conexão excessivamente;
+* atualização constante da interface;
+* gravações individuais excessivas;
+* loops bloqueantes;
+* múltiplas execuções simultâneas;
+* crescimento descontrolado de memória.
+
+Quando possível utilizar:
+
+* processamento em lote;
+* cache;
+* consultas otimizadas;
+* transações;
+* índices;
+* buffers;
+* filas de gravação;
+* atualização da interface em intervalos controlados.
+
+O PLAY deverá conseguir permanecer executando durante longos períodos sem degradação progressiva de desempenho.
+
+---
+
+# 23. SESSÃO DE PROCESSAMENTO
+
+Criar, se compatível com a arquitetura, o conceito de:
+
+**SESSÃO DE PROCESSAMENTO**
+
+Cada sessão poderá registrar:
+
+* ID;
+* início;
+* término;
+* status;
+* modalidade;
+* modo de geração;
+* estratégia;
+* quantidade de combinações;
+* quantidade de resultados intermediários;
+* quantidade de resultados nos níveis principais;
+* quantidade de registros gravados;
+* velocidade média;
+* demais métricas relevantes.
+
+Isso permitirá comparar diferentes execuções.
+
+---
+
+# 24. DASHBOARD / RESULTADOS
+
+Criar uma visualização que permita responder:
+
+* Quantas combinações foram testadas?
+* Quantas atingiram cada nível de acerto?
+* Quantas foram registradas?
+* Qual estratégia produziu mais resultados?
+* Quais características aparecem nas melhores combinações?
+* Qual a distribuição dessas características?
+* Qual estratégia apresentou melhor desempenho no backtest temporal?
+* O modo inteligente apresentou diferença mensurável em relação ao aleatório?
+* Qual foi o desempenho por sessão?
+* Qual foi o desempenho por estratégia?
+* Qual foi o desempenho dentro e fora da amostra?
+
+O objetivo não é simplesmente gerar números.
+
+O objetivo é:
+
+**MEDIR OBJETIVAMENTE O COMPORTAMENTO DAS ESTRATÉGIAS.**
+
+---
+
+# 25. PRINCÍPIO FUNDAMENTAL
+
+A aplicação deve distinguir claramente quatro conceitos:
+
+### DADO HISTÓRICO
+
+Informação referente aos concursos já realizados.
+
+### CRITÉRIO DE GERAÇÃO
+
+Regra utilizada para construir uma nova combinação.
+
+### RESULTADO DO BACKTEST
+
+Resultado obtido quando uma combinação/estratégia é comparada ao histórico.
+
+### APOSTA GERADA
+
+Combinação produzida pelo sistema para eventual utilização futura.
+
+Esses conceitos **não podem ser confundidos**.
+
+Nunca apresentar resultado histórico como garantia de resultado futuro.
+
+---
+
+# 26. COMPATIBILIDADE COM A APLICAÇÃO EXISTENTE
+
+Antes de implementar:
+
+1. Analise todo o projeto.
+2. Identifique como o PLAY atual funciona.
+3. Identifique como PAUSE poderá ser implementado sem perder estado.
+4. Identifique como PARAR encerra uma sessão.
+5. Identifique a estrutura atual do banco.
+6. Identifique como os concursos são armazenados.
+7. Identifique como as combinações são geradas.
+8. Identifique como os resultados são calculados.
+9. Identifique as análises já existentes.
+10. Identifique a melhor forma de integração com a aplicação de análises.
+11. Identifique quais funcionalidades já podem ser reutilizadas.
+12. Preserve telas existentes.
+13. Preserve abas existentes.
+14. Preserve menus existentes.
+15. Preserve rotas existentes.
+16. Preserve funcionalidades atuais.
+17. Faça alterações de forma modular.
+18. Documente as alterações.
+
+---
+
+# 27. ALTERAÇÕES NO BANCO DE DADOS
+
+Antes de criar novas tabelas ou alterar tabelas existentes:
+
+1. analisar o schema atual;
+2. verificar relacionamentos;
+3. verificar índices;
+4. verificar constraints;
+5. verificar possibilidade de reutilização das estruturas atuais;
+6. evitar duplicação de dados;
+7. preservar compatibilidade com dados históricos existentes.
+
+Se forem necessárias novas estruturas, apresentar previamente:
+
+* nome da tabela;
+* finalidade;
+* campos;
+* tipos;
+* índices;
+* relacionamentos;
+* estratégia de migração;
+* impacto sobre os dados existentes.
+
+**Não apagar dados existentes.**
+
+---
+
+# 28. ARQUITETURA MODULAR
+
+O sistema deverá ser preparado para crescimento futuro.
+
+Separar conceitualmente:
+
+```text
+GERADOR
+   ↓
+ESTRATÉGIA
+   ↓
+BACKTEST
+   ↓
+EXTRAÇÃO DE CARACTERÍSTICAS
+   ↓
+PERSISTÊNCIA
+   ↓
+ANÁLISE
+```
+
+O gerador não deve conhecer detalhes desnecessários do banco.
+
+A estratégia não deve ficar acoplada à interface.
+
+O backtest não deve depender diretamente de elementos visuais.
+
+A interface deve consumir os resultados dos serviços responsáveis pelo processamento.
+
+---
+
+# 29. CRITÉRIOS DE QUALIDADE
+
+Toda alteração deverá seguir:
+
+* compatibilidade com o código existente;
+* modularidade;
+* baixo acoplamento;
+* reutilização;
+* tratamento de erros;
+* logs;
+* controle de estado;
+* prevenção de concorrência indevida;
+* desempenho;
+* facilidade de manutenção;
+* documentação.
+
+Evitar soluções improvisadas ou duplicação de código.
+
+---
+
+# 30. PLANO OBRIGATÓRIO ANTES DA IMPLEMENTAÇÃO
+
+**NÃO começar a codificar imediatamente.**
+
+Primeiro apresentar um diagnóstico contendo obrigatoriamente:
+
+### 1. Diagnóstico da arquitetura atual
+
+Como o sistema funciona hoje.
+
+### 2. Arquivos que serão alterados
+
+Informar caminho e finalidade de cada arquivo.
+
+### 3. Arquivos que serão criados
+
+Informar caminho e finalidade.
+
+### 4. Alterações no banco de dados
+
+Informar tabelas, campos, índices e relacionamentos necessários.
+
+### 5. Estratégia de integração
+
+Explicar como a aplicação será integrada ao módulo/aplicação de análises.
+
+### 6. Fluxo PLAY → PAUSE → PARAR
+
+Explicar tecnicamente como o controle de estado funcionará.
+
+### 7. Fluxo ALEATÓRIO → INTELIGENTE
+
+Explicar como os dois modos serão selecionados e executados.
+
+### 8. Estratégia de desempenho
+
+Explicar como o sistema poderá executar grandes volumes sem degradação.
+
+### 9. Estratégia de backtest temporal
+
+Explicar como evitar vazamento de informação e viés de avaliação.
+
+### 10. Plano de implementação por etapas
+
+Dividir a implementação em etapas pequenas e seguras.
+
+---
+
+# 31. ORDEM DE IMPLEMENTAÇÃO RECOMENDADA
+
+Depois da análise e aprovação do planejamento, implementar preferencialmente nesta ordem:
+
+### ETAPA 1
+
+Mapeamento e diagnóstico da aplicação.
+
+### ETAPA 2
+
+Modelagem das novas estruturas necessárias.
+
+### ETAPA 3
+
+Implementação do controle de sessão.
+
+### ETAPA 4
+
+PLAY / PAUSE / PARAR.
+
+### ETAPA 5
+
+Configuração dos níveis de acerto por modalidade.
+
+### ETAPA 6
+
+Persistência dos resultados e ocorrências históricas.
+
+### ETAPA 7
+
+Extração das características.
+
+### ETAPA 8
+
+Banco de conhecimento.
+
+### ETAPA 9
+
+Arquitetura de estratégias.
+
+### ETAPA 10
+
+Modo inteligente.
+
+### ETAPA 11
+
+Integração com a aplicação de análises.
+
+### ETAPA 12
+
+Pontuação das combinações.
+
+### ETAPA 13
+
+Backtest temporal.
+
+### ETAPA 14
+
+Dashboard e métricas.
+
+### ETAPA 15
+
+Otimização de desempenho.
+
+### ETAPA 16
+
+Testes completos de regressão.
+
+---
+
+# 32. TESTES OBRIGATÓRIOS
+
+Antes de considerar a evolução concluída, testar:
+
+* PLAY;
+* PAUSE;
+* PARAR;
+* PLAY após PAUSE;
+* PLAY após PARAR;
+* tentativa de dois PLAY simultâneos;
+* gravação dos resultados;
+* prevenção de duplicidades;
+* ocorrência da mesma combinação em concursos diferentes;
+* modo aleatório;
+* modo inteligente;
+* seleção dos níveis de acerto;
+* integração com análises;
+* pontuação;
+* backtest tradicional;
+* backtest temporal;
+* criação/encerramento das sessões;
+* desempenho em grande volume;
+* preservação das funcionalidades antigas.
+
+---
+
+# 33. RESULTADO FINAL ESPERADO
+
+A aplicação deve evoluir de:
+
+> **"GERADOR DE 7 NÚMEROS"**
+
+para:
+
+> **"LABORATÓRIO HISTÓRICO DE COMBINAÇÕES, ESTRATÉGIAS, GERAÇÃO INTELIGENTE E BACKTEST"**
+
+O sistema deverá ser capaz de:
+
+```text
+GERAR
+  ↓
+TESTAR
+  ↓
+REGISTRAR
+  ↓
+ANALISAR
+  ↓
+IDENTIFICAR CARACTERÍSTICAS
+  ↓
+CRIAR ESTRATÉGIAS
+  ↓
+GERAR NOVAS COMBINAÇÕES
+  ↓
+TESTAR NOVAMENTE
+  ↓
+COMPARAR RESULTADOS
+```
+
+O objetivo não é afirmar que uma estratégia prevê o próximo resultado.
+
+O objetivo é criar uma estrutura capaz de:
+
+**GERAR → TESTAR → MEDIR → APRENDER COM OS DADOS HISTÓRICOS → VALIDAR → COMPARAR ESTRATÉGIAS.**
+
+---
+
+# REGRA FINAL
+
+**ANALISAR PRIMEIRO.**
+
+**PLANEJAR DEPOIS.**
+
+**CODIFICAR SOMENTE APÓS O PLANEJAMENTO.**
+
+Não remover funcionalidades existentes.
+
+Não recriar funcionalidades já existentes.
+
+Não duplicar lógica sem necessidade.
+
+Não quebrar telas, abas, menus, rotas ou recursos atuais.
+
+Toda alteração deve ser incremental, modular, documentada e compatível com a aplicação existente.

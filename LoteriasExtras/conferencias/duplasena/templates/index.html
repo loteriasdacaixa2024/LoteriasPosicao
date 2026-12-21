@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="app-root" content="{{ request.script_root }}">
+    <meta name="lotocheck-modalidade" content="duplasena">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>LotoCheck - Conferidor Dupla Sena</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ request.script_root }}/shared/lotocheck_actions.css?v=listed-8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🎰 LotoCheck</h1>
+                <p class="subtitle">Conferidor de Apostas da Dupla Sena</p>
+            </div>
+            <div class="status-badge" id="statusBadge">
+                <span class="status-dot"></span>
+                <span id="statusText">Carregando...</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Section: Aposta -->
+            <section class="bet-section">
+                <div class="section-header">
+                    <h2>Sua Aposta</h2>
+                    <p class="help-text">Selecione de 6 a 15 números para conferir nos dois sorteios.</p>
+                </div>
+
+                <!-- Grid de Números -->
+                <div class="wheel-grid" id="wheelGrid">
+                    <!-- Grid será gerado pelo JavaScript -->
+                </div>
+
+                <!-- Números Selecionados -->
+                <div class="selected-numbers">
+                    <span class="label">Números selecionados:</span>
+                    <span class="count" id="selectedCount">0</span>
+                    <span class="label">de 6 a 15</span>
+                </div>
+
+                <!-- Ações -->
+                <div class="actions">
+                    <button class="btn btn-primary" id="btnConferir1" onclick="conferirAposta(1)">
+                        <span class="btn-icon">🔍</span>
+                        Conferir 1º Sorteio
+                    </button>
+                    <button class="btn btn-primary" id="btnConferir2" onclick="conferirAposta(2)">
+                        <span class="btn-icon">🔍</span>
+                        Conferir 2º Sorteio
+                    </button>
+                    <button class="btn btn-secondary" onclick="limparSelecao()">
+                        <span class="btn-icon">🗑️</span>
+                        Limpar
+                    </button>
+                </div>
+            </section>
+
+            <!-- Section: Resultados -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="section-header">
+                    <h2 id="resultsTitle">Resultados da Conferência</h2>
+                </div>
+
+                <!-- Cards de Estatísticas -->
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value" id="totalSorteios">0</div>
+                        <div class="stat-label">Total de Concursos</div>
+                    </div>
+                    <div class="stat-card highlight">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-value" id="totalPremiacoes">0</div>
+                        <div class="stat-label">Total de Premiações</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-value" id="totalGanho">R$ 0,00</div>
+                        <div class="stat-label">Total Ganho</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-value" id="percentualPremio">0%</div>
+                        <div class="stat-label">Eficácia</div>
+                    </div>
+                </div>
+
+                <!-- Distribuição de Acertos -->
+                <div class="hits-distribution">
+                    <h3>Distribuição de Acertos</h3>
+                    <div class="distribution-bars" id="distributionBars">
+                        <!-- Gerado pelo JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Análise de Frequência -->
+                <div class="frequency-analysis">
+                    <div class="section-header-inline">
+                        <h3>Frequência de Premiações</h3>
+                        <div class="freq-stats">
+                            <span class="freq-stat-item">Menor: <strong id="minInterval">0</strong> conc.</span>
+                            <span class="freq-stat-item">Média: <strong id="avgInterval">0</strong> conc.</span>
+                            <span class="freq-stat-item">Máximo: <strong id="maxInterval">0</strong> conc.</span>
+                        </div>
+                    </div>
+
+                    <div class="insights-grid">
+                        <div class="top-intervals-card">
+                            <h4>🔥 Top 3 Intervalos mais comuns</h4>
+                            <div id="topIntervalsList" class="top-list">
+                                <!-- Gerado pelo JavaScript -->
+                            </div>
+                        </div>
+                        <div class="strategy-tips-card">
+                            <h4>💡 Próximo Ciclo & Estratégia</h4>
+                            <ul id="strategyTips" class="strategy-list">
+                                <li><strong>Próximo Alvo:</strong> Concurso <span id="targetContest"
+                                        class="badge-target">---</span></li>
+                                <li id="targetStatus"><strong>Status:</strong> Carregando...</li>
+                                <li><strong>Insight:</strong> Baseado na sua média de acertos histórica nessa
+                                    modalidade.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela de Premiações -->
+                <div class="prizes-table-container">
+                    <div class="section-header-inline">
+                        <h3>Premiações por Concurso</h3>
+                        <div class="prizes-controls">
+                            <div class="control-group-inline">
+                                <label>Filtrar Acertos:</label>
+                                <div class="filter-checkboxes">
+                                    <label class="checkbox-label"><input type="checkbox" value="3" checked
+                                            onchange="applyPrizesFilter()"> 3</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="4" checked
+                                            onchange="applyPrizesFilter()"> 4</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="5" checked
+                                            onchange="applyPrizesFilter()"> 5</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="6" checked
+                                            onchange="applyPrizesFilter()"> 6</label>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="toggleTableBtn" onclick="toggleTable()">
+                                <span class="icon">👁️</span> <span class="text">Ocultar Tabela</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="tableWrapper" class="table-wrapper">
+                        <table class="prizes-table">
+                            <thead>
+                                <tr>
+                                    <th>Conc.</th>
+                                    <th>Data</th>
+                                    <th>Dezenas Sorteadas</th>
+                                    <th>Hits</th>
+                                    <th>Prêmio</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prizesTableBody">
+                                <!-- Gerado pelo JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Elite Games -->
+            <section class="elite-section">
+                <div class="section-header">
+                    <h2>💎 Jogos de Elite Salvos</h2>
+                    <p class="help-text">Apostas com alta performance nos dois sorteios.</p>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="prizes-table">
+                        <thead>
+                            <tr>
+                                <th>Dezenas</th>
+                                <th>Acertos S1</th>
+                                <th>Acertos S2</th>
+                                <th>Ganho</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eliteTableBody">
+                            <!-- Gerado pelo JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>LotoCheck v1.0.1 - Dupla Sena Premium</p>
+        </footer>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px; color: var(--primary); font-weight: bold;">Analisando sorteios...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=listed-15"></script>
+    <script src="{{ request.script_root }}/shared/lotocheck_actions.js?v=listed-17"></script>
+</body>
+
+</html>

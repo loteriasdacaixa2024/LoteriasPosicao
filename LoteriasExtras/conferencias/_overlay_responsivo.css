@@ -1,0 +1,252 @@
+/* ===== LotoCheck — overlay de responsividade (mobile-first) ===== */
+html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+.container {
+    width: 100%;
+    max-width: min(1200px, 100%);
+    padding: clamp(0.75rem, 2.5vw, 1.5rem);
+}
+
+.header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: clamp(0.85rem, 3vw, 1.5rem) clamp(0.85rem, 3vw, 1.875rem);
+}
+
+.header-content h1 {
+    font-size: clamp(1.25rem, 5vw, 2rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.header-content .subtitle {
+    font-size: clamp(0.8rem, 2.8vw, 0.95rem);
+}
+
+.status-badge {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.bet-section,
+.results-section,
+.elite-section {
+    padding: clamp(1rem, 3vw, 1.875rem);
+}
+
+.section-header h2 {
+    font-size: clamp(1.15rem, 4vw, 1.5rem);
+}
+
+/* Volante compacto: nunca estica com a largura do container */
+.wheel-grid {
+    width: min(100%, var(--wheel-max, 360px));
+    max-width: min(100%, var(--wheel-max, 360px));
+    margin-inline: auto;
+    flex-wrap: wrap;
+    gap: var(--wheel-gap, 8px);
+}
+
+.wheel-grid:has(.column-group) {
+    width: 100%;
+    max-width: 100%;
+}
+
+.wheel-number {
+    min-width: 0;
+    touch-action: manipulation;
+}
+
+.wheel-grid:not(:has(.column-group)) .wheel-number {
+    width: 100%;
+    max-width: var(--wheel-cell, 46px);
+    max-height: var(--wheel-cell, 46px);
+    min-height: 0;
+    aspect-ratio: 1;
+    justify-self: center;
+    font-size: clamp(0.72rem, 2vw, 0.9rem);
+}
+
+.actions,
+.prizes-controls,
+.elite-controls,
+.filter-checkboxes,
+.freq-stats,
+.section-header-inline,
+.export-buttons,
+.control-group-inline {
+    flex-wrap: wrap;
+}
+
+.btn,
+.btn-export,
+.btn-sm,
+.btn-text {
+    min-height: 44px;
+    touch-action: manipulation;
+}
+
+.stats-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+}
+
+.insights-grid {
+    grid-template-columns: 1fr;
+}
+
+.table-wrapper,
+.elite-table-container,
+.recurrence-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+}
+
+.prizes-table,
+.elite-table,
+.recurrence-table {
+    min-width: 520px;
+}
+
+.elite-numbers-wrap {
+    flex-wrap: wrap !important;
+}
+
+.toast {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    min-width: 0 !important;
+    max-width: calc(100vw - 24px);
+    width: auto;
+    transform: none !important;
+    box-sizing: border-box;
+}
+
+.checkbox-label {
+    min-height: 40px;
+}
+
+.distribution-bars {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.column-group .wheel-number {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+}
+
+@media (min-width: 640px) {
+    .insights-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .actions,
+    .export-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .btn,
+    .btn-export {
+        width: 100%;
+        justify-content: center;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .wheel-grid:not(:has(.column-group)) {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        max-width: min(100%, 320px);
+    }
+
+    .wheel-grid:not(:has(.column-group)) .wheel-number {
+        max-width: 44px;
+        max-height: 44px;
+        min-height: 0;
+        font-size: 0.8rem;
+    }
+
+    .container {
+        padding: 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .wheel-grid:not(:has(.column-group)) .wheel-number {
+        max-width: 38px;
+        max-height: 38px;
+        font-size: 0.75rem;
+    }
+
+    .column-group .wheel-number {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .header {
+        margin-bottom: 12px;
+        padding: 10px 14px;
+    }
+
+    .bet-section,
+    .results-section,
+    .elite-section {
+        padding: 12px;
+    }
+
+    .main-content {
+        gap: 16px;
+    }
+}
+
+@media (min-width: 1400px) {
+    .container {
+        max-width: 1280px;
+    }
+}
+
+@media (min-width: 1800px) {
+    .container {
+        max-width: 1400px;
+    }
+}
+
+@media (hover: none) {
+    .wheel-number:hover,
+    .btn:hover,
+    .btn-primary:hover,
+    .btn-export:hover {
+        transform: none;
+    }
+}
