@@ -24093,3 +24093,236 @@ WARNING: This is a development server. Do not use it in a production deployment.
  * Running on http://10.0.0.10:5157
 Press CTRL+C to quit
 127.0.0.1 - - [20/Dec/2026 18:10:18] "GET / HTTP/1.1" 200 -
+
+--- iniciando 2026-12-21 16:08:14 ---
+===========================================================
+[OK] Servidor +Milionária rodando na porta 5157
+[URL] Acesse:      http://localhost:5157
+[URL] Análise:     http://localhost:5157/analise/
+[URL] Modelos:     http://localhost:5157/modelos/
+[URL] Conferência: http://localhost:5157/central-conferencias/
+[URL] Desdobramento: http://localhost:5157/desdobramento/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5157
+ * Running on http://10.0.0.10:5157
+Press CTRL+C to quit
+127.0.0.1 - - [21/Dec/2026 16:08:30] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:39] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:40] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:40] "GET /static/cc/js/conversor-apostas.js?v=2 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:40] "GET /static/cc/js/concursos-disponiveis.js?v=19 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:41] "GET /static/cc/js/conferencia-resultados-ui.js?v=45 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:41] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 16:09:41] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 16:09:41] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:41] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:41] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [21/Dec/2026 16:09:41] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:41] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=418 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:42] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'servicebus2.caixa.gov.br'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+127.0.0.1 - - [21/Dec/2026 16:09:43] "POST /central-conferencias/api/conferencia-apostas/processar/416 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:44] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 16:09:44] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:36:57] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /static/cc/js/conversor-apostas.js?v=2 HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /static/cc/js/conferencia-resultados-ui.js?v=45 HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /static/cc/js/concursos-disponiveis.js?v=19 HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 304 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:36:58] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:36:59] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=418 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:37:00] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:37:01] "POST /central-conferencias/api/conferencia-apostas/processar/416 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:37:02] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 19:37:02] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
+
+--- iniciando 2026-12-23 09:23:49 ---
+===========================================================
+[OK] Servidor +Milionária rodando na porta 5157
+[URL] Acesse:      http://localhost:5157
+[URL] Análise:     http://localhost:5157/analise/
+[URL] Modelos:     http://localhost:5157/modelos/
+[URL] Conferência: http://localhost:5157/central-conferencias/
+[URL] Desdobramento: http://localhost:5157/desdobramento/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5157
+ * Running on http://10.0.0.10:5157
+Press CTRL+C to quit
+127.0.0.1 - - [23/Dec/2026 09:24:15] "GET / HTTP/1.1" 200 -
+
+--- iniciando 2026-12-23 09:25:24 ---
+===========================================================
+[OK] Servidor +Milionária rodando na porta 5157
+[URL] Acesse:      http://localhost:5157
+[URL] Análise:     http://localhost:5157/analise/
+[URL] Modelos:     http://localhost:5157/modelos/
+[URL] Conferência: http://localhost:5157/central-conferencias/
+[URL] Desdobramento: http://localhost:5157/desdobramento/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5157
+ * Running on http://10.0.0.10:5157
+Press CTRL+C to quit
+127.0.0.1 - - [23/Dec/2026 09:25:39] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:16] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /static/cc/js/conversor-apostas.js?v=2 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /static/cc/js/concursos-disponiveis.js?v=19 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /static/cc/js/conferencia-resultados-ui.js?v=45 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [23/Dec/2026 09:26:17] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:18] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=418 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:19] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'servicebus2.caixa.gov.br'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+127.0.0.1 - - [23/Dec/2026 09:26:20] "POST /central-conferencias/api/conferencia-apostas/processar/417 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:20] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 09:26:20] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -
+
+--- iniciando 2026-12-24 07:25:03 ---
+===========================================================
+[OK] Servidor +Milionária rodando na porta 5157
+[URL] Acesse:      http://localhost:5157
+[URL] Análise:     http://localhost:5157/analise/
+[URL] Modelos:     http://localhost:5157/modelos/
+[URL] Conferência: http://localhost:5157/central-conferencias/
+[URL] Desdobramento: http://localhost:5157/desdobramento/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5157
+ * Running on http://10.0.0.10:5157
+Press CTRL+C to quit
+[API Caixa] +Milionária 418/418...127.0.0.1 - - [24/Dec/2026 07:25:25] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:29:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:29:54] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /static/cc/js/conversor-apostas.js?v=2 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /static/cc/js/concursos-disponiveis.js?v=19 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /static/cc/js/conferencia-resultados-ui.js?v=45 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:29:55] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=419 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:29:56] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'servicebus2.caixa.gov.br'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+127.0.0.1 - - [24/Dec/2026 07:29:57] "POST /central-conferencias/api/conferencia-apostas/processar/417 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:30:04] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:30:04] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:41:05] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:41:05] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:41:05] "GET /static/cc/js/conversor-apostas.js?v=2 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:41:05] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:41:05] "GET /static/cc/js/conferencia-resultados-ui.js?v=45 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:41:05] "GET /static/cc/js/concursos-disponiveis.js?v=19 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:41:05] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 304 -
+127.0.0.1 - - [24/Dec/2026 07:41:06] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:41:06] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:41:06] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 07:41:06] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:41:06] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=419 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:41:07] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'servicebus2.caixa.gov.br'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+127.0.0.1 - - [24/Dec/2026 07:41:08] "POST /central-conferencias/api/conferencia-apostas/processar/418 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:41:09] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 07:41:09] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -
+
+--- iniciando 2026-12-25 10:21:41 ---
+===========================================================
+[OK] Servidor +Milionária rodando na porta 5157
+[URL] Acesse:      http://localhost:5157
+[URL] Análise:     http://localhost:5157/analise/
+[URL] Modelos:     http://localhost:5157/modelos/
+[URL] Conferência: http://localhost:5157/central-conferencias/
+[URL] Desdobramento: http://localhost:5157/desdobramento/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5157
+ * Running on http://10.0.0.10:5157
+Press CTRL+C to quit
+
+--- iniciando 2026-12-25 10:22:08 ---
+===========================================================
+[OK] Servidor +Milionária rodando na porta 5157
+[URL] Acesse:      http://localhost:5157
+[URL] Análise:     http://localhost:5157/analise/
+[URL] Modelos:     http://localhost:5157/modelos/
+[URL] Conferência: http://localhost:5157/central-conferencias/
+[URL] Desdobramento: http://localhost:5157/desdobramento/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5157
+ * Running on http://10.0.0.10:5157
+Press CTRL+C to quit
+127.0.0.1 - - [25/Dec/2026 10:22:16] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:22:20] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:23:18] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:23:20] "GET /central-conferencias/ HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:23:20] "GET /static/cc/js/conversor-apostas.js?v=2 HTTP/1.1" 304 -
+127.0.0.1 - - [25/Dec/2026 10:23:20] "GET /static/cc/js/concursos-disponiveis.js?v=19 HTTP/1.1" 304 -
+127.0.0.1 - - [25/Dec/2026 10:23:21] "GET /static/cc/js/conferencia-resultados-ui.js?v=45 HTTP/1.1" 304 -
+127.0.0.1 - - [25/Dec/2026 10:23:21] "GET /static/cc/js/conferencia-volante.js?v=15 HTTP/1.1" 304 -
+127.0.0.1 - - [25/Dec/2026 10:23:21] "GET /static/cc/js/analise-retroativa.js?v=5 HTTP/1.1" 304 -
+127.0.0.1 - - [25/Dec/2026 10:23:21] "GET /central-conferencias/api/proximo-concurso HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:23:21] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=indice HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:23:21] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 10:23:21] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:23:21] "GET /central-conferencias/api/conferencia-apostas/ler?concurso=419 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:23:22] "GET /central-conferencias/api/conferencia-apostas/concursos-disponiveis?escopo=ultimo HTTP/1.1" 200 -
+D:\Loterias\LP-LoteriasPosicao\VenvLoterias\Lib\site-packages\urllib3\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'servicebus2.caixa.gov.br'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+127.0.0.1 - - [25/Dec/2026 10:23:24] "POST /central-conferencias/api/conferencia-apostas/processar/418 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:23:25] "GET /central-conferencias/api/conferencia-apostas/frequencia-abs HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 10:23:25] "GET /central-conferencias/api/conferencia-apostas/resumo-abs-historico?max_abs=20&pagina=1&por_pagina=40 HTTP/1.1" 200 -
+
+--- iniciando 2026-12-26 17:33:36 ---
+===========================================================
+[OK] Servidor +Milionária rodando na porta 5157
+[URL] Acesse:      http://localhost:5157
+[URL] Análise:     http://localhost:5157/analise/
+[URL] Modelos:     http://localhost:5157/modelos/
+[URL] Conferência: http://localhost:5157/central-conferencias/
+[URL] Desdobramento: http://localhost:5157/desdobramento/
+===========================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5157
+ * Running on http://10.0.0.10:5157
+Press CTRL+C to quit
+127.0.0.1 - - [26/Dec/2026 17:33:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 17:33:54] "GET / HTTP/1.1" 200 -
