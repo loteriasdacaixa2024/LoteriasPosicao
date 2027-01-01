@@ -1,0 +1,47 @@
+SOLUÇÃO PARA CONCURSO ESPECIAL MEGA DA VIRADA - 01/01/2027
+==============================================================
+
+PROBLEMA:
+---------
+Hoje (01/01/2027) aconteceu o sorteio especial da Mega da Virada (concurso 3100),
+mas o sistema não está mostrando esse concurso como sincronizado. O banco de dados
+ainda tem apenas o concurso 3099 (último sorteio regular).
+
+SITUAÇÃO ATUAL:
+--------------
+- Banco de dados: Concurso 3099 (últimos 3099 concursos regulares)
+- API Caixa: Concurso 3100 disponível (Mega da Virada)
+- Sistema: Concurso 3100 NÃO sincronizado
+- Config atualizado_em: NULL para Mega-Sena
+
+SOLUÇÃO:
+--------
+
+1. SINCRONIZAR CONCURSO 3100 MANUALMENTE
+   O sistema possui mecanismo de sincronização que pode ser acionado:
+   - Usar a função de sincronização do serviço
+   - Ou acessar a API diretamente para concurso 3100
+   
+2. Após sincronização, ATUALIZAR CONFIG MODALIDADES
+   O campo atualizado_em deve ser preenchido com data/hora da sincronização
+
+3. VERIFICAR SE OS DADOS APARECERAM
+   Confirmar que o concurso 3100 agora está no banco de dados
+
+COMO SINCRONIZAR (sem alterar código):
+--------------------------------------
+- O sistema roda sincronização a cada 15 minutos automaticamente
+- Para atualizar imediatamente, pode-se reiniciar o serviço ou
+  disparar o sync through the API/interface
+- Depois de sincronizado, o campo atualizado_em reflete a data real
+
+STATUS DEPOIS DA SOLUÇÃO:
+--------------------------
+- Concurso 3100 deve aparecer no banco de dados
+- Dezenas: 05, 15, 35, 49, 54, 59
+- 7 ganhadores na faixa de 6 acertos
+- Sistema passa a mostrar dados atualizados
+
+Para as outras modalidades (Lotofácil, Quina, etc.), aplicar o mesmo
+procedimento: verificar sincronização, sincronizar se houver sorteios
+especiais pendentes, e atualizar o timestamp de atualização.
