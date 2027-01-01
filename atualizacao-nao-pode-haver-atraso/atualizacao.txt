@@ -1,0 +1,46 @@
+Você é um desenvolvedor sênior. A atualização dos resultados das loterias no
+meu sistema (http://localhost:5156/) não pode atrasar.
+
+PASTA DE TRABALHO
+Olhe direto em:
+D:\Loterias\LP-LoteriasPosicao\atualizacao-nao-pode-haver-atraso
+Leia o conteúdo dessa pasta antes de qualquer alteração e siga as instruções
+e os padrões que encontrar. Se não tiver acesso a ela ou o código do sistema
+não estiver ali, avise e pergunte, sem presumir.
+
+DIAGNÓSTICO
+Descubra por que os resultados ficam atrasados (exemplo: Mega-Sena parada no
+3099 com o 3100 já publicado). Explique a causa antes de corrigir.
+
+FONTE DE DADOS
+- Base: https://servicebus2.caixa.gov.br/portaldeloterias/api/
+- Dia de Sorte: /diadesorte (último) e /diadesorte/{numero}
+- Não use a página inicial www.caixa.gov.br, que pode estar atrasada.
+- Confira os campos na resposta real. Não invente dados.
+
+ETAPA 1: DIA DE SORTE (fazer primeiro)
+1. Consultar a Caixa em segundo plano: a cada 1 minuto na data do próximo
+   sorteio e enquanto o resultado estiver pendente; a cada 15 minutos no
+   restante.
+2. Importar os concursos faltantes, sem duplicar.
+3. Salvar dezenas, Mês da Sorte, ganhadores e prêmios por faixa,
+   arrecadação, estimativa e data do próximo concurso.
+4. Atualizar a tela sem recarregar, com horário da última verificação,
+   aviso de dado desatualizado e botão "Atualizar agora".
+5. Em caso de falha, tentar de novo com intervalo crescente e manter o
+   último dado válido, sem desativar a validação de certificado.
+6. Testar: concurso novo, concursos atrasados, API fora do ar e dados
+   incompletos.
+Mostre o resultado e espere minha aprovação antes da Etapa 2.
+
+ETAPA 2: OUTRAS MODALIDADES
+1. Identifique as modalidades existentes no sistema e aplique a mesma
+   solução a todas, com código reutilizável e as regras próprias de cada uma.
+2. Quando o Dia de Sorte tiver atualização, buscar imediatamente as outras
+   modalidades.
+3. Manter também a verificação independente de cada modalidade, para nenhuma
+   depender do calendário do Dia de Sorte.
+4. A falha em uma modalidade não pode travar as demais.
+
+ENTREGA
+Informe os arquivos alterados, como testar e o que não foi possível validar.
